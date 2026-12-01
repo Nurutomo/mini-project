@@ -630,6 +630,135 @@
             }
         }
 
+        async function rtlSetSampleRate(rate) {
+            const rsampRatio = Math.floor((28800000 * Math.pow(2, 22)) / rate) & 0x0ffffffc;
+            await rtlDemodWriteReg(1, 0x9f, (rsampRatio >> 16) & 0xffff, 2);
+            await rtlDemodWriteReg(1, 0xa1, rsampRatio & 0xffff, 2);
+            // Reset demodulator CIC & decimator filters after rate change
+            await rtlDemodWriteReg(1, 0x01, 0x14, 1);
+            await rtlDemodWriteReg(1, 0x01, 0x10, 1);
+        }
+
+        async function rtlSetI2CRepeater(on) {
+            await rtlDemodWriteReg(1, 0x01, on ? 0x18 : 0x10, 1);
+        }
+
+        async function r820tWrite(reg, val) {
+            r820tShadowRegs[reg] = val;
+            await state.usbDevice.controlTransferOut({
+                requestType: 'vendor',
+                recipient: 'device',
+                request: 0x00,
+                value: R820T_I2C_ADDR,
+                index: 0x0610 // I2C block (6) + write flag
+            }, new Uint8Array([reg, val]));
+        }
+
+        async function r820tSetFreq(freqHz) {
+            const correctedFreq = freqHz * (1 + state.ppm / 1e6);
+            const loFreq = correctedFreq + 3570000; // 3.57 MHz Low-IF
+
+            // Calculate VCO divider & PLL N/SDM for 28.8 MHz XTAL
+            let mixDiv = 2;
+            let divNum = 0;
+            while (mixDiv <= 64) {
+                if ((loFreq * mixDiv) >= 1770000000 && (loFreq * mixDiv) < 3540000000) break;
+                mixDiv *= 2;
+                divNum++;
+            }
+
+            const vcoFreq = loFreq * mixDiv;
+            const xtal = 28800000;
+            const nint = Math.floor(vcoFreq / (2 * xtal));
+            const vcoFra = vcoFreq - 2 * xtal * nint;
+            const sdm = Math.floor((65536 * vcoFra) / (2 * xtal));
+
+            await rtlSetI2CRepeater(true);
+            // Set mixer divider & VCO current
+            await r820tWrite(0x10, (r820tShadowRegs[0x10] & 0x1f) | (divNum << 5));
+            // Set PLL integer divider (Ni & Si)
+            const ni = Math.floor((nint - 13) / 4);
+            const si = (nint - 13) % 4;
+            await r820tWrite(0x14, (ni & 0x3f) | ((si & 0x03) << 6));
+            // Enable/Disable fractional SDM
+            await r820tWrite(0x12, (r820tShadowRegs[0x12] & 0xf7) | (sdm === 0 ? 0x08 : 0x00));
+            await r820tWrite(0x16, (sdm >> 8) & 0xff);
+            await r820tWrite(0x15, sdm & 0xff);
+            await rtlSetI2CRepeater(false);
+        }
+
+        async function r820tSetGain(gainDb) {
+            // Map 0..49.6 dB to R820T LNA (0..15) + Mixer (0..15) stages
+            const step = Math.max(0, Math.min(15, Math.round((gainDb / 49.6) * 15)));
+            await rtlSetI2CRepeater(true);
+            await r820tWrite(0x05, (r820tShadowRegs[0x05] & 0xe0) | step);        // LNA Manual Gain
+            await r820tWrite(0x07, (r820tShadowRegs[0x07] & 0xe0) | step);        // Mixer Manual Gain
+            await r820tWrite(0x0c, (r820tShadowRegs[0x0c] & 0xf0) | 0x08);        // VGA fixed mid gain
+            await rtlSetI2CRepeater(false);
+        }
+
+        async function connectRTLSDR() {
+            if (!navigator.usb) {
+                showToast('WebUSB is not supported in this browser. Please use Chrome, Edge, or Brave over HTTPS/localhost.', 'error');
+                return;
+            }
+
+            try {
+                if (state.isSimulating) {
+                    toggleSimulation();
+                }
+
+                // Disconnect if already connected
+                if (state.isConnected && state.usbDevice) {
+                    state.isConnected = false;
+                    await state.usbDevice.close().catch(() => {});
+                    state.usbDevice = null;
+                    document.getElementById('btnConnectUSB').querySelector('span').textContent = 'Connect RTL-SDR';
+                    document.getElementById('usbRateStat').textContent = '0.0 MB/s';
+                    updateStatus('Disconnected', 'slate');
+                    showToast('RTL-SDR device disconnected.', 'info');
+                    return;
+                }
+
+                const device = await navigator.usb.requestDevice({ filters: RTL_USB_FILTERS });
+                await device.open();
+                if (device.configuration === null) {
+                    await device.selectConfiguration(1);
+                }
+                await device.claimInterface(0);
+
+                // Auto-detect Bulk IN endpoint number (usually 1)
+                const iface = device.configuration.interfaces[0].alternate;
+                const bulkInEp = iface.endpoints.find(ep => ep.direction === 'in' && ep.type === 'bulk');
+                state.usbEndpointIn = bulkInEp ? bulkInEp.endpointNumber : 1;
+
+                state.usbDevice = device;
+                updateStatus('Initializing R820T2...', 'amber');
+
+                // Run full RTL2832U + R820T2 initialization
+                await initRTL2832U(device);
+
+                state.isConnected = true;
+                document.getElementById('btnConnectUSB').querySelector('span').textContent = 'Disconnect SDR';
+                updateStatus(`RTL-SDR Live (${(state.centerFreq / 1e6).toFixed(2)} MHz)`, 'emerald');
+                showToast(`Connected to ${device.productName || 'RTL2832U'} via WebUSB! Streaming ${(state.centerFreq / 1e6).toFixed(2)} MHz IQ samples.`, 'success');
+
+                // Start non-blocking bulk IQ read loop
+                readUSBIQLoop();
+            } catch (err) {
+                console.error('RTL-SDR WebUSB Error:', err);
+                state.isConnected = false;
+                updateStatus('Connection Failed', 'red');
+                if (err.name === 'NotFoundError') {
+                    showToast('No RTL-SDR selected. Make sure your dongle is plugged in.', 'warn');
+                } else if (err.name === 'SecurityError' || err.name === 'NetworkError') {
+                    showToast(`USB Interface Busy or Driver Blocked (${err.message}). On Windows, install WinUSB via Zadig; on Linux, unload dvb_usb_rtl28xxu.`, 'error');
+                } else {
+                    showToast(`WebUSB Error: ${err.message}`, 'error');
+                }
+            }
+        }
+
         async function initRTL2832U(device) {
             // 1. Power up USB & Demodulator blocks (SYS block = 1)
             await rtlWriteReg(1, 0x2000, 0x09, 1); // USB_SYSCTL
