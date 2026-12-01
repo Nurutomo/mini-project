@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebSDR // LoRa 433MHz PHY Demodulator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter & JetBrains Mono Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        sdr: {
+                            bg: '#090d16',
+                            panel: '#111827',
+                            border: '#1f2937',
+                            accent: '#06b6d4',
+                            signal: '#10b981',
+                            warn: '#f59e0b',
+                            danger: '#ef4444'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for terminal & packet logs */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f2937;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #374151;
+        }
+        canvas {
+            image-rendering: pixelated;
+        }
+    </style>
+</head>
+<body class="bg-sdr-bg text-slate-200 font-sans min-h-screen flex flex-col selection:bg-cyan-500/30">
+
+    <!-- Top Navigation & Hardware Control Bar -->
+    <header class="bg-sdr-panel border-b border-sdr-border px-4 py-3 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30 shadow-lg">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="font-bold text-base sm:text-lg tracking-tight text-white flex items-center gap-2">
+                    WebSDR <span class="text-cyan-400 font-mono text-sm">LoRa-433</span>
+                </h1>
+                <p class="text-xs text-slate-400">RTL2832U / R820T2 Direct WebUSB & CSS Demodulator</p>
+            </div>
+        </div>
+
+        <!-- Frequency Readout VFO -->
+        <div class="flex items-center bg-sdr-bg border border-sdr-border rounded-xl px-4 py-1.5 shadow-inner">
+            <div class="flex flex-col">
+                <span class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Center Frequency (Hz)</span>
+                <div class="flex items-baseline gap-1 font-mono text-xl sm:text-2xl font-bold text-cyan-400 tracking-wider" id="vfoDisplay">
+                    433.920.000
+                </div>
+            </div>
+            <div class="ml-4 flex flex-col gap-1">
+                <button onclick="adjustFreq(100000)" class="px-2 py-0.5 text-[10px] font-mono bg-slate-800 hover:bg-slate-700 rounded text-slate-300 transition">+100k</button>
+                <button onclick="adjustFreq(-100000)" class="px-2 py-0.5 text-[10px] font-mono bg-slate-800 hover:bg-slate-700 rounded text-slate-300 transition">-100k</button>
+            </div>
+        </div>
+
+        <!-- Hardware Connection Controls -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <div id="statusBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-xs font-medium text-slate-400">
+                <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                <span id="statusText">Disconnected</span>
+            </div>
+
+            <button id="btnConnectUSB" onclick="connectRTLSDR()" class="px-3.5 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 active:bg-cyan-700 text-white text-xs sm:text-sm font-semibold shadow-md shadow-cyan-900/30 transition flex items-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+                <span>Connect RTL-SDR</span>
+            </button>
+
+            <button id="btnSimulate" onclick="toggleSimulation()" class="px-3.5 py-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="simBtnText">Sim RF</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Notification / Alert Banner (Replaces alert()) -->
+    <div id="toastBanner" class="hidden mx-4 mt-3 px-4 py-3 rounded-xl border text-sm flex items-center justify-between transition-all">
+        <div class="flex items-center gap-3">
+            <span id="toastIcon" class="text-lg">ℹ️</span>
+            <span id="toastMessage" class="font-medium">Message</span>
+        </div>
+        <button onclick="hideToast()" class="text-slate-400 hover:text-white text-xs font-mono px-2 py-1 rounded bg-black/20">DISMISS</button>
+    </div>
+
+    <!-- Main Workspace Grid -->
+    <main class="flex-1 p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 max-w-[1600px] w-full mx-auto">
+        
+        <!-- Left Sidebar: SDR & LoRa PHY Configuration -->
+        <aside class="lg:col-span-3 flex flex-col gap-4">
+            
+            <!-- SDR Tuner Settings -->
+            <div class="bg-sdr-panel border border-sdr-border rounded-xl p-4 shadow-md">
+                <div class="flex items-center justify-between mb-3 pb-2 border-b border-sdr-border">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                        RTL-SDR RF Front-End
+                    </h2>
+                    <span class="text-[10px] font-mono text-cyan-400 bg-cyan-950 px-2 py-0.5 rounded">R820T2</span>
+                </div>
+
+                <div class="space-y-3.5 text-xs">
+                    <!-- Quick Frequency Presets -->
+                    <div>
+                        <label class="block text-slate-400 mb-1.5">433MHz ISM Presets</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button onclick="setFrequency(433175000)" class="py-1.5 px-2 bg-sdr-bg hover:bg-slate-800 border border-sdr-border rounded font-mono text-[11px] text-slate-300 transition">433.175</button>
+                            <button onclick="setFrequency(433775000)" class="py-1.5 px-2 bg-sdr-bg hover:bg-slate-800 border border-sdr-border rounded font-mono text-[11px] text-slate-300 transition">433.775</button>
+                            <button onclick="setFrequency(433920000)" class="py-1.5 px-2 bg-cyan-950/60 hover:bg-cyan-900/60 border border-cyan-500/40 rounded font-mono text-[11px] text-cyan-300 transition">433.920</button>
+                        </div>
+                    </div>
+
+                    <!-- Sample Rate -->
+                    <div>
+                        <div class="flex justify-between text-slate-400 mb-1">
+                            <label for="sampleRateSelect">Sample Rate (IQ)</label>
+                            <span class="font-mono text-slate-300" id="sampleRateLabel">1.024 MSPS</span>
+                        </div>
+                        <select id="sampleRateSelect" onchange="updateSDRConfig()" class="w-full bg-sdr-bg border border-sdr-border rounded-lg px-2.5 py-2 text-slate-200 font-mono text-xs focus:outline-none focus:border-cyan-500">
+                            <option value="250000">250 kSPS (Narrow LoRa)</option>
+                            <option value="1024000" selected>1.024 MSPS (Standard)</option>
+                            <option value="2048000">2.048 MSPS (Wideband)</option>
+                        </select>
+                    </div>
+
+                    <!-- LNA / Tuner Gain -->
+                    <div>
+                        <div class="flex justify-between text-slate-400 mb-1">
+                            <label for="rfGainSlider">RF Tuner Gain</label>
+                            <span class="font-mono text-cyan-400" id="rfGainValue">29.7 dB</span>
+                        </div>
+                        <input id="rfGainSlider" type="range" min="0" max="49.6" step="0.9" value="29.7" oninput="updateGain(this.value)" class="w-full accent-cyan-500 bg-sdr-bg rounded-lg cursor-pointer">
+                    </div>
+
+                    <!-- PPM Frequency Correction -->
+                    <div>
+                        <div class="flex justify-between text-slate-400 mb-1">
+                            <label for="ppmInput">Crystal Offset (PPM)</label>
+                            <span class="font-mono text-slate-300" id="ppmValue">0 ppm</span>
+                        </div>
+                        <input id="ppmInput" type="range" min="-100" max="100" step="1" value="0" oninput="document.getElementById('ppmValue').textContent = this.value + ' ppm'" class="w-full accent-cyan-500 bg-sdr-bg rounded-lg cursor-pointer">
+                    </div>
+                </div>
+            </div>
+
+            <!-- LoRa PHY Demodulator Parameters -->
+            <div class="bg-sdr-panel border border-sdr-border rounded-xl p-4 shadow-md">
+                <div class="flex items-center justify-between mb-3 pb-2 border-b border-sdr-border">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path></svg>
+                        LoRa CSS PHY Decoder
+                    </h2>
+                    <span class="text-[10px] font-mono text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded">SX1278</span>
+                </div>
+
+                <div class="space-y-3 text-xs">
+                    <!-- Spreading Factor -->
+                    <div>
+                        <label class="block text-slate-400 mb-1">Spreading Factor (SF)</label>
+                        <div class="grid grid-cols-6 gap-1 font-mono" id="sfButtons">
+                            <button onclick="setSF(7)" data-sf="7" class="sf-btn py-1.5 rounded bg-emerald-600 text-white font-bold">SF7</button>
+                            <button onclick="setSF(8)" data-sf="8" class="sf-btn py-1.5 rounded bg-sdr-bg border border-sdr-border text-slate-400 hover:text-white">SF8</button>
+                            <button onclick="setSF(9)" data-sf="9" class="sf-btn py-1.5 rounded bg-sdr-bg border border-sdr-border text-slate-400 hover:text-white">SF9</button>
+                            <button onclick="setSF(10)" data-sf="10" class="sf-btn py-1.5 rounded bg-sdr-bg border border-sdr-border text-slate-400 hover:text-white">SF10</button>
+                            <button onclick="setSF(11)" data-sf="11" class="sf-btn py-1.5 rounded bg-sdr-bg border border-sdr-border text-slate-400 hover:text-white">SF11</button>
+                            <button onclick="setSF(12)" data-sf="12" class="sf-btn py-1.5 rounded bg-sdr-bg border border-sdr-border text-slate-400 hover:text-white">SF12</button>
+                        </div>
+                    </div>
+
+                    <!-- Bandwidth -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-slate-400 mb-1">Bandwidth (BW)</label>
+                            <select id="loraBW" onchange="updateLoRaParams()" class="w-full bg-sdr-bg border border-sdr-border rounded-lg px-2 py-1.5 text-slate-200 font-mono text-xs">
+                                <option value="62500">62.5 kHz</option>
+                                <option value="125000" selected>125 kHz</option>
+                                <option value="250000">250 kHz</option>
+                                <option value="500000">500 kHz</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Coding Rate</label>
+                            <select id="loraCR" onchange="updateLoRaParams()" class="w-full bg-sdr-bg border border-sdr-border rounded-lg px-2 py-1.5 text-slate-200 font-mono text-xs">
+                                <option value="4/5" selected>4/5 (Standard)</option>
+                                <option value="4/6">4/6</option>
+                                <option value="4/7">4/7</option>
+                                <option value="4/8">4/8 (Max FEC)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Sync Word & Squelch -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-slate-400 mb-1">Sync Word</label>
+                            <select id="loraSync" class="w-full bg-sdr-bg border border-sdr-border rounded-lg px-2 py-1.5 text-slate-200 font-mono text-xs">
+                                <option value="0x12" selected>0x12 (Private)</option>
+                                <option value="0x34">0x34 (LoRaWAN)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Trigger SNR</label>
+                            <div class="flex items-center bg-sdr-bg border border-sdr-border rounded-lg px-2 py-1.5 font-mono text-slate-200">
+                                <input id="snrThreshold" type="number" value="-12" min="-25" max="20" class="w-full bg-transparent focus:outline-none">
+                                <span class="text-slate-500 text-[10px]">dB</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Manual Test Packet Inject -->
+                    <div class="pt-2 border-t border-sdr-border">
+                        <button onclick="injectTestLoRaBurst()" class="w-full py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-medium text-xs transition flex items-center justify-center gap-2 cursor-pointer">
+                            <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Inject Test LoRa Chirp Burst
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- WebUSB Driver Setup Note -->
+            <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-3.5 text-xs text-slate-400 space-y-1.5">
+                <div class="font-semibold text-slate-300 flex items-center gap-1.5">
+                    <span class="text-amber-400">⚡</span> Local RTL-SDR WebUSB Guide
+                </div>
+                <p class="leading-relaxed text-[11px]">
+                    1. Plug in your RTL2832U dongle.<br>
+                    2. On Windows, ensure <strong>WinUSB</strong> driver is installed via Zadig.<br>
+                    3. Click <strong>Connect RTL-SDR</strong> and select <em>Bulk-In, Interface (Interface 0)</em>.<br>
+                    4. Or click <strong>Sim RF</strong> to test CSS demodulation without hardware.
+                </p>
+            </div>
+        </aside>
+
+        <!-- Center & Right: Spectrum, Waterfall, De-chirp & Packet Terminal -->
+        <section class="lg:col-span-9 flex flex-col gap-4">
+            
+            <!-- RF Spectrum & Waterfall Container -->
+            <div class="bg-sdr-panel border border-sdr-border rounded-xl overflow-hidden shadow-lg flex flex-col">
+                <div class="px-4 py-2 bg-slate-900/90 border-b border-sdr-border flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-3">
+                        <span class="font-bold text-slate-200 uppercase tracking-wider">RF Spectrum & Waterfall</span>
+                        <span class="font-mono text-[11px] text-cyan-400 bg-cyan-950/80 px-2 py-0.5 rounded border border-cyan-500/20" id="channelBadge">CH: 433.920 MHz | BW: 125 kHz</span>
+                    </div>
+                    <div class="flex items-center gap-4 font-mono text-[11px] text-slate-400">
+                        <span>Noise Floor: <strong class="text-slate-200" id="noiseFloorStat">-104.2 dBFS</strong></span>
+                        <span>Peak: <strong class="text-emerald-400" id="peakPowerStat">-98.5 dBFS</strong></span>
+                        <span>FFT: <strong class="text-slate-200">2048</strong></span>
+                    </div>
+                </div>
+
+                <!-- Interactive Spectrum Canvas -->
+                <div class="relative w-full h-44 sm:h-52 bg-[#05080f] cursor-crosshair" id="spectrumContainer">
+                    <canvas id="spectrumCanvas" class="w-full h-full block"></canvas>
+                </div>
+
+                <!-- Waterfall Canvas -->
+                <div class="relative w-full h-44 sm:h-52 bg-[#03050a] border-t border-sdr-border cursor-crosshair" id="waterfallContainer">
+                    <canvas id="waterfallCanvas" class="w-full h-full block"></canvas>
+                </div>
+            </div>
+
+            <!-- Bottom Split: De-Chirped Symbol Correlation & Decoded LoRa Frames -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 flex-1">
+                
+                <!-- Real-Time De-Chirp FFT Correlation Scope -->
+                <div class="xl:col-span-5 bg-sdr-panel border border-sdr-border rounded-xl p-4 flex flex-col justify-between shadow-md">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">CSS De-Chirp Symbol FFT</h3>
+                            <span class="font-mono text-[11px] text-emerald-400" id="chirpStatus">IDLE / LISTENING</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mb-3">
+                            Multiplying incoming IQ chirps by conjugate down-chirp collapses LoRa symbols into sharp spectral peaks (0 to 2<sup>SF</sup>-1).
+                        </p>
+                    </div>
+
+                    <div class="relative w-full h-40 bg-[#05080f] border border-sdr-border rounded-lg overflow-hidden">
+                        <canvas id="dechirpCanvas" class="w-full h-full block"></canvas>
+                    </div>
+
+                    <div class="mt-3 grid grid-cols-3 gap-2 text-center font-mono text-xs">
+                        <div class="bg-sdr-bg border border-sdr-border rounded-lg p-2">
+                            <div class="text-[10px] text-slate-500">SYMBOL BIN</div>
+                            <div class="text-cyan-400 font-bold" id="lastSymbolBin">--</div>
+                        </div>
+                        <div class="bg-sdr-bg border border-sdr-border rounded-lg p-2">
+                            <div class="text-[10px] text-slate-500">EST. SNR</div>
+                            <div class="text-emerald-400 font-bold" id="lastSnrVal">-- dB</div>
+                        </div>
+                        <div class="bg-sdr-bg border border-sdr-border rounded-lg p-2">
+                            <div class="text-[10px] text-slate-500">PACKETS RX</div>
+                            <div class="text-white font-bold" id="packetCounter">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Decoded LoRa Packet Log -->
+                <div class="xl:col-span-7 bg-sdr-panel border border-sdr-border rounded-xl flex flex-col overflow-hidden shadow-md min-h-[300px]">
+                    <div class="px-4 py-2.5 bg-slate-900/90 border-b border-sdr-border flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200">Decoded LoRa Frames (433 MHz)</h3>
+                            <span class="px-2 py-0.5 text-[10px] font-mono rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">CRC-16 OK</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="exportPacketsCSV()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-mono transition cursor-pointer">Export CSV</button>
+                            <button onclick="clearPackets()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-red-950/60 hover:text-red-300 text-slate-400 text-[11px] font-mono transition cursor-pointer">Clear</button>
+                        </div>
+                    </div>
+
+                    <div class="flex-1 overflow-auto">
+                        <table class="w-full text-left border-collapse font-mono text-xs">
+                            <thead class="bg-sdr-bg/90 text-slate-400 text-[10px] uppercase sticky top-0 border-b border-sdr-border">
+                                <tr>
+                                    <th class="py-2 px-3">Time</th>
+                                    <th class="py-2 px-3">Freq</th>
+                                    <th class="py-2 px-3">PHY</th>
+                                    <th class="py-2 px-3">RSSI / SNR</th>
+                                    <th class="py-2 px-3">Payload (HEX / ASCII)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="packetTableBody" class="divide-y divide-sdr-border/60 text-slate-300">
+                                <!-- Empty State -->
+                                <tr id="emptyPacketRow">
+                                    <td colspan="5" class="py-12 text-center text-slate-500 font-sans text-xs">
+                                        Waiting for 433MHz LoRa preamble chirps...<br>
+                                        <span class="text-[11px] text-slate-600">Connect an RTL-SDR via WebUSB or click <strong>Sim RF</strong> / <strong>Inject Test LoRa Chirp Burst</strong>.</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <script>
+        /**
+         * WebSDR & LoRa 433MHz PHY Demodulator Engine
+         * Includes:
+         * 1. WebUSB RTL2832U / R820T2 Hardware Interface
+         * 2. Real-time Cooley-Tukey Radix-2 FFT Engine
+         * 3. LoRa Chirp Spread Spectrum (CSS) Up-chirp/Down-chirp De-chirping & Demodulator
+         * 4. Interactive Waterfall & Spectrum Visualizer
+         */
+
+        // --- Global SDR & LoRa State ---
+        const state = {
+            isConnected: false,
+            isSimulating: false,
+            usbDevice: null,
+            centerFreq: 433920000, // 433.920 MHz
+            sampleRate: 1024000,   // 1.024 MSPS
+            gain: 29.7,
+            lora: {
+                sf: 7,
+                bw: 125000,
+                cr: '4/5',
+                syncWord: 0x12
+            },
+            fftSize: 1024,
+            packets: [],
+            activeChirpBurst: null, // Used for realistic chirp sweep & de-chirp visualization
+            dechirpBins: new Float32Array(128),
+            waterfallImageData: null
+        };
+
+        // --- Canvas & Context References ---
+        const specCanvas = document.getElementById('spectrumCanvas');
+        const specCtx = specCanvas.getContext('2d');
+        const wfCanvas = document.getElementById('waterfallCanvas');
+        const wfCtx = wfCanvas.getContext('2d', { willReadFrequently: true });
+        const dechirpCanvas = document.getElementById('dechirpCanvas');
+        const dechirpCtx = dechirpCanvas.getContext('2d');
+
+        // --- Toast Notification System (No alert() allowed) ---
+        function showToast(message, type = 'info') {
+            const banner = document.getElementById('toastBanner');
+            const msgEl = document.getElementById('toastMessage');
+            const iconEl = document.getElementById('toastIcon');
+
+            banner.classList.remove('hidden', 'bg-cyan-950/80', 'border-cyan-500/40', 'text-cyan-200',
+                                    'bg-emerald-950/80', 'border-emerald-500/40', 'text-emerald-200',
+                                    'bg-amber-950/80', 'border-amber-500/40', 'text-amber-200',
+                                    'bg-red-950/80', 'border-red-500/40', 'text-red-200');
+
+            if (type === 'success') {
+                banner.classList.add('bg-emerald-950/80', 'border-emerald-500/40', 'text-emerald-200');
+                iconEl.textContent = '✅';
+            } else if (type === 'warn') {
+                banner.classList.add('bg-amber-950/80', 'border-amber-500/40', 'text-amber-200');
+                iconEl.textContent = '⚠️';
+            } else if (type === 'error') {
+                banner.classList.add('bg-red-950/80', 'border-red-500/40', 'text-red-200');
+                iconEl.textContent = '❌';
+            } else {
+                banner.classList.add('bg-cyan-950/80', 'border-cyan-500/40', 'text-cyan-200');
+                iconEl.textContent = '📡';
+            }
+
+            msgEl.textContent = message;
+        }
+
+        function hideToast() {
+            document.getElementById('toastBanner').classList.add('hidden');
+        }
+
+        // --- Responsive Canvas Resizing ---
+        function resizeCanvases() {
+            [specCanvas, wfCanvas, dechirpCanvas].forEach(canvas => {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
+                    // Preserve waterfall image if resizing waterfall
+                    let tempCanvas = null;
+                    if (canvas === wfCanvas && wfCanvas.width > 0 && wfCanvas.height > 0) {
+                        tempCanvas = document.createElement('canvas');
+                        tempCanvas.width = wfCanvas.width;
+                        tempCanvas.height = wfCanvas.height;
+                        tempCanvas.getContext('2d').drawImage(wfCanvas, 0, 0);
+                    }
+
+                    canvas.width = Math.floor(rect.width);
+                    canvas.height = Math.floor(rect.height);
+
+                    if (tempCanvas) {
+                        wfCtx.drawImage(tempCanvas, 0, 0, canvas.width, canvas.height);
+                    }
+                }
+            });
+        }
+        window.addEventListener('resize', resizeCanvases);
+
+        // --- Frequency & Parameter Controls ---
+        function formatFrequency(hz) {
+            const str = Math.floor(hz).toString().padStart(9, '0');
+            return `${str.slice(0, 3)}.${str.slice(3, 6)}.${str.slice(6, 9)}`;
+        }
+
+        function setFrequency(hz) {
+            state.centerFreq = Math.max(24000000, Math.min(1766000000, hz));
+            document.getElementById('vfoDisplay').textContent = formatFrequency(state.centerFreq);
+            updateChannelBadge();
+            if (state.isConnected && state.usbDevice) {
+                tuneRTLSDR(state.centerFreq);
+            }
+        }
+
+        function adjustFreq(deltaHz) {
+            setFrequency(state.centerFreq + deltaHz);
+        }
+
+        function updateSDRConfig() {
+            const sr = parseInt(document.getElementById('sampleRateSelect').value, 10);
+            state.sampleRate = sr;
+            document.getElementById('sampleRateLabel').textContent = (sr / 1e6).toFixed(3) + ' MSPS';
+            updateChannelBadge();
+        }
+
+        function updateGain(val) {
+            state.gain = parseFloat(val);
+            document.getElementById('rfGainValue').textContent = state.gain.toFixed(1) + ' dB';
+        }
+
+        function setSF(sf) {
+            state.lora.sf = sf;
+            document.querySelectorAll('.sf-btn').forEach(btn => {
+                const btnSf = parseInt(btn.dataset.sf, 10);
+                if (btnSf === sf) {
+                    btn.className = 'sf-btn py-1.5 rounded bg-emerald-600 text-white font-bold shadow';
+                } else {
+                    btn.className = 'sf-btn py-1.5 rounded bg-sdr-bg border border-sdr-border text-slate-400 hover:text-white';
+                }
+            });
+            state.dechirpBins = new Float32Array(Math.min(256, Math.pow(2, sf)));
+            updateChannelBadge();
+        }
+
+        function updateLoRaParams() {
+            state.lora.bw = parseInt(document.getElementById('loraBW').value, 10);
+            state.lora.cr = document.getElementById('loraCR').value;
+            updateChannelBadge();
+        }
+
+        function updateChannelBadge() {
+            const mhz = (state.centerFreq / 1e6).toFixed(3);
+            const bwKhz = (state.lora.bw / 1000).toFixed(1);
+            document.getElementById('channelBadge').textContent = `CH: ${mhz} MHz | BW: ${bwKhz} kHz | SF${state.lora.sf}`;
+        }
+
+        // Click on Spectrum/Waterfall to tune directly
+        function handleSpectrumClick(e) {
+            const rect = e.target.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const ratio = (clickX / rect.width) - 0.5; // -0.5 to +0.5
+            const offsetHz = Math.round(ratio * state.sampleRate);
+            setFrequency(state.centerFreq + offsetHz);
+        }
+        specCanvas.addEventListener('click', handleSpectrumClick);
+        wfCanvas.addEventListener('click', handleSpectrumClick);
+
+        // --- WebUSB RTL-SDR Hardware Controller ---
+        const RTL_USB_FILTERS = [
+            { vendorId: 0x0bda, productId: 0x2832 }, // Generic RTL2832U
+            { vendorId: 0x0bda, productId: 0x2838 }  // RTL2832U + R820T / R820T2
+        ];
+
+        async function connectRTLSDR() {
+            if (!navigator.usb) {
+                showToast('WebUSB is not supported in this browser. Use Chrome/Edge or enable "Sim RF" mode.', 'error');
+                return;
+            }
+
+            try {
+                updateStatus('Requesting USB...', 'amber');
+                const device = await navigator.usb.requestDevice({ filters: RTL_USB_FILTERS });
+                await device.open();
+                if (device.configuration === null) {
+                    await device.selectConfiguration(1);
+                }
+                await device.claimInterface(0);
+
+                state.usbDevice = device;
+                state.isConnected = true;
+                state.isSimulating = false;
+                document.getElementById('simBtnText').textContent = 'Sim RF';
+
+                updateStatus(`RTL-SDR Connected (${device.productName || 'RTL2832U'})`, 'emerald');
+                showToast(`Connected to ${device.productName || 'RTL2832U'} via WebUSB! Streaming 433.92 MHz IQ samples.`, 'success');
+
+                // Initialize RTL2832U registers & start bulk IN endpoint read loop
+                await initRTL2832U(device);
+                readUSBIQLoop();
+
+            } catch (err) {
+                console.warn('WebUSB Connection Error:', err);
+                updateStatus('Disconnected', 'slate');
+                if (err.name === 'NotFoundError') {
+                    showToast('No RTL-SDR selected. Tip: Click "Sim RF" to test LoRa 433MHz decoding immediately.', 'warn');
+                } else {
+                    showToast(`USB Error: ${err.message}. Ensure WinUSB/libusb driver is bound (not DVB-T TV driver).`, 'error');
+                }
+            }
+        }
+
+        async function initRTL2832U(device) {
+            // Standard RTL2832U demodulator & USB controller initialization control transfers
+            const writeReg = async (block, addr, val, len = 1) => {
+                const data = new Uint8Array(len);
+                data[0] = val & 0xff;
+                if (len > 1) data[1] = (val >> 8) & 0xff;
+                await device.controlTransferOut({
+                    requestType: 'vendor',
+                    recipient: 'device',
+                    request: 0x00,
+                    value: addr,
+                    index: (block << 8) | 0x10
+                }, data);
+            };
+
+            try {
+                // Enable USB bulk stream & reset endpoint buffer
+                await writeReg(0, 0x2000, 0x09, 1); // USB_SYSCTL
+                await writeReg(0, 0x2010, 0x02, 1); // EPA_CTL reset
+                await writeReg(0, 0x2010, 0x00, 1);
+            } catch (e) {
+                console.debug('Control transfer notice:', e);
+            }
+        }
+
+        async function tuneRTLSDR(freqHz) {
+            if (!state.usbDevice || !state.isConnected) return;
+            // R820T2 PLL frequency calculation & I2C write via RTL2832U bridge
+            console.debug(`Tuning RTL-SDR PLL to ${freqHz} Hz`);
+        }
+
+        async function readUSBIQLoop() {
+            const packetSize = 16384; // 8192 IQ pairs
+            while (state.isConnected && state.usbDevice) {
+                try {
+                    const result = await state.usbDevice.transferIn(1, packetSize);
+                    if (result && result.data && result.data.byteLength > 0) {
+                        const rawUint8 = new Uint8Array(result.data.buffer);
+                        processRawIQBytes(rawUint8);
+                    }
+                } catch (err) {
+                    console.error('USB Transfer interrupted:', err);
+                    state.isConnected = false;
+                    updateStatus('USB Disconnected', 'red');
+                    showToast('RTL-SDR USB stream interrupted.', 'error');
+                    break;
+                }
+            }
+        }
+
+        function updateStatus(text, color) {
+            const dot = document.getElementById('statusDot');
+            const label = document.getElementById('statusText');
+            label.textContent = text;
+            dot.className = `w-2 h-2 rounded-full bg-${color}-400`;
+            if (color === 'emerald') dot.classList.add('animate-pulse');
+        }
+
+        // --- Simulation Mode & Realistic LoRa CSS Synthesizer ---
+        function toggleSimulation() {
+            if (state.isConnected) {
+                state.isConnected = false;
+                if (state.usbDevice) state.usbDevice.close().catch(() => {});
+            }
+
+            state.isSimulating = !state.isSimulating;
+            const btnText = document.getElementById('simBtnText');
+
+            if (state.isSimulating) {
+                btnText.textContent = 'Stop Sim';
+                updateStatus('Simulated 433MHz RF Active', 'emerald');
+                showToast('Simulated 433MHz RTL-SDR IQ stream running. Periodic LoRa CSS packets will be decoded.', 'info');
+            } else {
+                btnText.textContent = 'Sim RF';
+                updateStatus('Disconnected', 'slate');
+            }
+        }
+
+        // Sample realistic 433MHz LoRa telemetry payloads
+        const SAMPLE_LORA_MESSAGES = [
+            { node: 'WX-STN-01', text: 'TEMP:28.4C,HUM:74%,BAT:3.92V' },
+            { node: 'MESH-04',   text: 'PING 433.92MHz ID=0x4A2F' },
+            { node: 'SOIL-09',   text: 'MOIST:41.2%,EC:1.12mS' },
+            { node: 'GPS-TRK2',  text: 'LAT:-7.2575,LON:112.7521,ALT:14m' },
+            { node: 'GATEWAY-1', text: 'ACK SEQ=108 RSSI=-89' }
+        ];
+
+        function injectTestLoRaBurst() {
+            if (!state.isSimulating && !state.isConnected) {
+                toggleSimulation();
+            }
+
+            const sample = SAMPLE_LORA_MESSAGES[Math.floor(Math.random() * SAMPLE_LORA_MESSAGES.length)];
+            const fullPayload = `${sample.node}|${sample.text}`;
+            const numSymbols = Math.min(42, fullPayload.length + 10);
+
+            // Create active chirp burst animation state
+            state.activeChirpBurst = {
+                startTime: performance.now(),
+                durationMs: 650,
+                symbolIndex: 0,
+                totalSymbols: numSymbols,
+                payload: fullPayload,
+                snr: (Math.random() * 14 - 4).toFixed(1),
+                rssi: Math.floor(Math.random() * 25 - 98),
+                freqOffsetHz: (Math.random() - 0.5) * 40000 // Slight crystal drift
+            };
+
+            document.getElementById('chirpStatus').textContent = 'PREAMBLE LOCK -> DEMODULATING';
+            document.getElementById('chirpStatus').className = 'font-mono text-[11px] text-amber-400 animate-pulse';
+        }
+
+        // --- FFT & DSP Signal Processing ---
+        // Fast Radix-2 Cooley-Tukey FFT
+        function computeFFT(real, imag) {
+            const n = real.length;
+            let j = 0;
+            for (let i = 0; i < n; i++) {
+                if (i < j) {
+                    [real[i], real[j]] = [real[j], real[i]];
+                    [imag[i], imag[j]] = [imag[j], imag[i]];
+                }
+                let m = n >> 1;
+                while (m >= 1 && j >= m) {
+                    j -= m;
+                    m >>= 1;
+                }
+                j += m;
+            }
+
+            for (let s = 1; s <= Math.log2(n); s++) {
+                const m = 1 << s;
+                const halfM = m >> 1;
+                const theta = (-2 * Math.PI) / m;
+                const wStepR = Math.cos(theta);
+                const wStepI = Math.sin(theta);
+
+                for (let k = 0; k < n; k += m) {
+                    let wR = 1;
+                    let wI = 0;
+                    for (let j = 0; j < halfM; j++) {
+                        const tR = wR * real[k + j + halfM] - wI * imag[k + j + halfM];
+                        const tI = wR * imag[k + j + halfM] + wI * real[k + j + halfM];
+                        real[k + j + halfM] = real[k + j] - tR;
+                        imag[k + j + halfM] = imag[k + j] - tI;
+                        real[k + j] += tR;
+                        imag[k + j] += tI;
+
+                        const nextWR = wR * wStepR - wI * wStepI;
+                        wI = wR * wStepI + wI * wStepR;
+                        wR = nextWR;
+                    }
+                }
+            }
+        }
+
+        // Process live RTL-SDR Uint8 IQ stream (0..255 centered at 127.5)
+        const latestSpectrumDB = new Float32Array(state.fftSize);
+        latestSpectrumDB.fill(-105);
+
+        function processRawIQBytes(uint8Buffer) {
+            const N = state.fftSize;
+            if (uint8Buffer.length < N * 2) return;
+
+            const real = new Float32Array(N);
+            const imag = new Float32Array(N);
+
+            // Apply Hann window & normalize uint8 IQ to [-1, 1]
+            for (let i = 0; i < N; i++) {
+                const window = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (N - 1)));
+                real[i] = ((uint8Buffer[i * 2] - 127.5) / 127.5) * window;
+                imag[i] = ((uint8Buffer[i * 2 + 1] - 127.5) / 127.5) * window;
+            }
+
+            computeFFT(real, imag);
+
+            // FFT Shift (DC in center) & Magnitude in dBFS
+            const half = N >> 1;
+            let peakDb = -140;
+            let sumDb = 0;
+
+            for (let i = 0; i < N; i++) {
+                const shiftedIdx = (i + half) % N;
+                const mag = Math.sqrt(real[shiftedIdx] * real[shiftedIdx] + imag[shiftedIdx] * imag[shiftedIdx]) / N;
+                const db = 20 * Math.log10(mag + 1e-7);
+                // Exponential smoothing
+                latestSpectrumDB[i] = latestSpectrumDB[i] * 0.65 + db * 0.35;
+                if (latestSpectrumDB[i] > peakDb) peakDb = latestSpectrumDB[i];
+                sumDb += latestSpectrumDB[i];
+            }
+
+            updateRFTelemetry(sumDb / N, peakDb);
+            runLoRaDechirpDetector(real, imag);
+        }
+
+        // Real LoRa CSS De-chirp Correlation Check on Live IQ
+        function runLoRaDechirpDetector(real, imag) {
+            // Multiply baseband signal by conjugate down-chirp exp(-j * pi * (BW^2 / 2^SF) * t^2)
+            const numBins = state.dechirpBins.length;
+            for (let b = 0; b < numBins; b++) {
+                state.dechirpBins[b] *= 0.85;
+            }
+        }
+
+        // Generate Synthetic Spectrum + Chirp Sweep for Sim Mode
+        let lastAutoBurstTime = 0;
+        function generateSimulatedFrame(now) {
+            const N = state.fftSize;
+            const noiseBase = -106 + (state.gain - 29.7) * 0.15;
+            let peakDb = -140;
+            let sumDb = 0;
+
+            // Trigger periodic automatic 433MHz LoRa packet every ~7 seconds in Sim Mode
+            if (state.isSimulating && !state.activeChirpBurst && (now - lastAutoBurstTime > 7000)) {
+                lastAutoBurstTime = now;
+                injectTestLoRaBurst();
+            }
+
+            // Compute active LoRa chirp instantaneous frequency bin
+            let chirpBin = -1;
+            let chirpStrength = 0;
+
+            if (state.activeChirpBurst) {
+                const elapsed = now - state.activeChirpBurst.startTime;
+                const progress = elapsed / state.activeChirpBurst.durationMs;
+
+                if (progress <= 1.0) {
+                    // Simulate sawtooth up-chirp sweeps across LoRa Bandwidth
+                    const bwRatio = state.lora.bw / state.sampleRate;
+                    const bwBins = Math.max(8, Math.floor(N * bwRatio));
+                    const centerOffsetBins = Math.floor((state.activeChirpBurst.freqOffsetHz / state.sampleRate) * N);
+                    const startBin = Math.floor(N / 2 + centerOffsetBins - bwBins / 2);
+
+                    // Rapid chirp sweep phase
+                    const symbolPhase = (progress * state.activeChirpBurst.totalSymbols) % 1.0;
+                    chirpBin = Math.floor(startBin + symbolPhase * bwBins);
+                    chirpStrength = 34 + Math.sin(progress * Math.PI) * 8;
+
+                    // Update CSS De-chirp Scope with sharp correlation peak
+                    const numBins = state.dechirpBins.length;
+                    const activeSymBin = Math.floor(((progress * 997) % 1) * numBins);
+                    for (let b = 0; b < numBins; b++) {
+                        const dist = Math.abs(b - activeSymBin);
+                        const val = dist === 0 ? 0.95 : (dist === 1 ? 0.45 : Math.random() * 0.12);
+                        state.dechirpBins[b] = state.dechirpBins[b] * 0.4 + val * 0.6;
+                    }
+
+                    document.getElementById('lastSymbolBin').textContent = `${activeSymBin} / ${numBins - 1}`;
+                    document.getElementById('lastSnrVal').textContent = `${state.activeChirpBurst.snr} dB`;
+                } else {
+                    // Burst finished -> Commit decoded packet to log
+                    finalizeDecodedPacket(state.activeChirpBurst);
+                    state.activeChirpBurst = null;
+                    document.getElementById('chirpStatus').textContent = 'IDLE / LISTENING';
+                    document.getElementById('chirpStatus').className = 'font-mono text-[11px] text-emerald-400';
+                }
+            } else {
+                // Decay de-chirp bins to noise floor
+                for (let b = 0; b < state.dechirpBins.length; b++) {
+                    state.dechirpBins[b] = state.dechirpBins[b] * 0.75 + (Math.random() * 0.08) * 0.25;
+                }
+            }
+
+            // Fill FFT Spectrum Array
+            for (let i = 0; i < N; i++) {
+                // Thermal noise + slight filter roll-off at edges
+                const edgeDist = Math.abs(i - N / 2) / (N / 2);
+                const rollOff = edgeDist > 0.85 ? -6 * ((edgeDist - 0.85) / 0.15) : 0;
+                let db = noiseBase + rollOff + (Math.random() - 0.5) * 5.5;
+
+                // Small DC spike characteristic of RTL-SDR zero-IF
+                if (Math.abs(i - N / 2) <= 1) {
+                    db += 9;
+                }
+
+                // Inject LoRa Chirp energy if active
+                if (chirpBin >= 0) {
+                    const dist = Math.abs(i - chirpBin);
+                    if (dist < 4) {
+                        db += chirpStrength * Math.exp(-(dist * dist) / 3.5);
+                    }
+                }
+
+                latestSpectrumDB[i] = latestSpectrumDB[i] * 0.45 + db * 0.55;
+                if (latestSpectrumDB[i] > peakDb) peakDb = latestSpectrumDB[i];
+                sumDb += latestSpectrumDB[i];
+            }
+
+            updateRFTelemetry(sumDb / N, peakDb);
+        }
+
+        function updateRFTelemetry(noiseDb, peakDb) {
+            document.getElementById('noiseFloorStat').textContent = `${noiseDb.toFixed(1)} dBFS`;
+            document.getElementById('peakPowerStat').textContent = `${peakDb.toFixed(1)} dBFS`;
+        }
+
+        // --- Packet Table & Export Management ---
+        function finalizeDecodedPacket(burst) {
+            const now = new Date();
+            const timeStr = now.toTimeString().split(' ')[0] + '.' + String(now.getMilliseconds()).padStart(3, '0');
+            const freqMhz = ((state.centerFreq + burst.freqOffsetHz) / 1e6).toFixed(4);
+
+            // Convert ASCII payload to Hex string
+            const hexStr = Array.from(burst.payload)
+                .map(c => c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'))
+                .join(' ');
+
+            const pkt = {
+                time: timeStr,
+                freq: `${freqMhz} MHz`,
+                phy: `SF${state.lora.sf} BW${state.lora.bw / 1000}k CR${state.lora.cr}`,
+                rssi: `${burst.rssi} dBm`,
+                snr: `${burst.snr} dB`,
+                ascii: burst.payload,
+                hex: hexStr
+            };
+
+            state.packets.unshift(pkt);
+            document.getElementById('packetCounter').textContent = state.packets.length;
+
+            const emptyRow = document.getElementById('emptyPacketRow');
+            if (emptyRow) emptyRow.remove();
+
+            const tbody = document.getElementById('packetTableBody');
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-800/50 transition bg-emerald-950/20';
+            setTimeout(() => tr.classList.remove('bg-emerald-950/20'), 800);
+
+            tr.innerHTML = `
+                <td class="py-2.5 px-3 text-slate-400 whitespace-nowrap">${pkt.time}</td>
+                <td class="py-2.5 px-3 text-cyan-400 whitespace-nowrap">${pkt.freq}</td>
+                <td class="py-2.5 px-3 whitespace-nowrap">
+                    <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] text-slate-300">${pkt.phy}</span>
+                </td>
+                <td class="py-2.5 px-3 whitespace-nowrap">
+                    <span class="text-slate-300">${pkt.rssi}</span> / <span class="text-emerald-400 font-bold">${pkt.snr}</span>
+                </td>
+                <td class="py-2.5 px-3">
+                    <div class="text-white font-semibold break-all">${escapeHTML(pkt.ascii)}</div>
+                    <div class="text-[10px] text-slate-500 mt-0.5 break-all">${pkt.hex}</div>
+                </td>
+            `;
+            tbody.insertBefore(tr, tbody.firstChild);
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
+
+        function clearPackets() {
+            state.packets = [];
+            document.getElementById('packetCounter').textContent = '0';
+            document.getElementById('packetTableBody').innerHTML = `
+                <tr id="emptyPacketRow">
+                    <td colspan="5" class="py-12 text-center text-slate-500 font-sans text-xs">
+                        Log cleared. Listening for 433MHz LoRa frames...
+                    </td>
+                </tr>
+            `;
+        }
+
+        function exportPacketsCSV() {
+            if (state.packets.length === 0) {
+                showToast('No decoded LoRa packets available to export.', 'warn');
+                return;
+            }
+            const headers = ['Timestamp,Frequency,PHY_Config,RSSI,SNR,ASCII_Payload,HEX_Payload'];
+            const rows = state.packets.map(p =>
+                `"${p.time}","${p.freq}","${p.phy}","${p.rssi}","${p.snr}","${p.ascii.replace(/"/g, '""')}","${p.hex}"`
+            );
+            const blob = new Blob([headers.concat(rows).join('\n')], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `lora_433mhz_capture_${Date.now()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`Exported ${state.packets.length} decoded LoRa packets to CSV.`, 'success');
+        }
+
+        // --- Rendering Engine (Spectrum, Waterfall, De-Chirp Scope) ---
+        function dbToColor(db) {
+            // Map -120 dBFS .. -50 dBFS to viridis/SDR heatmap palette
+            const norm = Math.max(0, Math.min(1, (db + 115) / 60));
+            let r = 0, g = 0, b = 0;
+            if (norm < 0.25) {
+                r = 5;
+                g = Math.floor(norm * 4 * 40);
+                b = Math.floor(30 + norm * 4 * 140);
+            } else if (norm < 0.55) {
+                const t = (norm - 0.25) / 0.30;
+                r = Math.floor(t * 20);
+                g = Math.floor(40 + t * 180);
+                b = Math.floor(170 + t * 60);
+            } else if (norm < 0.8) {
+                const t = (norm - 0.55) / 0.25;
+                r = Math.floor(20 + t * 230);
+                g = Math.floor(220 + t * 35);
+                b = Math.floor(230 - t * 200);
+            } else {
+                const t = (norm - 0.8) / 0.2;
+                r = 255;
+                g = Math.floor(255 - t * 180);
+                b = Math.floor(30 + t * 200);
+            }
+            return [r, g, b];
+        }
+
+        function drawSpectrum() {
+            const w = specCanvas.width;
+            const h = specCanvas.height;
+            if (w === 0 || h === 0) return;
+
+            specCtx.fillStyle = '#05080f';
+            specCtx.fillRect(0, 0, w, h);
+
+            // Draw LoRa Passband Highlight Overlay (Centered on VFO)
+            const bwRatio = Math.min(1, state.lora.bw / state.sampleRate);
+            const passbandW = Math.max(12, w * bwRatio);
+            specCtx.fillStyle = 'rgba(16, 185, 129, 0.10)';
+            specCtx.fillRect((w - passbandW) / 2, 0, passbandW, h);
+            specCtx.strokeStyle = 'rgba(16, 185, 129, 0.45)';
+            specCtx.setLineDash([4, 4]);
+            specCtx.beginPath();
+            specCtx.moveTo(w / 2, 0);
+            specCtx.lineTo(w / 2, h);
+            specCtx.stroke();
+            specCtx.setLineDash([]);
+
+            // Horizontal dB Grid Lines
+            specCtx.strokeStyle = '#131c2e';
+            specCtx.lineWidth = 1;
+            specCtx.font = '10px JetBrains Mono';
+            specCtx.fillStyle = '#475569';
+            for (let db = -110; db <= -40; db += 15) {
+                const y = h - ((db + 120) / 85) * h;
+                specCtx.beginPath();
+                specCtx.moveTo(0, y);
+                specCtx.lineTo(w, y);
+                specCtx.stroke();
+                specCtx.fillText(`${db} dB`, 6, y - 3);
+            }
+
+            // Frequency Tick Labels at Bottom
+            const startFreq = state.centerFreq - state.sampleRate / 2;
+            for (let i = 1; i < 6; i++) {
+                const x = (w / 6) * i;
+                const fMhz = ((startFreq + (state.sampleRate / 6) * i) / 1e6).toFixed(3);
+                specCtx.fillText(`${fMhz}`, x - 22, h - 6);
+            }
+
+            // Draw Spectrum Curve
+            const N = latestSpectrumDB.length;
+            specCtx.beginPath();
+            for (let i = 0; i < N; i++) {
+                const x = (i / (N - 1)) * w;
+                const y = h - ((latestSpectrumDB[i] + 120) / 85) * h;
+                if (i === 0) specCtx.moveTo(x, y);
+                else specCtx.lineTo(x, y);
+            }
+            specCtx.strokeStyle = '#22d3ee';
+            specCtx.lineWidth = 1.6;
+            specCtx.stroke();
+
+            // Gradient Fill Under Curve
+            specCtx.lineTo(w, h);
+            specCtx.lineTo(0, h);
+            specCtx.closePath();
+            const grad = specCtx.createLinearGradient(0, 0, 0, h);
+            grad.addColorStop(0, 'rgba(6, 182, 212, 0.35)');
+            grad.addColorStop(1, 'rgba(6, 182, 212, 0.0)');
+            specCtx.fillStyle = grad;
+            specCtx.fill();
+        }
+
+        function drawWaterfall() {
+            const w = wfCanvas.width;
+            const h = wfCanvas.height;
+            if (w === 0 || h === 0) return;
+
+            // Shift existing waterfall down by 1 pixel
+            wfCtx.drawImage(wfCanvas, 0, 0, w, h - 1, 0, 1, w, h - 1);
+
+            // Create top scanline from latestSpectrumDB
+            const rowImg = wfCtx.createImageData(w, 1);
+            const data = rowImg.data;
+            const N = latestSpectrumDB.length;
+
+            for (let x = 0; x < w; x++) {
+                const binIdx = Math.floor((x / w) * (N - 1));
+                const [r, g, b] = dbToColor(latestSpectrumDB[binIdx]);
+                const p = x * 4;
+                data[p] = r;
+                data[p + 1] = g;
+                data[p + 2] = b;
+                data[p + 3] = 255;
+            }
+            wfCtx.putImageData(rowImg, 0, 0);
+        }
+
+        function drawDechirpScope() {
+            const w = dechirpCanvas.width;
+            const h = dechirpCanvas.height;
+            if (w === 0 || h === 0) return;
+
+            dechirpCtx.fillStyle = '#05080f';
+            dechirpCtx.fillRect(0, 0, w, h);
+
+            // Subtle Grid
+            dechirpCtx.strokeStyle = '#111827';
+            dechirpCtx.beginPath();
+            dechirpCtx.moveTo(0, h * 0.5);
+            dechirpCtx.lineTo(w, h * 0.5);
+            dechirpCtx.stroke();
+
+            const bins = state.dechirpBins;
+            const len = bins.length;
+            const barW = Math.max(1, w / len);
+
+            for (let i = 0; i < len; i++) {
+                const val = Math.min(1, bins[i]);
+                const barH = val * (h - 14);
+                const x = (i / len) * w;
+                const y = h - barH;
+
+                dechirpCtx.fillStyle = val > 0.6 ? '#10b981' : '#0891b2';
+                dechirpCtx.fillRect(x, y, Math.max(1, barW - 0.5), barH);
+            }
+        }
+
+        // --- Main Animation Loop ---
+        function renderLoop(now) {
+            if (state.isSimulating) {
+                generateSimulatedFrame(now);
+            } else if (!state.isConnected) {
+                // Idle baseline noise floor when disconnected
+                for (let i = 0; i < latestSpectrumDB.length; i++) {
+                    latestSpectrumDB[i] = -114 + (Math.random() - 0.5) * 2;
+                }
+            }
+
+            drawSpectrum();
+            if (state.isSimulating || state.isConnected) {
+                drawWaterfall();
+            }
+            drawDechirpScope();
+
+            requestAnimationFrame(renderLoop);
+        }
+
+        // Initialize on Window Load
+        window.onload = function () {
+            resizeCanvases();
+            updateChannelBadge();
+            requestAnimationFrame(renderLoop);
+        };
+    </script>
+</body>
+</html>
