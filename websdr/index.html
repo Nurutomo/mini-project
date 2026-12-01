@@ -512,10 +512,51 @@
         }
 
         function setSF(sf) {
+            state.lora.sf = sf;
+            document.querySelectorAll('.sf-btn').forEach(btn => {
+                const isSelected = parseInt(btn.dataset.sf, 10) === sf;
+                btn.className = isSelected
+                    ? 'sf-btn py-1.5 rounded bg-emerald-600 text-white font-bold'
+                    : 'sf-btn py-1.5 rounded bg-sdr-bg border border-sdr-border text-slate-400 hover:text-white';
+            });
+            const numBins = Math.min(128, Math.pow(2, sf));
+            state.dechirpBins = new Float32Array(numBins);
+            updateChannelBadge();
+        }
+
+        function updateLoRaParams() {
+            state.lora.bw = parseInt(document.getElementById('loraBW').value, 10);
+            state.lora.cr = document.getElementById('loraCR').value;
+            state.lora.syncWord = parseInt(document.getElementById('loraSync').value, 16);
+            updateChannelBadge();
+        }
+
+        function updateChannelBadge() {
+            const freqMhz = (state.centerFreq / 1e6).toFixed(3);
+            const bwKhz = (state.lora.bw / 1000).toFixed(1).replace('.0', '');
+            document.getElementById('channelBadge').textContent = `CH: ${freqMhz} MHz | SF${state.lora.sf} BW: ${bwKhz} kHz`;
+        }
+
+        // Click on Spectrum or Waterfall to tune VFO directly
+        [specCanvas, wfCanvas].forEach(canvas => {
+            canvas.addEventListener('click', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const ratio = (e.clientX - rect.left) / rect.width;
+                const offsetHz = (ratio - 0.5) * state.sampleRate;
+                setFrequency(Math.round((state.centerFreq + offsetHz) / 1000) * 1000);
+            });
+        });
+
         // --- WebUSB RTL-SDR Hardware Controller (Full RTL2832U + R820T/R820T2 Driver) ---
         const RTL_USB_FILTERS = [
             { vendorId: 0x0bda, productId: 0x2832 }, // Generic RTL2832U
-            { vendorId: 0x0bda, productId: 0x2838 }  // RTL2832U + R820T / R820T2
+            { vendorId: 0x0bda, productId: 0x2838 }  // RTL2838UHIDIR (RTL2832U + R820T / R820T2)
+        ];
+
+        // Standard librtlsdr 28.8MHz FIR filter coefficients for anti-aliasing
+        const RTL_FIR_COEFFS = [
+            -54, -36, -41, -40, -32, -14, 14, 53,
+            101, 156, 215, 273, 327, 372, 404, 421
         ];
 
         const R820T_I2C_ADDR = 0x34;
@@ -532,7 +573,6 @@
             if (len === 1) {
                 data[0] = val & 0xff;
             } else {
-                // RTL2832U multi-byte registers are big-endian
                 data[0] = (val >> 8) & 0xff;
                 data[1] = val & 0xff;
             }
@@ -571,146 +611,22 @@
             return res;
         }
 
-        async function rtlSetI2CRepeater(enable) {
-            await rtlDemodWriteReg(1, 0x01, enable ? 0x18 : 0x10, 1);
-        }
-
-        async function r820tWrite(reg, val) {
-            r820tShadowRegs[reg] = val & 0xff;
-            const data = new Uint8Array([reg & 0xff, val & 0xff]);
-            await state.usbDevice.controlTransferOut({
-                requestType: 'vendor',
-                recipient: 'device',
-                request: 0x00,
-                value: R820T_I2C_ADDR,
-                index: (0x06 << 8) | 0x10 // IICB block
-            }, data);
-        }
-
-        async function r820tWriteMask(reg, val, mask) {
-            const cur = r820tShadowRegs[reg] || 0;
-            const next = (cur & ~mask) | (val & mask);
-            await r820tWrite(reg, next);
-        }
-
-        async function rtlSetSampleRate(rateHz) {
-            const xtal = 28800000;
-            const rsampRatio = Math.floor((xtal * Math.pow(2, 22)) / rateHz) & 0x0ffffffc;
-            await rtlDemodWriteReg(1, 0x9f, (rsampRatio >> 16) & 0xffff, 2);
-            await rtlDemodWriteReg(1, 0xa1, rsampRatio & 0xffff, 2);
-            // Reset demodulator to lock new sample rate
-            await rtlDemodWriteReg(1, 0x01, 0x14, 1);
-            await rtlDemodWriteReg(1, 0x01, 0x10, 1);
-        }
-
-        async function r820tSetGain(gainDb) {
-            await rtlSetI2CRepeater(true);
-            // Manual LNA + Mixer gain staging
-            const lnaSteps = [0, 9, 13, 40, 38, 13, 31, 22, 26, 31, 26, 14, 19, 5, 35, 13];
-            const mixSteps = [0, 5, 10, 10, 19, 9, 10, 25, 17, 10, 8, 16, 13, 6, 3, -8];
-            let target = gainDb * 10;
-            let acc = 0, lnaIdx = 0, mixIdx = 0;
-
-            for (let i = 0; i < 15; i++) {
-                if (acc < target) { lnaIdx++; acc += lnaSteps[lnaIdx]; }
-                if (acc < target) { mixIdx++; acc += mixSteps[mixIdx]; }
+        async function rtlSetFIR() {
+            const fir = new Uint8Array(20);
+            for (let i = 0; i < 8; i++) {
+                fir[i] = RTL_FIR_COEFFS[i] & 0xff;
             }
-            // Disable LNA AGC (bit 4 = 1) & set LNA gain
-            await r820tWriteMask(0x05, 0x10 | lnaIdx, 0x1f);
-            // Disable Mixer AGC (bit 4 = 0) & set Mixer gain
-            await r820tWriteMask(0x07, mixIdx, 0x1f);
-            // VGA fixed gain +6dB
-            await r820tWriteMask(0x0c, 0x08, 0x9f);
-            await rtlSetI2CRepeater(false);
-        }
-
-        async function r820tSetFreq(freqHz) {
-            const xtal = 28800000 * (1 + state.ppm / 1e6);
-            const ifFreq = 3570000; // 3.57 MHz Low-IF
-            const loFreq = freqHz + ifFreq;
-
-            // For 433 MHz band, VCO divider = 8 (mix_div = 8 -> div_num = 2)
-            let divNum = 0;
-            let mixDiv = 2;
-            while (mixDiv <= 64) {
-                if (((loFreq * mixDiv) >= 1770000000) && ((loFreq * mixDiv) < 3540000000)) {
-                    break;
+            for (let i = 0; i < 8; i++) {
+                const val0 = RTL_FIR_COEFFS[8 + i * 2];
+                const val1 = RTL_FIR_COEFFS[8 + i * 2 + 1] || 0;
+                fir[8 + Math.floor(i * 1.5)] = val0 & 0xff;
+                fir[8 + Math.floor(i * 1.5) + 1] = ((val0 >> 8) & 0x0f) | ((val1 & 0x0f) << 4);
+                if (i % 2 === 0) {
+                    fir[8 + Math.floor(i * 1.5) + 2] = (val1 >> 4) & 0xff;
                 }
-                mixDiv <<= 1;
-                divNum++;
             }
-
-            const vcoFreq = loFreq * mixDiv;
-            const nint = Math.floor(vcoFreq / (2 * xtal));
-            const vcoFra = vcoFreq - 2 * xtal * nint;
-
-            const ni = Math.floor((nint - 13) / 4);
-            const si = (nint - 13) % 4;
-
-            await rtlSetI2CRepeater(true);
-            // Set VCO divider & Band select for 433 MHz
-            await r820tWriteMask(0x10, divNum << 5, 0xe0);
-            await r820tWriteMask(0x0a, 0x08, 0x0f); // Band filter
-            await r820tWriteMask(0x0b, 0x6b, 0xef); // HPF/LPF BW
-
-            // Program PLL NINT & SDM fractional dividers
-            await r820tWrite(0x14, (ni + (si << 6)) & 0xff);
-            await r820tWriteMask(0x12, vcoFra === 0 ? 0x08 : 0x00, 0x08);
-
-            const sdm = Math.floor((65536 * vcoFra) / (2 * xtal));
-            await r820tWrite(0x16, (sdm >> 8) & 0xff);
-            await r820tWrite(0x15, sdm & 0xff);
-            await rtlSetI2CRepeater(false);
-        }
-
-        async function connectRTLSDR() {
-            if (!navigator.usb) {
-                showToast('WebUSB is not supported in this browser. Use Chrome/Edge or enable "Sim RF" mode.', 'error');
-                return;
-            }
-
-            try {
-                updateStatus('Requesting USB...', 'amber');
-                const device = await navigator.usb.requestDevice({ filters: RTL_USB_FILTERS });
-                await device.open();
-                if (device.configuration === null) {
-                    await device.selectConfiguration(1);
-                }
-
-                // Release kernel driver if supported & claim interface 0
-                try {
-                    await device.claimInterface(0);
-                } catch (claimErr) {
-                    throw new Error('Interface 0 busy. Close SDR#/gqrx/rtl_tcp or install WinUSB via Zadig.');
-                }
-
-                // Detect Bulk IN endpoint dynamically (usually endpointNumber 1)
-                const iface = device.configuration.interfaces[0].alternate;
-                const inEp = iface.endpoints.find(ep => ep.direction === 'in' && ep.type === 'bulk');
-                state.usbEndpointIn = inEp ? inEp.endpointNumber : 1;
-
-                state.usbDevice = device;
-                state.isConnected = true;
-                state.isSimulating = false;
-                document.getElementById('simBtnText').textContent = 'Sim RF';
-
-                updateStatus('Initializing R820T2...', 'amber');
-                await initRTL2832U(device);
-
-                updateStatus(`RTL-SDR Streaming (${device.productName || 'RTL2832U'})`, 'emerald');
-                showToast(`RTL2832U + R820T2 initialized at ${(state.centerFreq / 1e6).toFixed(3)} MHz!`, 'success');
-
-                readUSBIQLoop();
-
-            } catch (err) {
-                console.warn('WebUSB Connection Error:', err);
-                state.isConnected = false;
-                updateStatus('Disconnected', 'slate');
-                if (err.name === 'NotFoundError') {
-                    showToast('No RTL-SDR selected. Click "Sim RF" to test LoRa 433MHz decoding without hardware.', 'warn');
-                } else {
-                    showToast(`USB Error: ${err.message}`, 'error');
-                }
+            for (let i = 0; i < fir.length; i++) {
+                await rtlDemodWriteReg(1, 0x1c + i, fir[i], 1);
             }
         }
 
@@ -724,18 +640,21 @@
             await rtlWriteReg(1, 0x3000, 0xe8, 1); // DEMOD_CTL_1
             await rtlWriteReg(1, 0x3000, 0x08, 1);
 
-            // 2. Initialize Baseband Demodulator registers
+            // 2. Initialize Baseband Demodulator registers & FIR filters
             await rtlDemodWriteReg(1, 0xb1, 0x1a, 1);
             await rtlDemodWriteReg(0, 0x08, 0x4d, 1);
             await rtlSetSampleRate(state.sampleRate);
             await rtlDemodWriteReg(1, 0xb1, 0x1b, 1);
+            await rtlDemodWriteReg(1, 0x0d, 0x83, 1); // Enable ADC I/Q
+            await rtlDemodWriteReg(1, 0x0e, 0x83, 1);
+            await rtlSetFIR();
 
-            // Enable Zero-IF / Low-IF DDC for R820T2 (3.57 MHz IF)
+            // Enable Low-IF DDC for R820T2 (3.57 MHz IF)
             const ifFreq = Math.floor((3570000 * Math.pow(2, 22)) / 28800000);
             await rtlDemodWriteReg(1, 0x19, (ifFreq >> 16) & 0x3f, 1);
             await rtlDemodWriteReg(1, 0x1a, (ifFreq >> 8) & 0xff, 1);
             await rtlDemodWriteReg(1, 0x1b, ifFreq & 0xff, 1);
-            await rtlDemodWriteReg(1, 0x15, 0x01, 1); // Enable spectrum inversion for R820T
+            await rtlDemodWriteReg(1, 0x15, 0x01, 1); // Spectrum inversion for R820T
 
             // 3. Initialize R820T / R820T2 Tuner via I2C Repeater
             await rtlSetI2CRepeater(true);
@@ -748,7 +667,7 @@
             await r820tSetFreq(state.centerFreq);
             await r820tSetGain(state.gain);
 
-            // 5. Reset USB FIFO buffer right before starting transferIn loop
+            // 5. Reset USB Endpoint FIFO buffer right before starting transferIn loop
             await rtlWriteReg(1, 0x2010, 0x02, 1);
             await rtlWriteReg(1, 0x2010, 0x00, 1);
         }
@@ -767,11 +686,16 @@
             state.bytesReceived = 0;
             state.lastRateCheck = performance.now();
 
+            // Clear any stale halt on the Bulk IN endpoint before first transferIn
+            try {
+                await state.usbDevice.clearHalt('in', state.usbEndpointIn);
+            } catch (_) {}
+
             while (state.isConnected && state.usbDevice) {
                 try {
                     const result = await state.usbDevice.transferIn(state.usbEndpointIn, packetSize);
                     if (result && result.status === 'ok' && result.data && result.data.byteLength > 0) {
-                        const rawUint8 = new Uint8Array(result.data.buffer);
+                        const rawUint8 = new Uint8Array(result.data.buffer, result.data.byteOffset, result.data.byteLength);
                         state.bytesReceived += rawUint8.byteLength;
                         processRawIQBytes(rawUint8);
 
@@ -786,6 +710,8 @@
                     } else if (result && result.status === 'stall') {
                         await state.usbDevice.clearHalt('in', state.usbEndpointIn);
                     }
+                    // Yield 0ms to keep browser UI & canvas animations silky smooth
+                    await new Promise(r => setTimeout(r, 0));
                 } catch (err) {
                     console.error('USB Transfer interrupted:', err);
                     state.isConnected = false;
