@@ -98,6 +98,10 @@
                 <span>Connect RTL-SDR</span>
             </button>
 
+            <button id="btnConnectTCP" onclick="connectRTLTCP()" class="px-3 py-2 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer" title="Connect via local rtl_tcp WebSocket bridge">
+                <span>rtl_tcp</span>
+            </button>
+
             <button id="btnSimulate" onclick="toggleSimulation()" class="px-3.5 py-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span id="simBtnText">Sim RF</span>
@@ -251,13 +255,12 @@
             <!-- WebUSB Driver Setup Note -->
             <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-3.5 text-xs text-slate-400 space-y-1.5">
                 <div class="font-semibold text-slate-300 flex items-center gap-1.5">
-                    <span class="text-amber-400">⚡</span> Local RTL-SDR WebUSB Guide
+                    <span class="text-amber-400">⚡</span> Local RTL-SDR Connection Tips
                 </div>
                 <p class="leading-relaxed text-[11px]">
-                    1. Plug in your RTL2832U dongle.<br>
-                    2. On Windows, ensure <strong>WinUSB</strong> driver is installed via Zadig.<br>
-                    3. Click <strong>Connect RTL-SDR</strong> and select <em>Bulk-In, Interface (Interface 0)</em>.<br>
-                    4. Or click <strong>Sim RF</strong> to test CSS demodulation without hardware.
+                    • <strong>Linux/macOS (GQRX works):</strong> Close GQRX first, then run:<br>
+                    <code class="text-cyan-300 bg-black/40 px-1 rounded">sudo rmmod dvb_usb_rtl28xxu rtl2832</code><br>
+                    • <strong>Or use rtl_tcp bridge:</strong> Run <code class="text-indigo-300 bg-black/40 px-1 rounded">rtl_tcp -a 127.0.0.1</code> + <code class="text-indigo-300 bg-black/40 px-1 rounded">npx wstunnel -s 8080 -t 127.0.0.1:1234</code> and click <strong>rtl_tcp</strong>.
                 </p>
             </div>
         </aside>
@@ -381,6 +384,7 @@
             isConnected: false,
             isSimulating: false,
             usbDevice: null,
+            tcpSocket: null,
             usbEndpointIn: 1,
             bytesReceived: 0,
             lastRateCheck: performance.now(),
@@ -476,8 +480,45 @@
             state.centerFreq = Math.max(24000000, Math.min(1766000000, hz));
             document.getElementById('vfoDisplay').textContent = formatFrequency(state.centerFreq);
             updateChannelBadge();
-            if (state.isConnected && state.usbDevice) {
-                tuneRTLSDR(state.centerFreq);
+            if (state.isConnected) {
+                if (state.usbDevice) tuneRTLSDR(state.centerFreq);
+                if (state.tcpSocket) sendRTLTCPCommand(0x01, state.centerFreq);
+            }
+        }
+
+        function adjustFreq(deltaHz) {
+            setFrequency(state.centerFreq + deltaHz);
+        }
+
+        function updateSDRConfig() {
+            const sr = parseInt(document.getElementById('sampleRateSelect').value, 10);
+            state.sampleRate = sr;
+            document.getElementById('sampleRateLabel').textContent = (sr / 1e6).toFixed(3) + ' MSPS';
+            updateChannelBadge();
+            if (state.isConnected) {
+                if (state.usbDevice) rtlSetSampleRate(sr).catch(e => console.warn('Sample rate error:', e));
+                if (state.tcpSocket) sendRTLTCPCommand(0x02, sr);
+            }
+        }
+
+        function updateGain(val) {
+            state.gain = parseFloat(val);
+            document.getElementById('rfGainValue').textContent = state.gain.toFixed(1) + ' dB';
+            if (state.isConnected) {
+                if (state.usbDevice) r820tSetGain(state.gain).catch(e => console.warn('Gain error:', e));
+                if (state.tcpSocket) {
+                    sendRTLTCPCommand(0x03, 1); // Manual gain mode
+                    sendRTLTCPCommand(0x04, Math.round(state.gain * 10)); // Tenth of dB
+                }
+            }
+        }
+
+        function updatePPM(val) {
+            state.ppm = parseInt(val, 10);
+            document.getElementById('ppmValue').textContent = state.ppm + ' ppm';
+            if (state.isConnected) {
+                if (state.usbDevice) tuneRTLSDR(state.centerFreq);
+                if (state.tcpSocket) sendRTLTCPCommand(0x05, state.ppm);
             }
         }
 
@@ -576,13 +617,21 @@
                 data[0] = (val >> 8) & 0xff;
                 data[1] = val & 0xff;
             }
-            await state.usbDevice.controlTransferOut({
-                requestType: 'vendor',
-                recipient: 'device',
-                request: 0x00,
-                value: addr,
-                index: (block << 8) | 0x10
-            }, data);
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    await state.usbDevice.controlTransferOut({
+                        requestType: 'vendor',
+                        recipient: 'device',
+                        request: 0x00,
+                        value: addr,
+                        index: (block << 8) | 0x10
+                    }, data);
+                    return;
+                } catch (err) {
+                    if (attempt === 2) throw err;
+                    await new Promise(r => setTimeout(r, 15));
+                }
+            }
         }
 
         async function rtlDemodWriteReg(page, addr, val, len = 1) {
@@ -593,72 +642,63 @@
                 data[0] = (val >> 8) & 0xff;
                 data[1] = val & 0xff;
             }
-            const res = await state.usbDevice.controlTransferOut({
-                requestType: 'vendor',
-                recipient: 'device',
-                request: 0x00,
-                value: (addr << 8) | 0x20,
-                index: page | 0x10
-            }, data);
-            // Required read-back strobe on demod page 0x0a
-            await state.usbDevice.controlTransferIn({
-                requestType: 'vendor',
-                recipient: 'device',
-                request: 0x00,
-                value: (0x01 << 8) | 0x20,
-                index: 0x0a
-            }, 1);
-            return res;
-        }
-
-        async function rtlSetFIR() {
-            const fir = new Uint8Array(20);
-            for (let i = 0; i < 8; i++) {
-                fir[i] = RTL_FIR_COEFFS[i] & 0xff;
-            }
-            for (let i = 0; i < 8; i++) {
-                const val0 = RTL_FIR_COEFFS[8 + i * 2];
-                const val1 = RTL_FIR_COEFFS[8 + i * 2 + 1] || 0;
-                fir[8 + Math.floor(i * 1.5)] = val0 & 0xff;
-                fir[8 + Math.floor(i * 1.5) + 1] = ((val0 >> 8) & 0x0f) | ((val1 & 0x0f) << 4);
-                if (i % 2 === 0) {
-                    fir[8 + Math.floor(i * 1.5) + 2] = (val1 >> 4) & 0xff;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    const res = await state.usbDevice.controlTransferOut({
+                        requestType: 'vendor',
+                        recipient: 'device',
+                        request: 0x00,
+                        value: (addr << 8) | 0x20,
+                        index: page | 0x10
+                    }, data);
+                    // Required read-back strobe on demod page 0x0a
+                    await state.usbDevice.controlTransferIn({
+                        requestType: 'vendor',
+                        recipient: 'device',
+                        request: 0x00,
+                        value: (0x01 << 8) | 0x20,
+                        index: 0x0a
+                    }, 1);
+                    return res;
+                } catch (err) {
+                    if (attempt === 2) throw err;
+                    await new Promise(r => setTimeout(r, 15));
                 }
             }
-            for (let i = 0; i < fir.length; i++) {
-                await rtlDemodWriteReg(1, 0x1c + i, fir[i], 1);
-            }
         }
 
-        async function rtlSetSampleRate(rate) {
-            const rsampRatio = Math.floor((28800000 * Math.pow(2, 22)) / rate) & 0x0ffffffc;
+        async function rtlSetSampleRate(rateHz) {
+            const xtal = 28800000;
+            const rsampRatio = Math.floor((xtal * Math.pow(2, 22)) / rateHz) & 0x0ffffffc;
             await rtlDemodWriteReg(1, 0x9f, (rsampRatio >> 16) & 0xffff, 2);
             await rtlDemodWriteReg(1, 0xa1, rsampRatio & 0xffff, 2);
-            // Reset demodulator CIC & decimator filters after rate change
+            // Reset demodulator phase to lock new sample rate
             await rtlDemodWriteReg(1, 0x01, 0x14, 1);
             await rtlDemodWriteReg(1, 0x01, 0x10, 1);
         }
 
-        async function rtlSetI2CRepeater(on) {
-            await rtlDemodWriteReg(1, 0x01, on ? 0x18 : 0x10, 1);
+        async function rtlSetI2CRepeater(enable) {
+            await rtlDemodWriteReg(1, 0x01, enable ? 0x18 : 0x10, 1);
         }
 
         async function r820tWrite(reg, val) {
-            r820tShadowRegs[reg] = val;
+            r820tShadowRegs[reg] = val & 0xff;
+            const data = new Uint8Array([reg & 0xff, val & 0xff]);
             await state.usbDevice.controlTransferOut({
                 requestType: 'vendor',
                 recipient: 'device',
                 request: 0x00,
                 value: R820T_I2C_ADDR,
-                index: 0x0610 // I2C block (6) + write flag
-            }, new Uint8Array([reg, val]));
+                index: 0x0610
+            }, data);
         }
 
         async function r820tSetFreq(freqHz) {
             const correctedFreq = freqHz * (1 + state.ppm / 1e6);
-            const loFreq = correctedFreq + 3570000; // 3.57 MHz Low-IF
+            const ifFreq = 3570000; // 3.57 MHz Low-IF
+            const loFreq = correctedFreq + ifFreq;
 
-            // Calculate VCO divider & PLL N/SDM for 28.8 MHz XTAL
+            // Calculate VCO divider for 433MHz band (div = 8 -> vco ~ 3.49 GHz)
             let mixDiv = 2;
             let divNum = 0;
             while (mixDiv <= 64) {
@@ -670,62 +710,142 @@
             const vcoFreq = loFreq * mixDiv;
             const xtal = 28800000;
             const nint = Math.floor(vcoFreq / (2 * xtal));
-            const vcoFra = vcoFreq - 2 * xtal * nint;
+            const vcoFra = vcoFreq % (2 * xtal);
             const sdm = Math.floor((65536 * vcoFra) / (2 * xtal));
 
-            await rtlSetI2CRepeater(true);
-            // Set mixer divider & VCO current
-            await r820tWrite(0x10, (r820tShadowRegs[0x10] & 0x1f) | (divNum << 5));
-            // Set PLL integer divider (Ni & Si)
             const ni = Math.floor((nint - 13) / 4);
             const si = (nint - 13) % 4;
+
+            await rtlSetI2CRepeater(true);
+            // Set VCO divider & tracking filter for 433 MHz UHF
+            await r820tWrite(0x10, (r820tShadowRegs[0x10] & 0x1f) | (divNum << 5));
+            await r820tWrite(0x1a, (r820tShadowRegs[0x1a] & 0xc0) | 0x08);
+            // Write PLL integer & fractional SDM registers
             await r820tWrite(0x14, (ni & 0x3f) | ((si & 0x03) << 6));
-            // Enable/Disable fractional SDM
-            await r820tWrite(0x12, (r820tShadowRegs[0x12] & 0xf7) | (sdm === 0 ? 0x08 : 0x00));
-            await r820tWrite(0x16, (sdm >> 8) & 0xff);
-            await r820tWrite(0x15, sdm & 0xff);
+            await r820tWrite(0x12, (r820tShadowRegs[0x12] & 0x0f) | (sdm === 0 ? 0x08 : 0x00));
+            await r820tWrite(0x16, sdm & 0xff);
+            await r820tWrite(0x15, (sdm >> 8) & 0xff);
             await rtlSetI2CRepeater(false);
         }
 
         async function r820tSetGain(gainDb) {
-            // Map 0..49.6 dB to R820T LNA (0..15) + Mixer (0..15) stages
-            const step = Math.max(0, Math.min(15, Math.round((gainDb / 49.6) * 15)));
+            const steps = [0, 9, 14, 27, 37, 77, 87, 125, 144, 157, 166, 197, 207, 229, 254, 280, 297, 328, 338, 364, 372, 386, 402, 421, 434, 439, 445, 480, 496];
+            const lnaTbl = [0, 0, 1, 2, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 14, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15];
+            const mixTbl = [0, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15];
+
+            const targetTenths = Math.round(gainDb * 10);
+            let idx = 0;
+            for (let i = 0; i < steps.length; i++) {
+                if (steps[i] <= targetTenths) idx = i;
+            }
+
             await rtlSetI2CRepeater(true);
-            await r820tWrite(0x05, (r820tShadowRegs[0x05] & 0xe0) | step);        // LNA Manual Gain
-            await r820tWrite(0x07, (r820tShadowRegs[0x07] & 0xe0) | step);        // Mixer Manual Gain
-            await r820tWrite(0x0c, (r820tShadowRegs[0x0c] & 0xf0) | 0x08);        // VGA fixed mid gain
+            await r820tWrite(0x05, 0x10 | (15 - lnaTbl[idx]));
+            await r820tWrite(0x07, 0x10 | mixTbl[idx]);
             await rtlSetI2CRepeater(false);
         }
 
+        async function initRTL2832U(device) {
+            // 1. Initialize USB & System control blocks
+            await rtlWriteReg(1, 0x2000, 0x09, 1);
+            await rtlWriteReg(1, 0x2101, 0xe8, 1);
+            await rtlWriteReg(1, 0x2103, 0x00, 1);
+            await rtlWriteReg(1, 0x2010, 0x02, 1);
+            await rtlWriteReg(1, 0x2010, 0x00, 1);
+
+            await rtlWriteReg(0, 0x3001, 0x04, 1);
+            await rtlWriteReg(0, 0x3003, 0x00, 1);
+            await rtlWriteReg(0, 0x3004, 0x00, 1);
+            await rtlWriteReg(0, 0x3005, 0x00, 1);
+            await rtlWriteReg(0, 0x3006, 0x00, 1);
+
+            // Power on demodulator & ADC
+            await rtlWriteReg(0, 0x300b, 0x22, 1);
+            await rtlWriteReg(0, 0x3000, 0x09, 1);
+
+            // 2. Initialize Demodulator Baseband & FIR Filter Coefficients
+            await rtlDemodWriteReg(1, 0xb1, 0x1a, 1);
+            await rtlDemodWriteReg(0, 0x08, 0x4d, 1);
+            await rtlDemodWriteReg(1, 0x19, 0x05, 1);
+
+            // Write 16-tap anti-aliasing FIR filter table (0x1c..0x2f)
+            for (let i = 0; i < RTL_FIR_COEFFS.length; i++) {
+                const coeff = RTL_FIR_COEFFS[i] & 0x0fff;
+                await rtlDemodWriteReg(1, 0x1c + i, coeff & 0xff, 1);
+                if (i < 8) {
+                    await rtlDemodWriteReg(1, 0x2c + Math.floor(i / 2), (coeff >> 8) & 0x0f, 1);
+                }
+            }
+
+            // Configure Low-IF 3.57 MHz DDC frequency & enable IQ output
+            await rtlDemodWriteReg(1, 0x15, 0x00, 1);
+            await rtlDemodWriteReg(1, 0x16, 0x00, 1);
+            await rtlDemodWriteReg(1, 0x17, 0x00, 1);
+            await rtlDemodWriteReg(0, 0x19, 0x25, 1);
+            await rtlDemodWriteReg(0, 0x1a, 0x1b, 1);
+            await rtlDemodWriteReg(0, 0x1b, 0x67, 1);
+
+            await rtlDemodWriteReg(0, 0x06, 0x80, 1);
+            await rtlDemodWriteReg(0, 0x0d, 0x83, 1);
+            await rtlDemodWriteReg(0, 0x0e, 0x83, 1);
+            await rtlDemodWriteReg(1, 0x01, 0x14, 1);
+            await rtlDemodWriteReg(1, 0x01, 0x10, 1);
+
+            await rtlSetSampleRate(state.sampleRate);
+
+            // 3. Initialize R820T2 Tuner Registers over I2C Repeater
+            await rtlSetI2CRepeater(true);
+            for (let i = 0; i < R820T_INIT_REGS.length; i++) {
+                await r820tWrite(i + 5, R820T_INIT_REGS[i]);
+            }
+            await rtlSetI2CRepeater(false);
+
+            // 4. Tune to 433.92 MHz & Set RF Gain
+            await r820tSetFreq(state.centerFreq);
+            await r820tSetGain(state.gain);
+
+            // 5. Reset USB Endpoint FIFO buffer right before starting transferIn loop
+            await rtlWriteReg(1, 0x2010, 0x02, 1);
+            await rtlWriteReg(1, 0x2010, 0x00, 1);
+        }
+
         async function connectRTLSDR() {
+            if (state.isSimulating) {
+                toggleSimulation();
+            }
+
+            if (state.isConnected && state.usbDevice) {
+                state.isConnected = false;
+                try {
+                    await state.usbDevice.releaseInterface(0);
+                    await state.usbDevice.close();
+                } catch (_) {}
+                state.usbDevice = null;
+                document.getElementById('btnConnectUSB').querySelector('span').textContent = 'Connect RTL-SDR';
+                document.getElementById('usbRateStat').textContent = '0.0 MB/s';
+                updateStatus('Disconnected', 'slate');
+                showToast('RTL-SDR USB device disconnected.', 'info');
+                return;
+            }
+
             if (!navigator.usb) {
-                showToast('WebUSB is not supported in this browser. Please use Chrome, Edge, or Brave over HTTPS/localhost.', 'error');
+                showToast('WebUSB is not supported in this browser. Please use Chrome, Edge, or Brave.', 'error');
                 return;
             }
 
             try {
-                if (state.isSimulating) {
-                    toggleSimulation();
-                }
-
-                // Disconnect if already connected
-                if (state.isConnected && state.usbDevice) {
-                    state.isConnected = false;
-                    await state.usbDevice.close().catch(() => {});
-                    state.usbDevice = null;
-                    document.getElementById('btnConnectUSB').querySelector('span').textContent = 'Connect RTL-SDR';
-                    document.getElementById('usbRateStat').textContent = '0.0 MB/s';
-                    updateStatus('Disconnected', 'slate');
-                    showToast('RTL-SDR device disconnected.', 'info');
-                    return;
-                }
-
                 const device = await navigator.usb.requestDevice({ filters: RTL_USB_FILTERS });
                 await device.open();
                 if (device.configuration === null) {
                     await device.selectConfiguration(1);
                 }
                 await device.claimInterface(0);
+                // Reset USB pipe state (fixes Linux/macOS controlTransferOut stall after kernel unbind)
+                try {
+                    await device.reset();
+                    await device.selectConfiguration(1);
+                    await device.claimInterface(0);
+                } catch (_) {}
 
                 // Auto-detect Bulk IN endpoint number (usually 1)
                 const iface = device.configuration.interfaces[0].alternate;
@@ -752,53 +872,87 @@
                 if (err.name === 'NotFoundError') {
                     showToast('No RTL-SDR selected. Make sure your dongle is plugged in.', 'warn');
                 } else if (err.name === 'SecurityError' || err.name === 'NetworkError') {
-                    showToast(`USB Interface Busy or Driver Blocked (${err.message}). On Windows, install WinUSB via Zadig; on Linux, unload dvb_usb_rtl28xxu.`, 'error');
+                    showToast(`Kernel DVB driver or GQRX is holding the RTL-SDR (${err.message}). Close GQRX and run "sudo rmmod dvb_usb_rtl28xxu" in terminal, OR click the "rtl_tcp" button to stream over localhost!`, 'error');
                 } else {
                     showToast(`WebUSB Error: ${err.message}`, 'error');
                 }
             }
         }
 
-        async function initRTL2832U(device) {
-            // 1. Power up USB & Demodulator blocks (SYS block = 1)
-            await rtlWriteReg(1, 0x2000, 0x09, 1); // USB_SYSCTL
-            await rtlWriteReg(1, 0x2140, 0x0000, 2); // EPA_MAXPKT
-            await rtlWriteReg(1, 0x2010, 0x02, 1); // EPA_CTL reset
-            await rtlWriteReg(1, 0x2010, 0x00, 1);
+        // --- Alternative: Local rtl_tcp WebSocket Bridge (Works even when kernel driver is loaded) ---
+        function sendRTLTCPCommand(cmd, param) {
+            if (!state.tcpSocket || state.tcpSocket.readyState !== WebSocket.OPEN) return;
+            const buf = new ArrayBuffer(5);
+            const view = new DataView(buf);
+            view.setUint8(0, cmd);
+            view.setUint32(1, param >>> 0, false); // Big-endian uint32
+            state.tcpSocket.send(buf);
+        }
 
-            await rtlWriteReg(1, 0x3000, 0xe8, 1); // DEMOD_CTL_1
-            await rtlWriteReg(1, 0x3000, 0x08, 1);
-
-            // 2. Initialize Baseband Demodulator registers & FIR filters
-            await rtlDemodWriteReg(1, 0xb1, 0x1a, 1);
-            await rtlDemodWriteReg(0, 0x08, 0x4d, 1);
-            await rtlSetSampleRate(state.sampleRate);
-            await rtlDemodWriteReg(1, 0xb1, 0x1b, 1);
-            await rtlDemodWriteReg(1, 0x0d, 0x83, 1); // Enable ADC I/Q
-            await rtlDemodWriteReg(1, 0x0e, 0x83, 1);
-            await rtlSetFIR();
-
-            // Enable Low-IF DDC for R820T2 (3.57 MHz IF)
-            const ifFreq = Math.floor((3570000 * Math.pow(2, 22)) / 28800000);
-            await rtlDemodWriteReg(1, 0x19, (ifFreq >> 16) & 0x3f, 1);
-            await rtlDemodWriteReg(1, 0x1a, (ifFreq >> 8) & 0xff, 1);
-            await rtlDemodWriteReg(1, 0x1b, ifFreq & 0xff, 1);
-            await rtlDemodWriteReg(1, 0x15, 0x01, 1); // Spectrum inversion for R820T
-
-            // 3. Initialize R820T / R820T2 Tuner via I2C Repeater
-            await rtlSetI2CRepeater(true);
-            for (let i = 0; i < R820T_INIT_REGS.length; i++) {
-                await r820tWrite(i + 5, R820T_INIT_REGS[i]);
+        function connectRTLTCP() {
+            if (state.isSimulating) toggleSimulation();
+            if (state.tcpSocket) {
+                state.tcpSocket.close();
+                state.tcpSocket = null;
+                state.isConnected = false;
+                updateStatus('Disconnected', 'slate');
+                document.getElementById('usbRateStat').textContent = '0.0 MB/s';
+                showToast('Disconnected from rtl_tcp WebSocket bridge.', 'info');
+                return;
             }
-            await rtlSetI2CRepeater(false);
 
-            // 4. Tune to 433.92 MHz & Set RF Gain
-            await r820tSetFreq(state.centerFreq);
-            await r820tSetGain(state.gain);
+            const wsUrl = 'ws://127.0.0.1:8080';
+            updateStatus('Connecting rtl_tcp...', 'amber');
+            const ws = new WebSocket(wsUrl);
+            ws.binaryType = 'arraybuffer';
 
-            // 5. Reset USB Endpoint FIFO buffer right before starting transferIn loop
-            await rtlWriteReg(1, 0x2010, 0x02, 1);
-            await rtlWriteReg(1, 0x2010, 0x00, 1);
+            ws.onopen = () => {
+                state.tcpSocket = ws;
+                state.isConnected = true;
+                state.bytesReceived = 0;
+                state.lastRateCheck = performance.now();
+                updateStatus(`rtl_tcp Live (${(state.centerFreq / 1e6).toFixed(2)} MHz)`, 'emerald');
+                showToast('Connected to local rtl_tcp WebSocket bridge at ws://127.0.0.1:8080!', 'success');
+
+                // Configure frequency, sample rate, and manual gain
+                sendRTLTCPCommand(0x01, state.centerFreq);
+                sendRTLTCPCommand(0x02, state.sampleRate);
+                sendRTLTCPCommand(0x03, 1);
+                sendRTLTCPCommand(0x04, Math.round(state.gain * 10));
+            };
+
+            ws.onmessage = (event) => {
+                if (!(event.data instanceof ArrayBuffer)) return;
+                const rawUint8 = new Uint8Array(event.data);
+                // Skip 12-byte RTL0 magic header on first packet
+                if (rawUint8.byteLength === 12 && rawUint8[0] === 0x52 && rawUint8[1] === 0x54) return;
+                state.bytesReceived += rawUint8.byteLength;
+                processRawIQBytes(rawUint8);
+
+                const now = performance.now();
+                if (now - state.lastRateCheck >= 500) {
+                    const mbps = (state.bytesReceived / ((now - state.lastRateCheck) / 1000)) / (1024 * 1024);
+                    document.getElementById('usbRateStat').textContent = `${mbps.toFixed(2)} MB/s`;
+                    state.bytesReceived = 0;
+                    state.lastRateCheck = now;
+                }
+            };
+
+            ws.onerror = () => {
+                state.tcpSocket = null;
+                state.isConnected = false;
+                updateStatus('rtl_tcp Offline', 'red');
+                showToast('Could not reach ws://127.0.0.1:8080. Start rtl_tcp + WebSocket bridge (e.g., "rtl_tcp -a 127.0.0.1" and "npx wstunnel -s 8080 -t 127.0.0.1:1234").', 'warn');
+            };
+
+            ws.onclose = () => {
+                if (state.tcpSocket) {
+                    state.tcpSocket = null;
+                    state.isConnected = false;
+                    updateStatus('Disconnected', 'slate');
+                    document.getElementById('usbRateStat').textContent = '0.0 MB/s';
+                }
+            };
         }
 
         async function tuneRTLSDR(freqHz) {
