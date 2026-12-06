@@ -83,7 +83,7 @@ class MainActivity : AppCompatActivity() {
                     customView = view; customViewCallback = callback
                     webView.visibility = View.GONE
                     root.addView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-                    setImmersive(true)
+                    setImmersiveMode(true)
                 }
                 override fun onHideCustomView() { hideCustomView() }
             }
@@ -114,10 +114,10 @@ class MainActivity : AppCompatActivity() {
         customView = null
         customViewCallback?.onCustomViewHidden(); customViewCallback = null
         webView.visibility = View.VISIBLE
-        setImmersive(false)
+        setImmersiveMode(false)
     }
 
-    private fun setImmersive(on: Boolean) {
+    private fun setImmersiveMode(on: Boolean) {
         val c = WindowInsetsControllerCompat(window, window.decorView)
         if (on) {
             c.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
