@@ -62,6 +62,9 @@ android {
 tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }
     .configureEach { dependsOn(syncWebModule) }
 
+tasks.matching { it.name == "generateReleaseLintVitalReportModel" }
+    .configureEach { dependsOn(syncWebModule) }
+
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
