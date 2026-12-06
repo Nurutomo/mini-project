@@ -11,6 +11,7 @@ val syncWebModule by tasks.registering(Sync::class) {
     from(webRoot) { include("index.html", "data.js", "assets/**") }
     into(syncedWebDir)
 }
+val webAssets = files(syncWebModule).builtBy(syncWebModule)
 
 android {
     namespace = "id.modul.ipas"
@@ -56,11 +57,8 @@ android {
         noCompress += listOf("webp")
     }
 
-    sourceSets.getByName("main").assets.srcDir(syncedWebDir)
+    sourceSets.getByName("main").assets.srcDir(webAssets)
 }
-
-tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }
-    .configureEach { dependsOn(syncWebModule) }
 
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
