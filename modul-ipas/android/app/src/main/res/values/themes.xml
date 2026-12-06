@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.ModulIPAS" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/latar</item>
+        <item name="android:statusBarColor">@color/latar</item>
+        <item name="android:navigationBarColor">@color/latar</item>
+    </style>
+    <color name="latar">#FFA41B</color>
+    <color name="ikon_latar">#FFA41B</color>
+</resources>
