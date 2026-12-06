@@ -56,7 +56,7 @@ android {
         noCompress += listOf("webp")
     }
 
-    sourceSets.getByName("main").assets.srcDir(syncedWebDir)
+    sourceSets.getByName("main").assets.srcDir(syncWebModule)
 }
 
 tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }
