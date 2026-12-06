@@ -1,6 +1,6 @@
 # Modul IPAS - aplikasi Android (WebView)
 
-Membungkus modul HTML di root folder induk (`../index.html`, `../data.js`, `../assets/`) menjadi satu APK universal (minSdk 26 / Android 8.0+, semua ABI).
+Membungkus modul HTML di root folder induk (`../index.html`, `../data.js`, `../assets/`) menjadi satu APK universal (minSdk 23 / Android 6.0+, semua ABI).
 
 ## Cara build
 1. Buka folder `android/` ini di **Android Studio** (Hedgehog/Iguana atau lebih baru). Biarkan Gradle sync selesai.
