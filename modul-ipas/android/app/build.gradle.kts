@@ -1,17 +1,49 @@
+import org.gradle.api.DefaultTask
+import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.FileSystemOperations
+import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.api.tasks.TaskAction
+import javax.inject.Inject
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+}
+
+// Salin modul web dari root folder modul-ipas ke output task. Output ini didaftarkan
+// sebagai generated assets lewat Variant API, sehingga AGP otomatis mengurutkan task.
+abstract class SyncWebModuleTask @Inject constructor(
+    private val fileSystemOperations: FileSystemOperations
+) : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val webFiles: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @TaskAction
+    fun syncWebFiles() {
+        val destination = outputDirectory.get().asFile
+        fileSystemOperations.sync {
+            from(webFiles)
+            into(destination)
+        }
+    }
 }
 
 // Modul web tinggal di root folder modul-ipas: satu sumber untuk GitHub Pages dan isi APK.
 val webRoot = rootProject.projectDir.parentFile
 val syncedWebDir = layout.buildDirectory.dir("generated/webAssets")
 
-val syncWebModule by tasks.registering(Sync::class) {
-    from(webRoot) { include("index.html", "data.js", "assets/**") }
-    into(syncedWebDir)
+val syncWebModule by tasks.registering(SyncWebModuleTask::class) {
+    webFiles.from(fileTree(webRoot) { include("index.html", "data.js", "assets/**") })
+    outputDirectory.set(syncedWebDir)
 }
-val webAssets = files(syncWebModule).builtBy(syncWebModule)
 
 android {
     namespace = "id.modul.ipas"
@@ -56,8 +88,15 @@ android {
         // webp/svg sudah terkompresi / teks besar; jangan dikompres ulang agar dibuka cepat
         noCompress += listOf("webp")
     }
+}
 
-    sourceSets.getByName("main").assets.srcDir(webAssets)
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(
+            syncWebModule,
+            SyncWebModuleTask::outputDirectory
+        )
+    }
 }
 
 dependencies {

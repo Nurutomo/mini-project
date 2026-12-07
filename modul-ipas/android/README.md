@@ -21,8 +21,9 @@ Ubah `index.html`, `data.js`, atau `assets/` di root folder induk, lalu build ul
 
 ## Build otomatis di GitHub Actions
 Di repo ini, workflow ada di `.github/workflows/build-modul-ipas-apk.yml` (root repo) dan berjalan saat folder `modul-ipas/` berubah
-atau manual dari tab Actions. Saat build, Gradle menyalin modul web dari folder induk. Artifact APK debug:
-`modul-ipas-debug-apk`.
+atau manual dari tab Actions. Saat build, Gradle menyalin modul web dari folder induk, lalu workflow memeriksa bahwa
+`index.html`, `data.js`, dan seluruh isi `assets/` benar-benar masuk ke APK. Artifact APK debug berupa file
+`app-debug.apk` langsung (tanpa ZIP).
 
 File `android/.github/workflows/build-apk.yml` adalah workflow asli; hanya aktif jika folder `android/` dijadikan root repositori sendiri.
 APK release bertanda tangan (opsional) juga didukung di kedua workflow: buat keystore, lalu isi Secrets repositori
