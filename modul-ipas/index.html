@@ -1,41 +1,2825 @@
-<!doctype html> <html lang="id"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"> <meta name="theme-color" content="#ff9f1c"> <title>Yuk, Jelajah IPAS!</title> <style>:root{color-scheme:light}body,html{width:100%;height:100%;margin:0;overflow:hidden;background:#f59b1b}body{-webkit-tap-highlight-color:transparent;font-family:system-ui,"Segoe UI",Arial,sans-serif}#bg{position:fixed;inset:-40px;background-size:cover;background-position:center;filter:blur(28px) saturate(1.1);transform:scale(1.05);transition:background-image .25s ease}#wrap{position:fixed;inset:0;display:grid;place-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}#stage{position:relative;flex:none;width:min(100vw,calc(100vh * 1410 / 2250));width:min(100vw,calc(100dvh * 1410 / 2250));height:min(100vh,calc(100vw * 2250 / 1410));height:min(100dvh,calc(100vw * 2250 / 1410));aspect-ratio:1410/2250;overflow:hidden;background:#fbb040;box-shadow:0 0 40px rgba(0,0,0,.25);touch-action:pan-y;user-select:none;-webkit-user-select:none;container-type:size}#artwork{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;user-select:none}#artwork>svg{position:absolute;inset:0;display:block;width:100%;height:100%}#layer{position:absolute;inset:0;pointer-events:none}.nav-art{position:absolute;display:block;pointer-events:none;object-fit:fill;z-index:0}.nav-icon{z-index:1}.hs{position:absolute;display:block;pointer-events:auto;text-decoration:none;cursor:pointer;border-radius:14%;outline:0;background:0 0;border:0;padding:0}.hs:hover{background:rgba(255,255,255,.14)}.hs:active{background:rgba(255,255,255,.28);transform:scale(.97)}.hs:focus-visible{box-shadow:0 0 0 .5vmin #1d4ed8,0 0 0 1vmin #fff}.hs.bulat{border-radius:50%}.hs.lebar{border-radius:8%/25%}#qrbox{position:absolute;display:flex;align-items:center;justify-content:center;background:#fff;pointer-events:none;box-sizing:border-box}#qrbox img,#qrbox svg{width:100%;height:100%;display:block}#vidbox{position:absolute;overflow:hidden;background:#000;border-radius:1.2%/1.6%;pointer-events:auto}#vidbox iframe{width:100%;height:100%;display:block;border:0}#kosong{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10%;box-sizing:border-box;color:#5a3a1a;background:linear-gradient(#ffb347,#ffe9a6 60%,#9ad25a)}#kosong b{font-size:4.6cqw}#kosong code{background:rgba(255,255,255,.7);padding:.3em .6em;border-radius:6px;font-size:2.6cqw}#kosong p{font-size:2.8cqw;max-width:80%}body.debug #qrbox,body.debug #vidbox,body.debug .hs{outline:2px dashed #e11d48;background:rgba(225,29,72,.18)!important}body.debug .hs::after{content:attr(data-info);position:absolute;left:0;top:0;font:11px/1.2 monospace;color:#fff;background:#e11d48;padding:1px 3px}#sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style> </head> <body> <div id="bg" aria-hidden="true"></div> <div id="wrap"><div id="stage" role="application" aria-label="Modul IPAS"> <div id="artwork" aria-hidden="true"></div><div id="kosong"></div><div id="layer"></div><h1 id="sr"></h1> </div></div> <noscript>Aktifkan JavaScript untuk membuka modul ini.</noscript> <script src="assets/lib/qrcode.js"></script> <script src="data.js"></script> <script>!function(){"use strict";var e=window.MODUL_DATA,t=e.meta.lebar,n=e.meta.tinggi,r=e.navigasi,a=Object.create(null);e.pages.forEach(function(e){a[e.id]=e});var l=["prev","daftar","next","home"],o=document.getElementById("stage"),u=document.getElementById("artwork"),i=document.getElementById("layer"),c=document.getElementById("kosong"),f=document.getElementById("bg"),d=document.getElementById("sr"),s=null,h=0;function m(e,r){e.style.left=r[0]/t*100+"%",e.style.top=r[1]/n*100+"%",e.style.width=r[2]/t*100+"%",e.style.height=r[3]/n*100+"%"}function b(e){return!e||0===String(e).indexOf("GANTI")}function g(e,t){return Object.assign({},e||{},t||{})}function v(e){var t=e.nav||{},n=[];return l.forEach(function(l){var o=t[l];e.buttons&&e.buttons[l]&&null!=o&&a[o]&&Number(o)!==Number(e.id)&&n.push({aksi:l,to:Number(o),label:r.label[l],kotak:[r.slot[r.posisi[l]],r.y,r.ukuran,r.ukuran]})}),n}function p(e,t){var n=(e.nav||{})[t];return null!=n&&a[n]?Number(n):null}function k(e){var t=[],n=Object.create(null);function r(r){var l=Number(r);null!=r&&a[l]&&l!==Number(e.id)&&!n[l]&&(n[l]=!0,t.push(l))}return r(p(e,"next")),r(p(e,"prev")),v(e).forEach(function(e){r(e.to)}),(e.tombol||[]).forEach(function(e){null!=e.href&&r(e.href)}),t}function y(e,t,n,r,l,o){if(!Array.isArray(e)||4!==e.length)return null;var u=document.createElement("a");return u.className="hs"+(r?" "+r:""),u.href=t,u.setAttribute("aria-label",n||""),u.title=n||"",u.dataset.info=l||"",m(u,e),i.appendChild(u),u}function w(n){var r=function(t){return(e.templat||{})[t.templat]||{}}(n);v(n).forEach(function(e){["btn_frame","btn_"+e.aksi].forEach(function(a,o){var z=document.createElement("img");z.className="nav-art"+(o?" nav-icon":""),z.alt="",z.draggable=!1,z.src="assets/components/"+a+".svg",z.style.left=e.kotak[0]/window.MODUL_DATA.meta.lebar*100+"%",z.style.top=e.kotak[1]/window.MODUL_DATA.meta.tinggi*100+"%",z.style.width=e.kotak[2]/window.MODUL_DATA.meta.lebar*100+"%",z.style.height=e.kotak[3]/window.MODUL_DATA.meta.tinggi*100+"%",i.appendChild(z)}),y(e.kotak,"#"+e.to,e.label,"bulat",e.aksi+" > "+e.to,e.to)}),(n.tombol||[]).forEach(function(e){var t=null,n=e.label||"",r=null;if(e.url?t=e.url:null!=e.href&&(r=e.href,t="#"+e.href,n+=" > "+e.href),t){var a=y(e.kotak,t,e.label||"","lebar",n,r);a&&e.url&&(a.target="_blank",a.rel="noopener")}});var a=g(r.qr,n.qr);if(a.kotak&&!b(a.url)&&"function"==typeof qrcode)try{var l=qrcode(0,"M");l.addData(a.url),l.make();var o=document.createElement("div");o.id="qrbox",m(o,a.kotak),o.style.padding=.06*Math.min(a.kotak[2],a.kotak[3])/t*100+"%",o.innerHTML=l.createSvgTag({scalable:!0,margin:Math.max(1,Math.round(.1*l.getModuleCount()))}),o.setAttribute("role","img"),o.setAttribute("aria-label","QR code kuis"),i.appendChild(o)}catch(e){console.warn("QR gagal dibuat:",e)}var u=g(r.tautan,n.tautan);if(u.kotak&&!b(u.url)){var c=y(u.kotak,u.url,u.label||"Buka tautan","lebar","tautan",null);c&&(c.target="_blank",c.rel="noopener")}var f=g(r.video,n.video);if(f.kotak&&!b(f.id)){var d=document.createElement("div");d.id="vidbox",m(d,f.kotak);var s=document.createElement("iframe");s.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(f.id)+"?rel=0&playsinline=1",s.title=f.label||"Video pembelajaran",s.allow="autoplay; encrypted-media; picture-in-picture; fullscreen",s.loading="lazy",d.appendChild(s),i.appendChild(d)}}/[?&]debug=1/.test(location.search)&&document.body.classList.add("debug");var E="http://www.w3.org/1999/xlink",x=/^(?:data:|blob:|#)/i,A=/url\(\s*(['"]?)([^'")]+)\1\s*\)/g,C=Object.create(null),W=Object.create(null),S=Object.create(null),I=Object.create(null);function L(e){return I[e]||(I[e]=new Promise(function(t){var n=new Image;n.decoding="async",n.onerror=function(){t()},n.src=e,n.decode?n.decode().then(t,t):n.onload=function(){t()}})),I[e]}function H(e){for(var t=0,n=0;n<e.length;n++)t=(31*t+e.charCodeAt(n))>>>0;return t.toString(36)}function Z(e,t){var n=Object.create(null);function r(e){return e&&e.replace(/url\(\s*#([^)\s]+)\s*\)/g,function(e,r){return n[r]?"url(#"+n[r]+")":e}).replace(/^#([\w-]+)$/,function(e,r){return n[r]?"#"+n[r]:e})}return Array.prototype.forEach.call(e.querySelectorAll("[id]"),function(e){var r=e.getAttribute("id");n[r]=t+r,e.setAttribute("id",t+r)}),Array.prototype.forEach.call(e.querySelectorAll("*"),function(e){Array.prototype.forEach.call(e.attributes,function(t){var n2=r(t.value);n2!==t.value&&(t.value=n2)}),"style"===e.localName&&(e.textContent=r(e.textContent))}),e}function F(e){return W[e]||(W[e]=fetch(new URL(e,document.baseURI).href).then(function(e){if(!e.ok)throw new Error("HTTP "+e.status);return e.text()}).catch(function(){delete W[e]}))}function j(e){if(C[e])return C[e];var t=new URL(e,document.baseURI).href;function n(e){try{return new URL(e.trim(),t).href}catch(t){return e.trim()}}return C[e]=F(e).then(function(e){var t=(new DOMParser).parseFromString(e,"image/svg+xml"),r=t.documentElement;if("svg"!==r.localName||t.querySelector("parsererror"))throw new Error("SVG tidak valid");r=Z(r,"s"+H(t.baseURI||e)+"_");var a=[],l=[],o=null;return Array.prototype.forEach.call(r.querySelectorAll("image"),function(e){var t=e.getAttribute("href"),r=e.getAttributeNS(E,"href"),a=t||r;if(a&&!x.test(a.trim())){var u=n(a);t&&e.setAttribute("href",u),r&&e.setAttributeNS(E,"href",u),o||(o=u),l.indexOf(u)<0&&l.push(u)}}),Array.prototype.forEach.call(r.querySelectorAll("use, a"),function(e){var t=e.getAttribute("href");t&&!x.test(t.trim())&&e.setAttribute("href",n(t));var r=e.getAttributeNS(E,"href");r&&!x.test(r.trim())&&e.setAttributeNS(E,"href",n(r))}),Array.prototype.forEach.call(r.getElementsByTagName("style"),function(e){var t=e.textContent,r=[];t.replace(A,function(e,t,n){return x.test(n.trim())||r.push(n),e}),r.length&&a.push(Promise.all(r.map(function(e){return(t=n(e),S[t]||(S[t]=fetch(t).then(function(e){if(!e.ok)throw new Error("HTTP "+e.status);return e.blob()}).then(function(e){return URL.createObjectURL(e)}).catch(function(){return delete S[t],t})),S[t]).then(function(t){return[e,t]});var t})).then(function(n){var r=Object.create(null);n.forEach(function(e){r[e[0]]=e[1]}),e.textContent=t.replace(A,function(e,t,n){return r[n]?"url("+t+r[n]+t+")":e})}))}),Promise.all(a).then(function(){return{svg:r,images:l,bg:o}})}).catch(function(t){delete C[e];throw t})}function T(e){return Promise.all(e.images.map(L)).then(function(){return e})}function R(){
-  var id=parseInt((location.hash||"").replace("#",""),10),page=a[id]||a[e.meta.halaman_awal],token=++h,files=page.layers||[page.gambar];
-  s=page;i.replaceChildren();c.style.display="none";
-  var title="Halaman "+String(page.id).padStart(2,"0")+" - "+page.judul;
-  d.textContent=title;document.title=title+" | "+e.meta.judul;w(page);
-  Promise.all([page.background?j(page.background).then(T):Promise.resolve(null),Promise.all(files.map(function(file){return j(file).then(T)}))]).then(function(result){
-    if(token!==h)return;
-    var background=result[0],arts=result[1];
-    var oldArtwork=Array.prototype.slice.call(u.children),frag=document.createDocumentFragment();
-    if(background)frag.appendChild(background.svg.cloneNode(true));
-    var ids=Object.create(null);
-    arts.forEach(function(art,index){
-      var svg=art.svg.cloneNode(true),prefix="layer"+index+"_",refs=Object.create(null);
-      Array.prototype.forEach.call(svg.querySelectorAll("[id]"),function(node){var old=node.getAttribute("id"),next=prefix+old;refs[old]=next;node.setAttribute("id",next)});
-      Array.prototype.forEach.call(svg.querySelectorAll("*"),function(node){Array.prototype.forEach.call(node.attributes,function(attr){var value=attr.value.replace(/url\(\s*#([^)\s]+)\s*\)/g,function(match,id){return refs[id]?"url(#"+refs[id]+")":match}).replace(/^#([\w-]+)$/,function(match,id){return refs[id]?"#"+refs[id]:match});if(value!==attr.value)attr.value=value});if(node.localName==="style")node.textContent=node.textContent.replace(/url\(\s*#([^)\s]+)\s*\)/g,function(match,id){return refs[id]?"url(#"+refs[id]+")":match})});
-      frag.appendChild(svg);
+<!doctype html> <html lang="id"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"> <meta name="theme-color" content="#ff9f1c"> <title>Yuk, Jelajah IPAS!</title> <style>:root{color-scheme:light}body,html{width:100%;height:100%;margin:0;overflow:hidden;background:#f59b1b}body{-webkit-tap-highlight-color:transparent;font-family:system-ui,"Segoe UI",Arial,sans-serif}#bg{position:fixed;inset:0;background:linear-gradient(#ffb347,#f59b1b)}#wrap{position:fixed;inset:0;display:grid;place-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}#stage{position:relative;flex:none;width:min(100vw,calc(100vh * 1410 / 2250));width:min(100vw,calc(100dvh * 1410 / 2250));height:min(100vh,calc(100vw * 2250 / 1410));height:min(100dvh,calc(100vw * 2250 / 1410));aspect-ratio:1410/2250;overflow:hidden;background:#fbb040;box-shadow:0 0 40px rgba(0,0,0,.25);touch-action:pan-y;user-select:none;-webkit-user-select:none;container-type:size}#artwork{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;user-select:none}#artwork>.lapis{position:absolute;inset:0}#artwork>.lapis>svg{position:absolute;inset:0;display:block;width:100%;height:100%}#layer{position:absolute;inset:0;pointer-events:none}.nav-art{position:absolute;display:block;pointer-events:none;object-fit:fill;z-index:0}.nav-icon{z-index:1}.hs{position:absolute;display:block;pointer-events:auto;text-decoration:none;cursor:pointer;border-radius:14%;outline:0;background:0 0;border:0;padding:0}.hs:hover{background:rgba(255,255,255,.14)}.hs:active{background:rgba(255,255,255,.28);transform:scale(.97)}.hs:focus-visible{box-shadow:0 0 0 .5vmin #1d4ed8,0 0 0 1vmin #fff}.hs.bulat{border-radius:50%}.hs.lebar{border-radius:8%/25%}#qrbox{position:absolute;display:flex;align-items:center;justify-content:center;background:#fff;pointer-events:none;box-sizing:border-box}#qrbox img,#qrbox svg{width:100%;height:100%;display:block}#vidbox{position:absolute;overflow:hidden;background:#000;border-radius:1.2%/1.6%;pointer-events:auto}#vidbox iframe{width:100%;height:100%;display:block;border:0}#kosong{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10%;box-sizing:border-box;color:#5a3a1a;background:linear-gradient(#ffb347,#ffe9a6 60%,#9ad25a)}#kosong b{font-size:4.6cqw}#kosong code{background:rgba(255,255,255,.7);padding:.3em .6em;border-radius:6px;font-size:2.6cqw}#kosong p{font-size:2.8cqw;max-width:80%}body.debug #qrbox,body.debug #vidbox,body.debug .hs{outline:2px dashed #e11d48;background:rgba(225,29,72,.18)!important}body.debug .hs::after{content:attr(data-info);position:absolute;left:0;top:0;font:11px/1.2 monospace;color:#fff;background:#e11d48;padding:1px 3px}#sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style> </head> <body> <div id="bg" aria-hidden="true"></div> <div id="wrap"><div id="stage" role="application" aria-label="Modul IPAS"> <div id="artwork" aria-hidden="true"></div><div id="kosong"></div><div id="layer"></div><h1 id="sr"></h1> </div></div> <noscript>Aktifkan JavaScript untuk membuka modul ini.</noscript> <script src="assets/lib/qrcode.js"></script>
+<script>
+/* Generator layer evaluasi (procedural). Menggantikan lay_content_4X_0X.svg untuk 8 bab.
+   Posisi semua elemen tetap (dinormalisasi); per bab hanya cuplikan, QR, dan angka judul yang berubah. */
+(function(){
+var STYLE="@font-face{font-family:\"Gagalin\";src:url(../fonts/font_02407c3de8cc8be92c57.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+32}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_21eebde893fd123b624c.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+33}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_574b73c56717a2dccce9.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+35}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_71a833c75579a619dee3.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+50,U+61-62,U+65-67,U+69,U+6C-6F,U+72}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_907950ae2b3a9ae8047c.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+37}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_9f23d4a211113d708e82.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+34}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_b71a55f06540939ca464.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+45,U+49,U+4C,U+53,U+55-56}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_b915c3769d44765f1ccf.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+20,U+31,U+41-42}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_e17c6a553a0f50352a05.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+38}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_e9bcbbbcda87bb2cfce7.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+36}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_ef26836784e0151ee467.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+44,U+4D-4F,U+52,U+54,U+58}";
+var SHARED={"L01":[{"href":"evaluasi/rumput_evaluasi.webp","w":262.58,"h":290.35,"m":[1,0,0,1,0,0],"x":794.92,"y":1397.15,"pa":"none"}],"L02":[{"href":"dekor/jamur_merah.webp","w":568.0,"h":591.0,"m":[0.27069,0.0,0.0,0.2703,860.27,1557.05],"x":0.0,"y":0.0,"pa":""}],"L03":[{"href":"papan/judul_kayu_melengkung.webp","w":2022.0,"h":833.0,"m":[0.41506,0.0,0.0,0.41327,113.58,191.72],"x":0.0,"y":0.0,"pa":""}],"tablet":{"href":"bingkai/layar_tablet_a.webp","w":1186.0,"h":1727.0,"m":[0.0,-0.56535,0.56673,0.0,34.76,1208.07],"x":0.0,"y":0.0,"pa":""},"kayu":{"href":"papan/kayu_petunjuk_kosong.webp","w":1013.0,"h":1048.0,"m":[0.39166,0.0,0.0,0.3929,620.44,1235.86],"x":0.0,"y":0.0,"pa":""},"rumput":{"href":"evaluasi/rumput_content_49_04.webp","w":363.0,"h":250.76,"m":[1.0,0.0,0.0,1.0,0.0,0.0],"x":712.12,"y":1546.3,"pa":"none"},"letters":["rotate(-28.04 798.06 -355.1)scale(.8305)","rotate(-23.25 909.93 -574.47)scale(.8305)","rotate(-18.1 1094.62 -935.4)scale(.8305)","rotate(-13.37 1384.62 -1540.87)scale(.8305)","rotate(-8.96 1934.59 -2627.07)scale(.8305)","rotate(-3.94 4054.17 -6819.7)scale(.8305)","rotate(.9 -16115.02 33561.17)scale(.8305)","rotate(4.18 -3285.93 7952.87)scale(.8305)","rotate(6.71 -1938.21 5177.78)scale(.8305)","rotate(10.57 -1124.09 3485.95)scale(.8305)","rotate(15.66 -663.36 2559.92)scale(.8305)","rotate(20.76 -429.53 2098.92)scale(.8305)","rotate(24.61 -320.25 1892.04)scale(.8305)","rotate(28.2 -238.7 1720.16)scale(.8305)"]};
+var BAB={"1":{"cuplikan":{"href":"","w":800.0,"h":638.0,"m":[0.8938,0.0,0.0,0.8938,166.52025,591.32002],"x":0.0,"y":0.0,"pa":""},"qr":{"href":"","w":372.0,"h":363.0,"m":[0.5101,0.0,0.0,0.5351,724.14023,1302.71996],"x":0.0,"y":0.0,"pa":""}},"2":{"cuplikan":{"href":"","w":800.0,"h":638.0,"m":[0.8938,0.0,0.0,0.8938,166.52,591.32],"x":0.0,"y":0.0,"pa":""},"qr":{"href":"","w":353.0,"h":360.0,"m":[0.53754,0.0,0.0,0.53958,724.14,1302.72],"x":0.0,"y":0.0,"pa":""}},"3":{"cuplikan":{"href":"","w":800.0,"h":638.0,"m":[0.8938,0.0,0.0,0.8938,166.52001,591.32004],"x":0.0,"y":0.0,"pa":""},"qr":{"href":"","w":396.0,"h":380.0,"m":[0.47917,0.0,0.0,0.51118,724.14019,1302.72],"x":0.0,"y":0.0,"pa":""}},"4":{"cuplikan":{"href":"","w":800.0,"h":638.0,"m":[0.89378,0.0,0.0,0.89378,166.52,591.32007],"x":0.0,"y":0.0,"pa":""},"qr":{"href":"","w":402.0,"h":389.0,"m":[0.47202,0.0,0.0,0.49935,724.14025,1302.72002],"x":0.0,"y":0.0,"pa":""}},"5":{"cuplikan":{"href":"","w":800.0,"h":638.0,"m":[0.89378,0.0,0.0,0.89378,166.51971,591.31986],"x":0.0,"y":0.0,"pa":""},"qr":{"href":"","w":360.0,"h":348.0,"m":[0.52709,0.0,0.0,0.55819,724.13997,1302.72013],"x":0.0,"y":0.0,"pa":""}},"6":{"cuplikan":{"href":"","w":800.0,"h":638.0,"m":[0.89382,0.0,0.0,0.89382,166.51999,591.32001],"x":0.0,"y":0.0,"pa":""},"qr":{"href":"","w":364.0,"h":365.0,"m":[0.52129,0.0,0.0,0.53219,724.14,1302.71992],"x":0.0,"y":0.0,"pa":""}},"7":{"cuplikan":{"href":"","w":800.0,"h":638.0,"m":[0.89384,0.0,0.0,0.89384,166.51987,591.31963],"x":0.0,"y":0.0,"pa":""},"qr":{"href":"","w":438.0,"h":407.0,"m":[0.43322,0.0,0.0,0.47727,724.14012,1302.71975],"x":0.0,"y":0.0,"pa":""}},"8":{"cuplikan":{"href":"","w":800.0,"h":638.0,"m":[0.89381,0.0,0.0,0.89381,166.5203,591.32],"x":0.0,"y":0.0,"pa":""},"qr":{"href":"","w":411.0,"h":374.0,"m":[0.46169,0.0,0.0,0.51938,724.14001,1302.72002],"x":0.0,"y":0.0,"pa":""}}};
+var QRBOX=[724.9,1303.5,188.3,192.8];
+var LETTERS="EVALUASI BAB ";
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function img(e){return '<image xlink:href="../components/'+e.href+'"'+(e.x?' x="'+e.x+'"':'')+(e.y?' y="'+e.y+'"':'')+(e.pa?' preserveAspectRatio="'+e.pa+'"':'')+' width="'+e.w+'" height="'+e.h+'" transform="matrix('+e.m.map(function(v){return +v.toFixed(5)}).join(' ')+')"/>';}
+function svg(body,style){return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1057.5" height="1687.5" viewBox="0 0 1057.5 1687.5">'+(style?'<defs><style>'+style+'</style></defs>':'')+body+'</svg>';}
+function frame(){var q=QRBOX;return '<rect x="'+(q[0]-5)+'" y="'+(q[1]-5)+'" width="'+(q[2]+10)+'" height="'+(q[3]+10)+'" rx="6" fill="none" stroke="#1d1d1d" stroke-width="9"/>';}
+function layer(key,n){
+  var b=BAB[n];
+  if(key==='01')return svg(SHARED.L01.map(img).join(''));
+  if(key==='02')return svg(SHARED.L02.map(img).join(''));
+  if(key==='03')return svg(SHARED.L03.map(img).join(''));
+  if(key==='04'){
+    var t=SHARED.letters, chars=LETTERS+n, txt='';
+    for(var i=0;i<chars.length;i++){ txt+='<text xml:space="preserve" fill="#fff" font-family="Gagalin" font-size="88.06" transform="'+t[i]+'"><tspan x="0" y="87">'+esc(chars[i])+'</tspan></text>'; }
+    return svg(img(SHARED.tablet)+img(b.cuplikan)+img(SHARED.kayu)+img(b.qr)+img(SHARED.rumput)+frame()+txt, STYLE);
+  }
+  return null;
+}
+window.EVALUASI_GEN=layer;
+})();
+/* Generator halaman Profil Pengembang (procedural).
+   Latar belakang tetap: assets/halaman/bg_profil.svg. Semua elemen di atasnya digambar di sini
+   dengan ukuran dan jarak yang seragam (6 baris). */
+(function(){
+var ROWS=[
+  {nama:"Aulia Putri Nirvana", nim:"24206052", foto:"pengembang_6.webp", bingkai:"foto_panda.webp"},
+  {nama:"Chintya Goida M",     nim:"24206054", foto:"pengembang_3.webp", bingkai:"foto_rubah.webp"},
+  {nama:"Hilda Fadilla Mustofa",nim:"24206071",foto:"pengembang_4.webp", bingkai:"foto_jerapah.webp"},
+  {nama:"Rohana Maulida",      nim:"24206073", foto:"pengembang_1.webp", bingkai:"foto_domba.webp"},
+  {nama:"Isna Masitha Khairunisa",nim:"24206075",foto:"pengembang_2.webp",bingkai:"foto_kelinci_ungu.webp"},
+  {nama:"Naila Ramadhina",     nim:"24206081", foto:"pengembang_5.webp", bingkai:null}
+];
+var NAMAX=392, TEXTW=350, TOP=430, STEP=207, PILL={x:245,w:532,h:128}, FOTO={cx:268,w:150,h:176}, BINGKAI=200;
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function rect(x,y,w,h,rx,fill,extra){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+fill+'"'+(extra?' '+extra:'')+'/>';}
+function img(href,x,y,w,h){return '<image xlink:href="../components/'+href+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid meet"/>';}
+function text(s,x,y,size,weight,fill){return '<text x="'+x+'" y="'+y+'" font-family="Poppins, Segoe UI, Arial, sans-serif" font-size="'+size+'" font-weight="'+weight+'" fill="'+fill+'" letter-spacing="2">'+esc(s)+'</text>';}
+function build(){
+  var o=[];
+  var longest=Math.max.apply(null,ROWS.map(function(r){return r.nama.length;}));
+  var size=Math.min(40,Math.floor(TEXTW/(longest*0.56)));   // satu ukuran untuk semua baris
+  // judul: banner biru, satu baris, seragam dengan menu
+  o.push(rect(222,195,644,116,40,'#004aad','stroke="#111" stroke-width="6"'));
+  o.push(text('Profil Pengembang',544,270,58,'700','#fff').replace('<text ','<text text-anchor="middle" '));
+  ROWS.forEach(function(r,i){
+    var y=TOP+i*STEP, cy=y+PILL.h/2;
+    o.push(rect(PILL.x,y,PILL.w,PILL.h,PILL.h/2,'#76523f'));
+    if(r.bingkai) o.push(img('bingkai/'+r.bingkai,FOTO.cx-BINGKAI/2,cy-BINGKAI/2,BINGKAI,BINGKAI));
+    o.push(img('foto/'+r.foto,FOTO.cx-FOTO.w/2,cy-FOTO.h/2,FOTO.w,FOTO.h));
+    o.push(text(r.nama,NAMAX,y+56,size,'600','#fff'));
+    o.push(text(r.nim,NAMAX,y+56+Math.round(size*1.15),Math.round(size*0.8),'400','#f5f5f4'));
+  });
+  return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1057.5" height="1687.5" viewBox="0 0 1057.5 1687.5">'+o.join('')+'</svg>';
+}
+var CACHE=null;
+window.PROFIL_GEN=function(){return CACHE||(CACHE=build());};
+})();
+/* Generator halaman materi (procedural). Semua halaman materi/rangkuman/kunci memakai satu dasar gambar
+   (latar + papan, MATERI_BASE). Yang digambar per halaman: gambar materi dan tulisan "BAB n" di papan. */
+(function(){
+var BASE="<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"1057.5\" height=\"1687.5\" viewBox=\"0 0 1057.5 1687.5\">\n<defs>\n<clipPath id=\"b_clip_2\"><path d=\"M0 0h1057.5v1687.5H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"b_clip_3\"><path d=\"M0 1429.59h1057.5v257.91H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"b_clip_7\"><path d=\"M697.18 802.29h360.32v674.25H697.18Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"b_clip_11\"><path d=\"M0 869.83h831.23v662.25H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"b_clip_12\"><path d=\"M0 0h1057.5v432.75H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"b_clip_16\"><path d=\"M0 1532.03h197.17v155.47H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"b_clip_20\"><path d=\"M860.27 1518.23h197.23v169.27H860.27Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"b_clip_22\"><path d=\"M317.25 718.75h423V886h-423Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"b_clip_23\"><path d=\"M0 0h1057.5v1687.5H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"b_clip_24\"><path d=\"M0 0h1057.68v1687.68H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"b_clip_25\"><path d=\"M-.24-.24h1058.16v1688.16H-.24Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"b_clip_27\"><path d=\"M0 0h1057.5v998.7H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"b_clip_31\"><path d=\"M0 1061.47h1057.5v626.03H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"b_clip_32\"><path d=\"M0 1256.3h105.75v118.5H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"b_clip_36\"><path d=\"M0 1558.36h241.75v129.14H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"b_clip_40\"><path d=\"M17.13 1488.05h284.25v199.45H17.13Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"b_clip_44\"><path d=\"M459.04 1475.86h211.5v211.64h-211.5Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"b_clip_45\"><path d=\"M209.14 1536.82h365.25v150.68H209.14Z\" clip-rule=\"evenodd\"/></clipPath>\n</defs>\n<g clip-path=\"url(#b_clip_2)\"><path fill=\"#70a63b\" d=\"M0 0h1057.5v1687.5H0Z\"/></g><g clip-path=\"url(#b_clip_3)\"><g transform=\"matrix(.56433 0 0 .56395 -106.05 1429.59)\"><image xlink:href=\"../components/dekor/padang_rumput_hijau.webp\" id=\"b_image_6\" width=\"2250\" height=\"774\"/></g></g><g clip-path=\"url(#b_clip_7)\"><g transform=\"matrix(.51482 0 0 .5147 697.18 802.29)\"><image xlink:href=\"../components/dekor/pohon_tinggi_ramping.webp\" id=\"b_image_10\" width=\"1400\" height=\"1310\"/></g></g><g clip-path=\"url(#b_clip_11)\"><path fill=\"#70a63b\" d=\"M764.05 1531.42H-82.66c-37.11 0-67.11-30-67.11-67.11a67.1 67.1 0 0 1 67.1-67.11h846.8a67.1 67.1 0 1 1-.08 134.22\"/><path fill=\"#346328\" d=\"M18.78 877.05h48.64v556.03H18.78Z\"/><path fill=\"#709050\" d=\"M18.78 932.31h48.64v10.22H18.78ZM18.78 952.26h48.64v10.22H18.78Z\"/><path fill=\"#346328\" d=\"M63.34 890.21H22.87a7.47 7.47 0 0 1-7.44-7.44v-4.9a7.47 7.47 0 0 1 7.44-7.44h40.47a7.47 7.47 0 0 1 7.43 7.44v4.9a7.5 7.5 0 0 1-7.43 7.44M-58.06 1230.2H69.8V1433H-58.06Z\"/><path fill=\"#709050\" d=\"M-8.85 1255.12h8.67v35.8h-8.67Z\"/><path fill=\"#346328\" d=\"M597.7 974.08h-9.89v-30.57c0-6.7-5.47-12.18-12.18-12.18H510.9c-6.7 0-12.18 5.48-12.18 12.18v18.47h-9.9v-18.47c0-12.18 9.9-22.07 22.08-22.07h64.74c12.18 0 22.07 9.89 22.07 22.07z\"/><path fill=\"#70a63b\" d=\"M551.27 988.22h83.06v261.26h-83.06Z\"/><path fill=\"#709050\" d=\"M592.8 988.22h41.53v261.26H592.8Z\"/><path fill=\"#70a63b\" d=\"M634.08 988.22c-2.29-16.83-19.86-29.91-41.28-29.91s-39 13.08-41.28 29.91z\"/><path fill=\"#346328\" d=\"M548.57 986.75h88.45v6.05h-88.45ZM548.57 1028.12h88.45v6.05h-88.45ZM548.57 1069.56h88.45v6.05h-88.45ZM548.57 1113.7h88.45v6.05h-88.45Z\"/><path fill=\"#70a63b\" d=\"M453.01 988.22h83.06v261.26H453Z\"/><path fill=\"#709050\" d=\"M494.54 988.22h41.53v261.26h-41.53Z\"/><path fill=\"#70a63b\" d=\"M535.82 988.22c-2.29-16.83-19.86-29.91-41.28-29.91s-39 13.08-41.28 29.91z\"/><path fill=\"#346328\" d=\"M450.32 986.75h88.45v6.05h-88.45ZM450.32 1028.12h88.45v6.05h-88.45ZM450.32 1069.56h88.45v6.05h-88.45ZM450.32 1113.7h88.45v6.05h-88.45Z\"/><path fill=\"#cad4b0\" d=\"M39.14 1204.44h384.53v231.34H39.14Z\"/><path fill=\"#d8c941\" d=\"M331.38 1204.44h92.29v231.34h-92.3Z\"/><path fill=\"#709050\" d=\"M40.28 1204.44c-.16-1.8-.32-3.6-.32-5.48 0-53.05 85.75-96.13 191.44-96.13 105.7 0 191.45 43.08 191.45 96.13 0 1.8-.16 3.68-.33 5.48z\"/><path fill=\"#70a63b\" d=\"M231.4 1102.83c21.75 0 42.6 1.88 62.05 5.15a29 29 0 0 1 1.22 7.85c.9 40.54-80.51 75.29-181.96 77.58a438 438 0 0 1-71.85-4.17c9.72-48.56 91.3-86.4 190.54-86.4\"/><path fill=\"#346328\" d=\"M30.96 1198.96h400.96v7.85H30.96ZM441.65 1227.08h292.9v235.6h-292.9Z\"/><path fill=\"#709050\" d=\"M397.18 1227.08h292.9v235.6h-292.9Z\"/><path fill=\"#d8c941\" d=\"M441.65 1240.25h292.9v235.58h-292.9Z\"/><path fill=\"#cad4b0\" d=\"M397.18 1240.25h292.9v235.58h-292.9Z\"/><path fill=\"#709050\" d=\"M493.07 1385.83h159.24v89.92H493.07Z\"/><path fill=\"#346328\" d=\"M602.04 1394h42.26v81.83h-42.26ZM551.44 1394h42.26v81.83h-42.26ZM500.75 1394h42.27v81.83h-42.27Z\"/><path fill=\"#709050\" d=\"M424.16 1270.82h31.23v36.37h-31.23ZM467.32 1270.82h31.23v36.37h-31.23ZM510.4 1270.82h31.23v36.37H510.4ZM553.56 1270.82h31.23v36.37h-31.23Z\"/><path fill=\"#346328\" d=\"M94.64 1307.28h66.46v19.12H94.64Z\"/><path fill=\"#709050\" d=\"M92.03 1309.81h71.69a5.5 5.5 0 0 0 5.48-5.48v-3.18a5.5 5.5 0 0 0-5.48-5.48h-71.7a5.5 5.5 0 0 0-5.47 5.48v3.18a5.6 5.6 0 0 0 5.48 5.48M16.41 1467.09h223a57.06 57.06 0 0 0 57.06-57.06v-32.29a57.06 57.06 0 0 0-57.06-57.06h-223a57.06 57.06 0 0 0-57.05 57.06v32.29a57 57 0 0 0 57.05 57.06\"/><path fill=\"#70a63b\" d=\"M227.23 1397.28c23.55-18.64 32.21-52.4 17.74-76.27q-2.72-.25-5.56-.25h-223a57.06 57.06 0 0 0-57.05 57.06v21.1c48.23 48.8 211.22 43.07 267.87-1.64\"/><path fill=\"#346328\" d=\"M10.04 1479.51H245.7v21.18H10.04Z\"/><path fill=\"#346328\" d=\"M187.67 1481.56h29.35v-38.91c0-1.31-1.07-2.37-2.37-2.37h-24.61a2.37 2.37 0 0 0-2.37 2.37zM38.73 1481.56h29.35v-38.91c0-1.31-1.07-2.37-2.37-2.37H41.1a2.37 2.37 0 0 0-2.38 2.37z\"/></g><g clip-path=\"url(#b_clip_12)\"><g transform=\"matrix(.5105 0 0 .51213 -5.88 0)\"><image xlink:href=\"../components/awan/putih_dua_sisi.webp\" id=\"b_image_15\" width=\"2095\" height=\"845\"/></g></g><g clip-path=\"url(#b_clip_16)\"><g transform=\"matrix(.389 0 0 .38903 -94.58 1532.03)\"><image xlink:href=\"../components/dekor/semak_berbunga_putih.webp\" id=\"b_image_19\" width=\"750\" height=\"588\"/></g></g><g clip-path=\"url(#b_clip_20)\"><image xlink:href=\"../components/dekor/semak_berbunga_putih.webp\" width=\"750\" height=\"588\" transform=\"matrix(.389 0 0 .38903 860.27 1518.23)\"/></g><g clip-path=\"url(#b_clip_22)\"><path fill=\"#709050\" d=\"M656.8 885.73H400.7c-45.93 0-83.45-37.6-83.45-83.45 0-45.93 37.52-83.44 83.45-83.44h256.1c45.93 0 83.45 37.51 83.45 83.44 0 45.85-37.52 83.45-83.45 83.45\"/><path fill=\"#cad4b0\" d=\"M448.43 814.39c0 3.18-.6 6.01-1.8 8.41a18 18 0 0 1-4.8 6.01 20 20 0 0 1-7.13 3.6 32 32 0 0 1-8.76 1.21q-3.1 0-5.84-.51c-1.8-.35-3.35-.78-4.72-1.2a27 27 0 0 1-3.43-1.55 9 9 0 0 1-1.98-1.37 3.6 3.6 0 0 1-.86-1.8q-.25-1.17-.25-3.36c0-.94 0-1.8.08-2.4.09-.69.17-1.2.34-1.63s.35-.69.6-.86c.26-.17.52-.26.86-.26.43 0 1.03.26 1.9.78.77.51 1.8 1.11 3.08 1.71 1.3.6 2.75 1.2 4.47 1.72 1.72.51 3.78.77 6 .77 1.55 0 2.84-.17 4.04-.51a7.7 7.7 0 0 0 4.9-3.95 8 8 0 0 0 .68-3.26 5.4 5.4 0 0 0-1.11-3.52 13 13 0 0 0-2.92-2.67 31 31 0 0 0-4.12-2.14 210 210 0 0 1-4.72-2.15 50 50 0 0 1-4.73-2.57 18 18 0 0 1-4.12-3.44 16 16 0 0 1-2.92-4.72 16.5 16.5 0 0 1-1.11-6.53c0-2.91.51-5.49 1.63-7.64a16 16 0 0 1 4.38-5.5 18 18 0 0 1 6.44-3.25 30 30 0 0 1 7.9-1.12c1.45 0 2.91.09 4.29.34 1.46.26 2.74.52 4.03.86q1.93.52 3.35 1.3c.95.42 1.63.85 1.89 1.2.34.34.51.6.6.77q.13.36.26.85c.08.35.17.78.17 1.38 0 .51.09 1.2.09 2.06 0 .94 0 1.71-.09 2.32s-.09 1.11-.26 1.54a1.6 1.6 0 0 1-.43.86c-.17.17-.51.26-.86.26s-.85-.26-1.63-.69q-1.17-.66-2.74-1.46a32 32 0 0 0-3.78-1.37c-1.46-.43-3-.6-4.72-.6-1.38 0-2.5.17-3.52.51-1.03.34-1.8.77-2.5 1.38a5 5 0 0 0-1.45 2.06 7 7 0 0 0-.52 2.57c0 1.37.35 2.5 1.12 3.52.77.95 1.72 1.89 2.92 2.66s2.66 1.46 4.2 2.15c1.55.69 3.18 1.37 4.81 2.15s3.26 1.63 4.81 2.57c1.55.95 2.92 2.06 4.2 3.44a15 15 0 0 1 2.93 4.72c.42 1.8.85 3.95.85 6.35M497.28 776.96c0 .94 0 1.72-.08 2.32s-.17 1.11-.34 1.54-.35.69-.6.86q-.39.26-.78.26h-15.2v48.93c0 .35-.08.6-.34.86-.17.26-.51.43-1.03.6-.43.18-1.11.26-1.89.35a27 27 0 0 1-6 0c-.78-.09-1.47-.26-1.9-.35a3 3 0 0 1-1.03-.6c-.17-.25-.34-.51-.34-.86v-48.93h-15.2q-.51 0-.77-.26c-.26-.17-.43-.52-.6-.86a7 7 0 0 1-.34-1.54c-.09-.6-.09-1.38-.09-2.32 0-.95 0-1.72.09-2.4q.1-1.04.34-1.55c.17-.43.34-.69.6-.86q.39-.26.78-.26h42.84q.38 0 .77.26c.26.17.43.43.6.86q.24.64.34 1.54c.17.7.17 1.46.17 2.4M546.65 828.04c.34 1.12.6 2.06.69 2.66.08.69 0 1.12-.35 1.46-.34.35-.94.52-1.8.6-.86.09-2.06.09-3.6.09-1.64 0-2.84 0-3.7-.09q-1.29-.12-2.06-.25c-.43-.18-.77-.35-.94-.6-.17-.26-.34-.6-.43-.95l-4.12-12.2H507.5l-3.86 11.86c-.09.43-.26.77-.52 1.11-.17.26-.51.52-.94.69s-1.12.26-1.89.34c-.86.09-1.89.09-3.26.09-1.46 0-2.58-.09-3.35-.17a3 3 0 0 1-1.72-.69q-.5-.51-.34-1.55c.08-.68.34-1.54.69-2.66l18.71-53.91c.17-.52.43-.95.69-1.29q.4-.51 1.2-.77.78-.24 2.32-.35c.94-.08 2.23-.08 3.86-.08q2.84-.02 4.38.08c1.12.09 1.97.18 2.58.35q.9.26 1.28.77c.26.34.52.77.69 1.37zm-27.82-44.56-8.67 25.84h17.26zM600.22 831.05q-.02.5-.17.85c-.08.26-.43.43-.86.6-.43.18-1.11.26-2.06.35-.94.08-2.14.08-3.69.08-1.29 0-2.4 0-3.18-.08a9 9 0 0 1-1.88-.34 2 2 0 0 1-.95-.7c-.17-.25-.34-.6-.43-.94l-5.4-13.56c-.7-1.55-1.3-2.92-1.9-4.12s-1.28-2.15-2.06-3a8 8 0 0 0-2.66-1.81 9 9 0 0 0-3.43-.6h-3.87v23.18c0 .34-.08.6-.34.86-.17.26-.51.43-1.03.6-.43.17-1.12.26-1.89.34a27 27 0 0 1-6 0c-.78-.08-1.47-.25-1.9-.34-.43-.17-.77-.34-.94-.6a1.5 1.5 0 0 1-.26-.86v-55.12c0-1.37.35-2.4 1.03-3a3.8 3.8 0 0 1 2.58-.95h15.7a52 52 0 0 1 6.8.35c2.4.34 4.63.94 6.6 1.8 1.98.86 3.6 1.97 4.98 3.35 1.37 1.37 2.4 3 3.1 4.8a19 19 0 0 1 1.1 6.44c0 2.06-.25 3.87-.76 5.58a13 13 0 0 1-2.32 4.47 16 16 0 0 1-3.7 3.43 22 22 0 0 1-4.97 2.32c.94.43 1.71.95 2.57 1.63.77.6 1.55 1.38 2.23 2.32q1.07 1.29 1.98 3.1.9 1.66 1.8 3.85l5.15 11.94c.43 1.2.78 2.06.95 2.57.17.52.08.86.08 1.2m-15.88-41.21c0-1.98-.43-3.7-1.37-5.07s-2.4-2.32-4.47-2.92c-.6-.17-1.37-.26-2.14-.34a30 30 0 0 0-3.35-.17h-5.58v17.25h6.26c1.72 0 3.27-.17 4.64-.6a9 9 0 0 0 3.26-1.8 8 8 0 0 0 1.98-2.75 8.5 8.5 0 0 0 .77-3.6M648.82 776.96c0 .94 0 1.72-.09 2.32s-.17 1.11-.34 1.54q-.24.63-.6.86-.39.26-.78.26h-15.2v48.93c0 .35-.08.6-.34.86-.17.26-.51.43-1.03.6-.43.18-1.11.26-1.89.35a27 27 0 0 1-6 0c-.78-.09-1.46-.26-1.9-.35a3 3 0 0 1-1.02-.6c-.18-.25-.35-.51-.35-.86v-48.93h-15.2q-.51 0-.77-.26c-.25-.17-.43-.52-.6-.86a7 7 0 0 1-.34-1.54c-.09-.6-.09-1.38-.09-2.32 0-.95 0-1.72.09-2.4.09-.7.17-1.2.34-1.55q.24-.62.6-.86.39-.26.78-.26h42.84q.38 0 .77.26c.26.17.43.43.6.86q.24.64.34 1.54c.09.7.18 1.46.18 2.4\"/><path fill=\"#cad4b0\" d=\"M655.86 873.37H401.64a71.1 71.1 0 0 1-71.08-71.09 71.1 71.1 0 0 1 71.08-71.08h254.22a71.1 71.1 0 0 1 71.08 71.08c0 39.15-31.85 71.1-71.08 71.1m-254.22-137.1a66.1 66.1 0 0 0-66.02 66.01 66.1 66.1 0 0 0 66.02 66.03h254.22a66.1 66.1 0 0 0 66.02-66.03 66.1 66.1 0 0 0-66.02-66.02z\"/></g><g clip-path=\"url(#b_clip_23)\"><g clip-path=\"url(#b_clip_24)\"><g clip-path=\"url(#b_clip_25)\"><g transform=\"matrix(.91838 0 0 -.91838 -446.92 1689.16)\"><defs><linearGradient id=\"lgi_oranye_gradasi_1\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0.0%\" stop-color=\"#ffcf72\"/><stop offset=\"12.46%\" stop-color=\"#ffca63\"/><stop offset=\"24.96%\" stop-color=\"#ffc355\"/><stop offset=\"37.47%\" stop-color=\"#ffbb47\"/><stop offset=\"49.97%\" stop-color=\"#ffb639\"/><stop offset=\"62.48%\" stop-color=\"#feb02b\"/><stop offset=\"74.99%\" stop-color=\"#feaa1c\"/><stop offset=\"87.49%\" stop-color=\"#ffa40f\"/><stop offset=\"100.0%\" stop-color=\"#ff9d01\"/></linearGradient></defs><rect x=\"0\" y=\"0\" width=\"2000\" height=\"2000\" fill=\"url(#lgi_oranye_gradasi_1)\"/></g></g></g></g><g clip-path=\"url(#b_clip_27)\"><g transform=\"matrix(.45345 0 0 .45113 -383.62 -16.8)\"><image xlink:href=\"../components/latar/oranye_gradasi_lebar.webp\" id=\"b_image_30\" width=\"4001\" height=\"2251\"/></g></g><g clip-path=\"url(#b_clip_31)\"><path fill=\"#b4ce37\" d=\"M-877.78 1094.72s1588.68-9.88 2109.45 0v592.98H-877.78z\"/><path fill=\"#a9c923\" d=\"M-877.78 1249.17s334 30.36 593.28 0c259.29-30.36 596.58-53.42 888.83-25.97s627.34 18.67 627.34 18.67v445.83H-877.78z\"/><path fill=\"#a9c923\" d=\"M112.72 1207.05c-11.19-.66-26.9 5.97-26.9 5.97l2.8-3.72s-7.3 3.24-19.65 1.64c-12.35-1.59-20.32 2.84-20.32 2.84l4.4-5.05c-8.4 3.39-22.23 7.57-22.23 7.57l3.9-3.86c-13.04-.34-18.88 4.04-19.17 4.25l1.45-4c-10.58 3.7-21.2.74-21.2.74l3.1 6.22-23.01 2.08-10.43 7.2 14.44 7.96 127.73-6.76-2.1-15.23z\"/><path fill=\"#a9c923\" d=\"M235.09 1203.18c-10.03.99-20.8 5.25-20.8 5.25l2.89-3.66s-7.38 3.08-19.69 1.19c-12.3-1.89-20.38 2.37-20.38 2.37l4.52-4.94c-8.49 3.2-22.42 7.03-22.42 7.03l4-3.78c-13.04-.64-18.98 3.61-19.27 3.81l1.54-3.96a37 37 0 0 1-15.56 1.32 42 42 0 0 0-13.35.5l-15 3.06 2.62 3.3-10.59 6.96 14.28 8.29 127.87-3.83 26.24-18.1-17.14-4.05a30 30 0 0 0-9.76-.76\"/><path fill=\"#a9c923\" d=\"M388.19 1201.51c-11.12-1.36-27.22 4.26-27.22 4.26l3.03-3.52s-7.5 2.76-19.77.38-20.46 1.55-20.46 1.55l4.71-4.76c-8.6 2.86-22.67 6.12-22.67 6.12l4.13-3.61c-12.99-1.17-19.1 2.84-19.4 3.03l1.7-3.9c-10.79 3.02-21.18-.6-21.18-.6l2.68 6.4-23.07.65-10.87 6.53 13.94 8.85 127.9 1.33-1.09-15.37z\"/><path fill=\"#a9c923\" d=\"M510.56 1205.4c-10.08.36-21.09 3.92-21.09 3.92l3.12-3.46s-7.57 2.6-19.77-.06c-12.2-2.65-20.5 1.1-20.5 1.1l4.83-4.65c-8.67 2.65-22.8 5.6-22.8 5.6l4.2-3.52c-12.95-1.47-19.16 2.4-19.46 2.58l1.8-3.85a37 37 0 0 1-15.62.33 42 42 0 0 0-13.36-.34l-15.15 2.1 2.4 3.4-11 6.28 13.7 9.18 127.84 4.26 27.35-16.4-16.86-5.12a29 29 0 0 0-9.63-1.34\"/><path fill=\"#a9c923\" d=\"M663.3 1218.84c-10.98-2.03-27.46 2.61-27.46 2.61l3.3-3.3s-7.7 2.31-19.72-.8c-12.02-3.1-20.5.33-20.5.33l4.98-4.47c-8.79 2.32-23 4.74-23 4.74l4.39-3.36c-12.9-1.94-19.24 1.7-19.55 1.86l1.94-3.78c-11 2.36-21.12-1.9-21.12-1.9l2.3 6.6-23.08-.75-11.24 5.88 13.34 9.68 127.6 9.02-.24-15.38z\"/><path fill=\"#a9c923\" d=\"M785.22 1230.08c-10.08-.25-21.29 2.64-21.29 2.64l3.3-3.3s-7.7 2.14-19.7-1.25c-11.99-3.38-20.5-.15-20.5-.15l5.08-4.4c-8.79 2.14-23.07 4.22-23.07 4.22l4.4-3.3c-12.86-2.19-19.27 1.25-19.58 1.41l2-3.73q-7.86 1.36-15.6-.61a42 42 0 0 0-13.3-1.1l-15.24 1.28 2.2 3.54-11.36 5.61 13.1 9.98 127.37 11.95 28.28-14.73-16.48-6.12a29 29 0 0 0-9.6-1.94\"/><path fill=\"#a9c923\" d=\"M933.76 1228.73c-11.13-1.27-27.18 4.5-27.18 4.5l3.01-3.57s-7.48 2.83-19.72.56-20.44 1.72-20.44 1.72l4.67-4.81c-8.57 2.93-22.63 6.31-22.63 6.31l4.1-3.64c-13-1.1-19.07 3-19.36 3.2l1.66-3.92c-10.75 3.11-21.2-.43-21.2-.43l2.76 6.38-23.08.84-10.8 6.59 13.97 8.78 127.92.26-1.3-15.38z\"/><path fill=\"#a9c923\" d=\"M1056.17 1231.6c-10.08.44-21.06 4.1-21.06 4.1l3.08-3.5s-7.53 2.66-19.77.1-20.48 1.25-20.48 1.25l4.78-4.69c-8.64 2.73-22.77 5.8-22.77 5.8l4.19-3.56c-12.98-1.36-19.14 2.56-19.44 2.75l1.76-3.88a37 37 0 0 1-15.61.47 42 42 0 0 0-13.35-.24l-15.14 2.2 2.42 3.38-10.99 6.38 13.77 9.06 127.87 3.2 27.21-16.64-16.9-4.97a30 30 0 0 0-9.57-1.21\"/><path fill=\"#99bc1b\" d=\"M-877.78 1465.86s301.04-70.28 805.33-26.36 1304.12 32.22 1304.12 32.22v215.98H-877.78z\"/><path fill=\"#7ba438\" d=\"M-877.78 1634.24s266.57 4.75 511.22 0 469.9-19.54 670.95-6.15c201.06 13.4 719.63 38.12 927.28 8.22v51.34H-877.78z\"/><path fill=\"#b4ce37\" d=\"M90.57 1084.72c-11.12-1.4-27.24 4.2-27.24 4.2l3.06-3.52s-7.52 2.74-19.78.32-20.46 1.46-20.46 1.46l4.73-4.75c-8.62 2.82-22.7 6.03-22.7 6.03l4.15-3.59c-12.99-1.22-19.12 2.77-19.41 2.95l1.71-3.9c-10.8 2.98-21.18-.69-21.18-.69l2.66 6.42-23.07.56-10.86 6.4 13.86 8.92 127.9 1.84-1.1-15.37z\"/><path fill=\"#b4ce37\" d=\"M211.8 1084.42c-10.06.55-21 4.32-21 4.32l3.04-3.52s-7.51 2.74-19.77.3c-12.26-2.42-20.46 1.47-20.46 1.47l4.72-4.74c-8.61 2.82-22.7 6.04-22.7 6.04l4.15-3.6c-12.99-1.23-19.1 2.76-19.4 2.95l1.7-3.89a37 37 0 0 1-15.6.62 42 42 0 0 0-13.35-.1l-15.07 2.46 2.47 3.29-10.9 6.49 13.93 8.88 127.9 1.85 27.01-16.88-16.95-4.8a30 30 0 0 0-9.71-1.14\"/><path fill=\"#b4ce37\" d=\"M345.5 1084.45c-11.12-1.4-27.24 4.15-27.24 4.15l3.05-3.51s-7.51 2.73-19.78.3c-12.26-2.42-20.45 1.47-20.45 1.47l4.73-4.74c-8.61 2.82-22.7 6.03-22.7 6.03l4.15-3.6c-13-1.22-19.11 2.77-19.4 2.96l1.7-3.9c-10.8 2.98-21.19-.7-21.19-.7l2.67 6.42-23.07.56-10.89 6.49 13.92 8.91 127.91 1.86-1.1-15.37z\"/><path fill=\"#b4ce37\" d=\"M470.7 1084.72c-11.11-1.4-27.23 4.15-27.23 4.15l3.06-3.53s-7.52 2.75-19.78.32-20.46 1.46-20.46 1.46l4.73-4.74c-8.62 2.82-22.7 6.03-22.7 6.03l4.15-3.6c-12.99-1.21-19.12 2.77-19.41 2.96l1.71-3.9c-10.8 2.98-21.18-.7-21.18-.7l2.66 6.42-23.07.56-10.88 6.5 13.85 8.9 127.91 1.85-1.1-15.37z\"/><path fill=\"#b4ce37\" d=\"M591.95 1084.42c-10.07.55-21.01 4.32-21.01 4.32l3.04-3.52s-7.51 2.74-19.77.3c-12.26-2.42-20.46 1.47-20.46 1.47l4.72-4.74c-8.61 2.82-22.7 6.04-22.7 6.04l4.15-3.6c-12.99-1.23-19.1 2.76-19.4 2.95l1.7-3.89a37 37 0 0 1-15.6.62 42 42 0 0 0-13.35-.1l-15.07 2.46 2.47 3.35-10.9 6.48 13.93 8.83 127.9 1.85 27.01-16.88-16.95-4.8a30 30 0 0 0-9.71-1.14\"/><path fill=\"#b4ce37\" d=\"M709.5 1085.63q-5.64 1.16-11.1 2.95l3.05-3.51s-7.51 2.73-19.78.3c-12.26-2.42-20.45 1.47-20.45 1.47l4.73-4.74c-8.61 2.81-22.7 6.03-22.7 6.03l4.15-3.6c-13-1.22-19.11 2.77-19.4 2.95l1.7-3.88c-10.8 2.97-21.19-.7-21.19-.7l2.67 6.4-23.07.57-10.89 6.49 13.92 8.93 127.91 1.86 23.2-16.27-8-3.06a43.7 43.7 0 0 0-24.76-2.2\"/><path fill=\"#b4ce37\" d=\"M850.85 1084.72c-11.12-1.4-27.24 4.15-27.24 4.15l3.06-3.53s-7.52 2.75-19.78.32-20.46 1.46-20.46 1.46l4.73-4.74c-8.62 2.82-22.7 6.03-22.7 6.03l4.15-3.6c-12.99-1.21-19.12 2.77-19.41 2.96l1.71-3.9c-10.8 2.98-21.18-.7-21.18-.7l2.66 6.42-23.07.56-10.88 6.5 13.85 8.9 127.91 1.85-1.1-15.37z\"/><path fill=\"#b4ce37\" d=\"M972.09 1084.42c-10.07.55-21.01 4.32-21.01 4.32l3.04-3.52s-7.51 2.74-19.77.3c-12.26-2.42-20.46 1.47-20.46 1.47l4.72-4.74c-8.61 2.82-22.7 6.04-22.7 6.04l4.15-3.6c-12.99-1.23-19.1 2.76-19.4 2.95l1.7-3.89a37 37 0 0 1-15.6.62 42 42 0 0 0-13.35-.1l-15.07 2.46 2.47 3.35-10.9 6.48 13.93 8.83 127.9 1.85 27.01-16.88-16.95-4.8a30 30 0 0 0-9.71-1.14\"/><path fill=\"#b4ce37\" d=\"M1105.78 1084.45c-11.12-1.4-27.24 4.15-27.24 4.15l3.05-3.51s-7.51 2.73-19.78.3c-12.26-2.42-20.45 1.47-20.45 1.47l4.73-4.74c-8.61 2.82-22.7 6.03-22.7 6.03l4.15-3.6c-13-1.22-19.11 2.77-19.4 2.96l1.7-3.9c-10.8 2.98-21.19-.7-21.19-.7l2.67 6.42-23.07.56-10.89 6.49 13.92 8.91 127.91 1.86-1.1-15.37zM338.95 1082.9a19.3 19.3 0 0 0-8.52-8.99 65 65 0 0 1 20.1 9.52c5.2-9.3 13.53-16.58 22.76-21.96a113 113 0 0 0-11.71 33.72c-.22 1.24-14.2-1.16-15.7-1.1-3.19.17-3.08.13-4-3.1q-1.05-4.2-2.93-8.09\"/><path fill=\"#99bc1b\" d=\"M79.22 1437.4c-10.09 0-21.22 3.21-21.22 3.21l3.3-3.36s-7.7 2.34-19.78-.73c-12.08-3.08-20.5.38-20.5.38l4.97-4.48c-8.8 2.36-22.99 4.82-22.99 4.82l4.33-3.37c-12.9-1.91-19.22 1.75-19.53 1.92l1.92-3.8a37 37 0 0 1-15.62-.2 42 42 0 0 0-13.33-.79l-15.23 1.63 2.29 3.48-11.22 5.9 13.37 9.64 127.62 8.6 27.93-15.54-16.68-5.7a30 30 0 0 0-9.63-1.6M299.78 1449.6c-11.08-1.68-27.34 3.47-27.34 3.47l3.13-3.44s-7.57 2.55-19.77-.19c-12.21-2.73-20.5.96-20.5.96l4.85-4.63c-8.68 2.6-22.84 5.5-22.84 5.5l4.23-3.5c-12.95-1.55-19.17 2.29-19.47 2.46l1.81-3.84c-10.87 2.71-21.17-1.22-21.17-1.22l2.5 6.48h-23.06l-11 6.21 13.64 9.26 127.82 5.05-.71-15.37z\"/><path fill=\"#99bc1b\" d=\"M421.95 1457.05c-10.09.06-21.2 3.3-21.2 3.3l3.21-3.38s-7.69 2.38-19.77-.63c-12.09-3.01-20.5.48-20.5.48l4.94-4.51c-8.79 2.4-22.96 4.94-22.96 4.94l4.32-3.4c-12.91-1.84-19.22 1.84-19.53 2.02l1.9-3.8a37 37 0 0 1-15.6-.12q-6.62-1.43-13.35-.74l-15.21 1.66 2.3 3.47-11.1 5.94 13.41 9.56 127.67 7.99 27.81-15.6-16.7-5.6a29 29 0 0 0-9.64-1.58M625.63 1457.89c-11.13-1.3-27.2 4.39-27.2 4.39l3.02-3.56s-7.48 2.81-19.78.5c-12.3-2.3-20.44 1.66-20.44 1.66l4.68-4.78c-8.58 2.9-22.64 6.24-22.64 6.24l4.11-3.64c-13-1.1-19.08 2.95-19.38 3.14l1.68-3.91c-10.76 3.09-21.19-.48-21.19-.48l2.73 6.38-23.08.78-10.82 6.58 13.94 8.79 127.91.64-1.24-15.32z\"/><path fill=\"#99bc1b\" d=\"M748.02 1461.06c-10.07.4-21.07 4.03-21.07 4.03l3.1-3.48s-7.55 2.63-19.78 0c-12.23-2.64-20.48 1.2-20.48 1.2l4.8-4.68c-8.65 2.7-22.8 5.72-22.8 5.72l4.2-3.55c-12.96-1.38-19.14 2.52-19.43 2.7l1.76-3.86a37 37 0 0 1-15.6.4q-6.66-1.2-13.36-.26l-15.16 2.2 2.42 3.38-10.99 6.35 13.74 9.1 127.86 3.56 27.4-16.52-16.95-5.07a30 30 0 0 0-9.66-1.22M959.38 1461.9c-11.15-1.1-27.1 4.95-27.1 4.95l2.95-3.62s-7.43 2.97-19.71.9c-12.29-2.06-20.4 2.08-20.4 2.08l4.57-4.88c-8.52 3.07-22.5 6.7-22.5 6.7l4.04-3.72c-13.02-.83-19.03 3.3-19.32 3.52l1.6-3.93c-10.7 3.3-21.2-.06-21.2-.06l2.86 6.32-23.07 1.24-10.68 6.82 14.1 8.5 127.91-1.95-1.55-15.3z\"/><path fill=\"#99bc1b\" d=\"M1081.81 1462.64c-10.06.62-20.98 4.46-20.98 4.46l3.03-3.55s-7.5 2.8-19.78.45-20.46 1.6-20.46 1.6l4.7-4.77c-8.59 2.88-22.66 6.18-22.66 6.18l4.13-3.62c-13-1.1-19.1 2.9-19.39 3.08l1.7-3.9a37 37 0 0 1-15.6.73q-6.7-1.05-13.37 0l-15.1 2.5 2.49 3.29-10.85 6.59 13.93 8.78 127.91.98 26.91-17.1-16.97-4.68a30 30 0 0 0-9.64-1.02M97.75 1444.5a57 57 0 0 1 19.54.33 40 40 0 0 1-2.97 2.1q2.76-.24 5.43-1 .77-.14 1.37-.65.59-.68.65-1.56a7.3 7.3 0 0 0-2.5-6.36 7 7 0 0 0-2.03-1.23 13.1 13.1 0 0 1 10.46 8.55 26 26 0 0 1 13.27-9.38l-7.44 12.46a11.9 11.9 0 0 1 8.78-2.2l-2.2 4.1a32 32 0 0 1 19.6-4.1c3.7.42 7.5 1.47 11 .32l-1.27 3.22a240 240 0 0 1 21.75 4.16 5.1 5.1 0 0 1-2.8 2.67 85 85 0 0 1-32.32 9.93c-7.58.74-15.22.48-22.84.48-9.6 0-19.24.47-28.76-.79a29 29 0 0 1-11.16-3.3c-3.37-1.98-6.14-5.29-6.59-9.16q-.22-1.21.2-2.37c.94-2.27 3.46-1.8 5.08-3.1 1.87-1.62 3.06-2.7 5.75-3.12M447.83 1457.47l-.72 1.67h8a6.7 6.7 0 0 0-1.26-5.16 20 20 0 0 0-3.86-3.84 13.6 13.6 0 0 1 10.53 8.2c3-5.11 6.42-10.6 12-12.62a45 45 0 0 0-7.35 14.27 11.1 11.1 0 0 1 9.47-6.68 11 11 0 0 1 4.02.45 8 8 0 0 0-2.34 3.15 17 17 0 0 1 13.7 0c1.76.78 3.37 1.87 5.15 2.61q3.21 1.18 6.6 1.62c4.68.76 9.37 1.53 14.1 1.88a12.6 12.6 0 0 1-2.6 6.33c-4.4 6-11.65 9.31-18.95 10.62s-14.8.89-22.23.9c-12.18 0-24.84 1.17-36.11-3.45-2.2-.89-4.48-2.2-5.19-4.47a6 6 0 0 1 .94-4.98 26.7 26.7 0 0 1 11.38-9.07c.65-.26 4.56-1.01 4.72-1.43M779.02 1457.16a45 45 0 0 1-2.5 7.79c1.27-2.09 4.06-2.6 6.5-2.75q7.2-.45 14.37.56a28.2 28.2 0 0 0-12.35-12.7 22.6 22.6 0 0 1 14.04 10.8 30 30 0 0 1 13.95-16.9l-3.08 7.5a75 75 0 0 0-4.95 15.12c.32-2 2.83-2.65 4.86-2.86l7.53-.78-2.37 6.94a21 21 0 0 0 10.62-9.06c.84 2.2 3.16 3.45 5.32 4.39a143 143 0 0 0 21.85 7.92c-10.98 7.57-24.62 10.48-37.94 11.55q-24.75 2-48.94-3.56-2.87-.47-5.35-2a11.8 11.8 0 0 1-4.25-7.23q-.34-1.02.08-2c.83-1.5 2.96-.75 4.24-1.47.8-.48 1.27-1.36 2.04-1.97q1.49-1.17 3.04-2.2a68 68 0 0 1 13.29-7.09\"/></g><g clip-path=\"url(#b_clip_32)\"><g transform=\"matrix(-.16775 0 0 -.16785 104.6 1374.96)\"><image xlink:href=\"../components/dekor/kolam_air_biru.webp\" id=\"b_image_35\" width=\"2508\" height=\"708\"/></g></g><g clip-path=\"url(#b_clip_36)\"><g transform=\"matrix(.23072 0 0 .23138 -30.5 1558.36)\"><image xlink:href=\"../components/dekor/rumput_hijau_pendek.webp\" id=\"b_image_39\" width=\"1180\" height=\"564\"/></g></g><g clip-path=\"url(#b_clip_40)\"><g transform=\"matrix(.22242 0 0 .2225 17.13 1488.05)\"><image xlink:href=\"../components/dekor/rumput_hijau_lebar_b.webp\" id=\"b_image_43\" width=\"1278\" height=\"900\"/></g></g><g clip-path=\"url(#b_clip_44)\"><path fill=\"#769329\" d=\"M557.02 1691.92c0-2.11-2.22-2.85-8.56-2.85-4.7 0-8.55-.76-8.55-1.69 0-2.27-12.08-3.97-13.41-1.89-.58.9-5.08 2.2-9.99 2.87l-8.92 1.23v-11.55c0-28.8-8.43-61.96-22.83-89.8-6.59-12.74-6.83-13.66-2.18-8.21 2.88 3.37 8.4 11.5 12.27 18.04 3.87 6.55 7.03 11.07 7.03 10.03 0-4.72-9.8-36.8-16.18-52.93-5.39-13.63-9.62-20.77-17.78-29.99-7.28-8.22-8.89-10.8-5.01-8.02 8.96 6.43 26.46 25.2 35 37.54 9.1 13.17 9.46 11.8 4.01-15.34-3.13-15.59-8.93-36.12-16.06-56.84-.72-2.1.4-.73 2.5 3.03 6.52 11.73 19.17 52.89 24.81 80.73 2.97 14.66 7.23 32.67 9.47 40.02s5.2 19.78 6.6 27.6l2.53 14.24.74-23.8c.65-20.91.14-26.21-4.27-43.78-2.75-11-7.24-26.35-9.98-34.11-2.73-7.77-4.61-14.48-4.19-14.9.43-.43 4.4 5.31 8.8 12.75 4.43 7.45 8.34 13.24 8.7 12.87.37-.36-.6-15.1-2.14-32.75-1.55-17.64-2.52-32.38-2.15-32.75 1.13-1.13 8.6 39.21 10.82 58.43 1.15 9.95 2.87 23.17 3.82 29.38 2.05 13.42 5.6 18.65 5.6 8.25 0-3.8 2.15-18.63 4.8-32.95 2.63-14.31 4.38-29.15 3.87-32.96s-.47-5.44.1-3.6c1.58 5.2 3.94 3.92 5.26-2.86 1.44-7.41 10.96-34.15 11.84-33.27.34.35-1.06 6.15-3.12 12.9-7.58 24.9-9.5 38.28-7.35 51.44 1.09 6.73 2.63 20.8 3.43 31.27 1.38 18.23 1.54 18.77 3.9 12.7 4.98-12.86 18.85-39.54 23.9-46.01 2.86-3.67 4.54-4.95 3.72-2.86-10.72 27.42-14.65 39.58-18.81 58.3-6.24 28-6.13 30.66.58 14.04 9-22.3 13.13-31.07 20.94-44.36 11.09-18.88 14.62-22.44 6.03-6.09-10.12 19.27-18.23 40.25-26 67.26-3.56 12.39-6.47 23.1-6.45 23.8s3.93-6 8.7-14.9c9.56-17.85 19.63-31.72 30.4-41.89 7.57-7.13 7.09-5.05-1.3 5.71-11.98 15.36-27.87 50.96-31.02 69.49l-1.3 7.61 3.93-7.74c2.16-4.26 7.07-10.69 10.9-14.28 6.56-6.13 6.71-6.18 2.36-.76-5 6.21-10.33 17.69-12.14 26.11-1.27 5.91-4.14 6.92-5.45 1.9-.65-2.5-.92-2.26-1.09.96-.16 3.24-1.37 4.28-4.97 4.28-2.62 0-4.75.86-4.75 1.9 0 1.05-2.57 1.91-5.7 1.91q-5.71 0-5.71-2.86m3.15-102.63c.53-30.32.2-38.98-1.38-35.38-3.08 6.99-4.65 84-1.61 79.16q2.27-3.63 2.99-43.78\"/><path fill=\"#8ba63f\" d=\"M572.53 1687.37c0-2.12 2.21-2.86 8.55-2.86 4.7 0 8.56-.76 8.56-1.69 0-2.27 12.07-3.97 13.4-1.89.59.9 5.08 2.2 9.99 2.87l8.93 1.23v-11.54c0-28.8 8.43-61.96 22.83-89.81 6.58-12.74 6.82-13.66 2.18-8.2-2.88 3.37-8.4 11.48-12.27 18.03s-7.04 11.07-7.04 10.04c0-4.73 9.8-36.8 16.19-52.94 5.38-13.63 9.62-20.77 17.78-29.99 7.27-8.22 8.88-10.79 5-8.01-8.96 6.42-26.46 25.2-34.99 37.53-9.1 13.18-9.46 11.8-4.02-15.34 3.13-15.59 8.93-36.12 16.06-56.84.73-2.1-.4-.73-2.5 3.03-6.52 11.73-19.17 52.89-24.8 80.73-2.98 14.66-7.24 32.67-9.48 40.03a288 288 0 0 0-6.6 27.6l-2.53 14.23-.74-23.8c-.65-20.91-.13-26.21 4.27-43.78 2.76-11 7.25-26.34 9.98-34.11s4.62-14.47 4.19-14.9-4.39 5.31-8.8 12.76-8.34 13.23-8.7 12.86c-.37-.36.6-15.1 2.15-32.74s2.51-32.39 2.14-32.76c-1.12-1.12-8.6 39.21-10.82 58.43-1.15 9.95-2.87 23.17-3.82 29.38-2.04 13.42-5.59 18.65-5.59 8.25 0-3.8-2.16-18.63-4.8-32.95-2.64-14.31-4.39-29.15-3.88-32.96s.47-5.44-.09-3.6c-1.59 5.2-3.95 3.92-5.27-2.86-1.44-7.4-10.96-34.15-11.84-33.26-.34.34 1.07 6.14 3.12 12.9 7.59 24.9 9.5 38.27 7.36 51.44-1.1 6.72-2.64 20.8-3.43 31.26-1.39 18.23-1.55 18.77-3.9 12.7-5-12.86-18.85-39.54-23.9-46.01-2.87-3.66-4.54-4.95-3.72-2.86 10.72 27.42 14.64 39.58 18.8 58.3 6.24 28 6.13 30.66-.57 14.05-9-22.31-13.14-31.07-20.95-44.37-11.09-18.88-14.62-22.44-6.03-6.08 10.12 19.26 18.23 40.24 26 67.26 3.57 12.38 6.47 23.09 6.45 23.8-.01.7-3.93-6.01-8.7-14.91-9.56-17.85-19.62-31.72-30.4-41.89-7.56-7.13-7.09-5.05 1.31 5.72 11.98 15.35 27.86 50.95 31.01 69.48l1.3 7.61-3.93-7.74c-2.15-4.26-7.06-10.68-10.9-14.28-6.56-6.13-6.7-6.18-2.35-.76 4.99 6.21 10.33 17.7 12.14 26.12 1.27 5.9 4.13 6.91 5.44 1.9.66-2.5.93-2.27 1.1.95.16 3.24 1.37 4.29 4.96 4.29 2.62 0 4.76.85 4.76 1.9s2.56 1.9 5.7 1.9q5.7 0 5.7-2.85m-3.15-102.64c-.54-30.32-.2-38.98 1.38-35.38 3.07 7 4.64 84 1.6 79.17q-2.27-3.64-2.98-43.79\"/><path fill=\"#a7cd19\" d=\"M553.98 1700.47c0-1.04-1.98-1.9-4.4-1.9-3.92 0-4.68-1.4-6.9-12.85-4.8-24.7-19.14-57.95-32.22-74.72-8.4-10.77-8.88-12.85-1.32-5.71 11.24 10.6 21.63 25.1 30.95 43.18 9.3 18.03 9.47 16.15 1.2-12.72-6.2-21.62-16.45-47.38-25.57-64.25-4.1-7.6-7.1-13.8-6.66-13.8 2.98 0 27.39 46.16 34.49 65.24 1.86 5 3.7 8.76 4.09 8.37 2.3-2.31-12.04-56.37-19.37-72.96-5.94-13.44-5.9-14.4.25-6.26 4.9 6.5 18.9 33.67 23.64 45.9 2.35 6.07 2.52 5.52 3.88-12.75.79-10.5 2.38-24.35 3.54-30.76 2.28-12.6.28-26.53-7.44-51.9-2.06-6.75-3.46-12.55-3.12-12.89.81-.81 7.92 18.9 10.97 30.4 2.5 9.5 4.44 11.3 6.14 5.72.56-1.84.59-.14.06 3.76-.52 3.9.75 15.94 2.83 26.75s4.39 25.44 5.1 32.51c1.46 14.2 2.34 14.24 7.4.28 6.4-17.7 24.9-51.89 26.95-49.83.39.38-1.36 6.18-3.88 12.89-12.3 32.74-22.09 87.98-22.09 124.6v19.9h-8.55c-6.34 0-8.56.74-8.56 2.85q0 2.86-5.7 2.86c-3.14 0-5.7-.86-5.7-1.9m12.9-95.85c-.63-25.02-1.78-40.01-3.24-42.35-1.77-2.85-2.07 4.76-1.4 35.4.79 35.75 1.78 45.7 4.58 45.7.56 0 .58-17.44.05-38.75\"/></g><g clip-path=\"url(#b_clip_45)\"><g transform=\"matrix(.36525 0 0 .36569 209.14 1536.82)\"><image xlink:href=\"../components/dekor/batu_dan_rumput.webp\" id=\"b_image_48\" width=\"1000\" height=\"443\"/></g></g>\n<defs><clipPath id=\"m_clip_49\"><path d=\"M557.88 1508.9h284.25v178.6H557.88Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"m_clip_51\"><path d=\"M696.53 1529.17h253.5v158.33h-253.5Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"m_clip_55\"><path d=\"M340.74 0h716.76v1083.41H340.74Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"m_clip_56\"><path d=\"M340.56 0h717.12v1083.6H340.56Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"m_clip_64\"><path d=\"M340.56 0h717.12v1083.6H340.56Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"m_clip_65\"><path d=\"M340.32-.24h717.6v1084.08h-717.6Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"m_clip_67\"><path d=\"M0 0h941.5v1015.08H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"m_clip_71\"><path d=\"M0 763.89h571v324.75H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"m_clip_72\"><path d=\"M332.02 827.34h725.48v265.5H332.02Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"m_clip_73\"><path d=\"M530.71 702.86h526.79v386.25H530.71Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"m_clip_74\"><path d=\"M530.64 702.72h527.04v386.4H530.64Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"m_clip_75\"><path d=\"M530.51 702.86h527.41v386.25h-527.4Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"m_clip_76\"><path d=\"M235.68 173.26h548.25v225H235.68Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"m_clip_80\"><path d=\"M0 0h1057.5v1687.5H0Z\"/></clipPath><clipPath id=\"m_clip_81\"><path d=\"M0 0h1057.5v1687.5H0Z\"/></clipPath><clipPath id=\"m_clip_82\"><path d=\"M110.57 413.63h813.75v1093.5H110.57Z\"/></clipPath><clipPath id=\"m_clip_83\"><path d=\"M110.57 439.13V1480.9a25.5 25.5 0 0 0 25.5 25.5H898.6a25.5 25.5 0 0 0 25.5-25.5V439.13a25.5 25.5 0 0 0-25.5-25.5H136.07a25.5 25.5 0 0 0-25.5 25.5\"/></clipPath><clipPath id=\"m_clip_84\"><path d=\"M111.32 414.38h812.25v1091.25H111.32Z\"/></clipPath><clipPath id=\"m_clip_85\"><path d=\"M136.97 414.53H897.7a25.5 25.5 0 0 1 25.5 25.5V1480a25.5 25.5 0 0 1-25.5 25.5H136.97a25.5 25.5 0 0 1-25.5-25.5V440.03a25.5 25.5 0 0 1 25.5-25.5\"/></clipPath><clipPath id=\"m_clip_86\"><path d=\"M110.57 413.63h813.75v1092.75H110.57Z\"/></clipPath><clipPath id=\"m_clip_90\"><path d=\"M0 0h1057.5v1687.5H0Z\"/></clipPath><clipPath id=\"m_clip_91\"><path d=\"M0 0h1057.5v1687.5H0Z\"/></clipPath><clipPath id=\"m_clip_92\"><path d=\"M110.57 413.63h813.75v1093.5H110.57Z\"/></clipPath><clipPath id=\"m_clip_93\"><path d=\"M110.57 439.13V1480.9a25.5 25.5 0 0 0 25.5 25.5H898.6a25.5 25.5 0 0 0 25.5-25.5V439.13a25.5 25.5 0 0 0-25.5-25.5H136.07a25.5 25.5 0 0 0-25.5 25.5\"/></clipPath><clipPath id=\"m_clip_94\"><path d=\"M110.57 413.63h813.75v1092.75H110.57Z\"/></clipPath><clipPath id=\"m_clip_95\"><path d=\"M110.57 413.63h813.75v1093.5H110.57Z\"/></clipPath><clipPath id=\"m_clip_96\"><path d=\"M110.57 439.13v1041.75a25.5 25.5 0 0 0 25.5 25.5H898.6a25.5 25.5 0 0 0 25.5-25.5V439.13a25.5 25.5 0 0 0-25.5-25.5H136.07a25.5 25.5 0 0 0-25.5 25.5\"/></clipPath><clipPath id=\"m_clip_101\"><path d=\"M147.6600 437.1400h739.5016v1045.5040h-739.5016Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"m_clip_103\"><path d=\"M0 0h1057.5v1687.5H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"m_clip_104\"><path d=\"M865.35 1508.9h192.15v176.26H865.35Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"m_clip_106\"><path d=\"M771.83 1512.86h253.5v174.64h-253.5Z\" clip-rule=\"evenodd\"/></clipPath><style>@font-face{font-family:\"Gagalin\";src:url(../fonts/font_02407c3de8cc8be92c57.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+32}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_21eebde893fd123b624c.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+33}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_574b73c56717a2dccce9.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+35}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_71a833c75579a619dee3.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+50,U+61-62,U+65-67,U+69,U+6C-6F,U+72}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_907950ae2b3a9ae8047c.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+37}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_9f23d4a211113d708e82.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+34}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_b71a55f06540939ca464.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+45,U+49,U+4C,U+53,U+55-56}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_b915c3769d44765f1ccf.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+20,U+31,U+41-42}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_e17c6a553a0f50352a05.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+38}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_e9bcbbbcda87bb2cfce7.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+36}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_ef26836784e0151ee467.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+44,U+4D-4F,U+52,U+54,U+58}</style><mask id=\"m_mask_57\" mask-type=\"alpha\"><use xlink:href=\"#m_mask_57_contents\"/></mask><g id=\"m_mask_57_contents\"><rect width=\"100%\" height=\"100%\" fill-opacity=\"0\"/><g clip-path=\"url(#m_clip_58)\"><g clip-path=\"url(#m_clip_59)\"><g clip-path=\"url(#m_clip_60)\"><g transform=\"translate(340.56)scale(.24)\"><image xlink:href=\"../components/topeng/siluet_pohon_b.webp\" id=\"m_image_63\" width=\"2988\" height=\"4515\"/></g></g></g></g></g></defs><g clip-path=\"url(#m_clip_49)\"><image xlink:href=\"../components/dekor/rumput_hijau_lebar_b.webp\" width=\"1278\" height=\"900\" transform=\"matrix(.22242 0 0 .2225 557.88 1508.9)\"/></g><g clip-path=\"url(#m_clip_51)\"><g transform=\"matrix(.1962 0 0 .19583 696.53 1529.17)\"><image xlink:href=\"../components/dekor/rumput_hijau_lebar_a.webp\" id=\"m_image_54\" width=\"1292\" height=\"900\"/></g></g><g clip-path=\"url(#m_clip_55)\"><g clip-path=\"url(#m_clip_56)\"><g clip-path=\"url(#m_clip_64)\" mask=\"url(#m_mask_57)\"><g clip-path=\"url(#m_clip_65)\"><g transform=\"translate(340.74 -73.82)scale(.80365)\"><image xlink:href=\"../components/pohon/rindang_latar_hitam_b.webp\" id=\"m_image_66\" width=\"1440\" height=\"1440\"/></g></g></g></g></g><g clip-path=\"url(#m_clip_67)\"><g transform=\"matrix(.52294 0 0 .52232 -597.5 -301.17)\"><image xlink:href=\"../components/dekor/cabang_pohon_menjuntai_b.webp\" id=\"m_image_70\" width=\"2943\" height=\"2520\"/></g></g><g clip-path=\"url(#m_clip_71)\"><path fill=\"#345a05\" d=\"M470.08 1088.67H-80.4c-25.64-60.9-12-104.11 38.03-130.93-1.6-65.45 32.78-88.27 96.06-76.83-16.5-77.4 169.34-117 185.84-39.6 22.74-36.16 88.9-37.04 91.35 21.53 63.42-7.15 89.59 50.77 60.18 92.52 73.22-1.18 97.54 32.38 68.22 81.73 9.9 14.29 10.79 28.99 10.79 51.58\"/><path fill=\"#3c7816\" d=\"M-189.98 1088.67c-1.36-17.98 8.8-25.15 27.83-23.88-30.85-26.66-1.86-62.02 37.1-39.42-55.65-60.74 48.5-148.85 94.6-54.79-11.36-63.22 76.3-93.36 61.23-7.42 22.76-11.63 36.64 10.52 19.78 37.1 32.91-18.68 59.6-23.38 70.48 7.42v80.99z\"/><path fill=\"#679a19\" d=\"M327.34 1088.67h221.23c22.25-15.9 9.68-51.78-16.99-40.13 6.03-20.23-11.53-31.92-28.57-13.13 18.22-110.3-131.94-94.3-128.07-8.8-41.41-57.31-77.56 13.7-28.74 40.77-14.32.05-19.44 8.15-18.86 21.29M205.25 1088.67H56.1c-15-10.77-6.52-34.9 11.46-27.07-4.06-13.65 7.78-21.54 19.27-8.86-12.3-74.39 88.95-63.57 86.35-5.93 27.9-38.64 52.28 9.27 19.37 27.5 9.64.04 13.1 5.51 12.7 14.36\"/></g><g clip-path=\"url(#m_clip_72)\"><path fill=\"#0e4929\" fill-rule=\"evenodd\" d=\"M1114.54 1092.4c34.23-19.63 2.04-44.91-17.74-35.96 22.45-16.18-17.43-63.6-40.5-28.27.93-12.88-20.42-36.12-43.18-10.83-.79-20.1-35.33-34.55-51.82-15.87 9.11-33.29-38.62-65.64-70.5-43.81 19.63-38.32-27.15-111.19-90.43-46.64-26.06-66.28-126.23-83.4-111 34.39-39.57-67.69-111 1.26-67.2 37.69-27.8-15.86-52.91 5.34-43.8 33.14-21.36-36.6-85.73-25.44-79.3 18.68-11.93-14.13-45.68-7.85-46.63 13.98-42.54-67.84-120.42-16.33-99.54 43.5z\"/><path fill=\"#218a35\" fill-rule=\"evenodd\" d=\"M1119.88 1092.4c22.3-12.88 1.57-29.05-11.46-23.24 14.44-10.52-11.3-41.3-26.06-18.37.62-8.33-13.35-23.56-27.95-7.07-.63-13.04-23.08-22.46-33.76-10.2 5.97-21.68-24.96-42.57-45.69-28.43 12.72-24.66-17.42-71.93-58.56-30.31-16.96-42.88-81.64-53.87-71.91 22.3-25.75-43.82-71.9.78-43.5 24.5-18.05-10.21-34.38 3.6-28.57 21.51-13.81-23.71-55.58-16.49-51.18 12.1-7.7-9.12-29.67-5.03-30.15 9.1-27.63-43.97-78.19-10.52-64.53 28.11z\"/><path fill=\"#3ac24a\" fill-rule=\"evenodd\" d=\"M1107.32 1092.4c11.62-6.75.78-15.39-6.12-12.25 7.69-5.5-5.97-21.67-13.82-9.73.31-4.4-7.07-12.41-14.76-3.77-.31-6.91-12.09-11.78-17.74-5.34 3.14-11.31-13.19-22.46-24.02-14.92 6.75-13.04-9.27-38-30.93-15.86-8.8-22.62-43.02-28.43-37.84 11.78-13.66-23.09-38 .3-23.08 12.87-9.42-5.34-18.06 1.73-14.92 11.31-7.38-12.56-29.2-8.64-27 6.44-4.08-4.87-15.7-2.83-16.02 4.71-14.44-23.24-41.13-5.65-33.91 14.76z\"/><path fill=\"#218a35\" fill-rule=\"evenodd\" d=\"M353.06 1092.4c-19.31-11-1.26-25.12 10.05-20.1-12.72-9.27 9.73-35.8 22.76-15.86-.63-7.22 11.46-20.42 24.18-6.13.47-11.3 19.94-19.47 29.2-8.95-5.02-18.69 21.83-36.9 39.73-24.5-11-21.51 15.23-62.34 50.71-26.22 14.6-37.22 70.97-46.96 62.33 19.31 22.3-38 62.5.63 37.84 21.2 15.7-8.95 29.68 3.15 24.65 18.7 12.1-20.58 48.2-14.3 44.6 10.36 6.59-7.85 25.74-4.4 26.05 7.85 23.87-38.16 67.67-9.27 55.9 24.5h-428z\"/><path fill=\"#3ac24a\" fill-rule=\"evenodd\" d=\"M819.68 1092.4c15.7-8.95 1.1-20.57-8-16.33 10.36-7.38-8.01-29.05-18.53-13.04.47-5.8-9.42-16.48-19.78-4.86-.32-9.27-16.18-15.86-23.71-7.23 4.24-15.23-17.59-30.15-32.35-19.94 8.95-17.6-12.4-50.88-41.45-21.52-11.93-30.3-57.77-38.16-50.7 15.86-18.06-30.93-50.72.63-30.62 17.28-12.88-7.22-24.34 2.35-20.1 15.08-9.74-16.65-39.1-11.63-36.27 8.63-5.34-6.6-20.88-3.77-21.2 6.44-19.62-30.94-55.1-7.54-45.53 19.79h348.24z\"/></g><g clip-path=\"url(#m_clip_73)\"><g clip-path=\"url(#m_clip_74)\"><g clip-path=\"url(#m_clip_75)\"><path fill=\"#609f2c\" fill-rule=\"evenodd\" d=\"M976.71 1089.1c-4.95-12.1-28.85-17.41-28.85-17.41s18.92-20.68 12.9-26.5c-6.01-5.8-25.22 1.13-25.22 1.13s20.09-52.09.55-67.22-10.42 39.18-10.42 39.18-11.01-17.43-28.17-7.71c0 0-.8-10.85-12.97-3.9 0 0 12.61-25.85-13.54-31.4 0 0 28.62-9.93 17.11-18.6 0 0-6.54-3.32-15.2 8.47 0 0 3.1-18.22-18-10.9 0 0 11.85-27.5 1.64-25.66s-20.3 25.1-20.3 25.1 2.32-22.91-5.13-21.75c-7.46 1.17-22.24 12.95-22.24 12.95s16.3-14.91 5.73-27.8c-10.59-12.89-28.9-5.67-31.91 1.7s-1.93 12.88-1.93 12.88-8.98-14.35-24.17-5.61c0 0-4.82-14.53-19.55 4.48 0 0-7.96-16.34-19.11-10.84-11.16 5.5-2.55 30.44-2.55 30.44s-8.05-12.16-19.06-3.33c0 0-10.87-13.15-21.53 3.74 0 0-3.73-15.14-11.43-13.13-7.7 2.02-2.3 23.48-3.93 24.1-1.65.64-13.18-21.11-26.9-10.49-13.7 10.63-1.2 35.67-1.2 35.67s-28.24-16-42.64 23.04c0 0-4.62-16.5-14.77-13.26-10.15 3.23 6.96 44.2 6.96 44.2s-15.9-13.48-22.33-8.19c-6.44 5.3 14.05 34.72 14.05 34.72s-19.44-11.94-28.83-4.29c0 0-4.69-17.88-10.67-14.83-5.99 3.05 1.14 13.3 7.13 16.66 0 0-5.41 13.59 3.18 24.35z\"/><path fill=\"#317425\" fill-rule=\"evenodd\" d=\"M937.51 1089.1c3.82-3.57 8.28-8.7 6.13-11.56-3.52-4.68-13.66 7.74-13.66 7.74s5.33-17.56-9.66-16.64c0 0-.14-14.77-3.7-14.62s-3.37 10.1-3.37 10.1-8.72-18.48-18.06-16.54c0 0 19.65-22.27 7.56-30.66s-42.46 7.5-42.46 7.5-2.3-17.23-7.12-17.02-5.3 12.72-5.3 12.72-2.75-10.32-19.28-3.99c0 0 2.12-21.24-1.7-21.33s-9.95 11.4-9.95 11.4 3-24.34-18.22-26.2c0 0 4.03-12.41-.1-13.5-4.12-1.1-18.27 7.18-18.27 7.18s-.01-17.58-9.63-16.14c-9.61 1.45-18.09 17.11-18.09 17.11s-.33-7.37-9.12-4.69c-8.8 2.68-11.5 16.56-11.5 16.56s-4.5-21.2-8.56-20.77c-4.05.44-1.6 21.22-1.6 21.22s-9.52-13.6-27.3-12.55-4.5 25.17-4.5 25.17-18.2-2.76-26.52 5c0 0 1.54-17.14-3.04-16.94s-7.36 12.05-7.36 12.05-5.61-17.33-20.59-16.16q-1.33.1-2.39.5a45 45 0 0 0 1.18 2.65s-1.23-.7-3.3-1.44c-7.45 6.36 2 27.96 2 27.96s-18.6-6.06-16.21 13.46c0 0-8.82-3.69-12.32-2-3.49 1.68 2.96 9.3 2.96 9.3s-19.92-1.17-23.97 5.13l-.15.25.54 1.32-.86-.7c-3.02 6.85 3.02 22.2 3.02 22.2s-10.03-7.96-12.3-7.35c-2.26.61 5.87 11.72 5.87 11.72s-1.71 0-4.26.3l.25.35-.54-.31c-8.16 1.01-24.12 5.05-20.73 21.16 0 0-5.88-6.1-8.36-4.72-1.15.64.08 3.2 1.73 5.77z\"/><path fill=\"#235719\" fill-rule=\"evenodd\" d=\"M976.71 1089.1c-3.15-7.73-14.02-12.68-21.48-15.25-7.21 6-18.4 11.4-34.86 10.12 0 0 18.49-16.8 10.3-21.27-8.17-4.48-22.12 13.56-22.12 13.56s4.83-10.86-.37-13.78c0 0-.84 8.5-7.56 9.53-6.73 1.03-9.5-6.84-9.5-6.84s-14.71.9-14.48 6.21 9.73 6.59 9.73 6.59 1.7 5.94.48 11.13zm-94.83 0c.15-2.87-.7-5.97-4.08-8.09-3.7-2.3-9.01 2.4-13.64 8.09zm-30.3 0c-.97-2.62-2.23-4.49-3.85-4.34-3.93.36-6 3.13-6.73 4.34zm-10.74 0c.52-2.14 1.98-9.62-2.82-10.44-3.08-.53-10.5 5.07-19.01 10.44zm-33.81 0c4.17-5.21 7.38-11.56 3.42-16-7.9-8.84-24.76 14.41-24.76 14.41s1.23-10.46-6.85-12.76c0 0-2.96-17.53-14.06-17.04s-3.64 27.02-3.64 27.02-17.44-22.46-24.76-18.5c-5.39 2.9-3.65 16.1-2.35 22.87zm-132.02 0c-2.78-6.48-7.59-13.84-14.87-12.96 0 0-7.82-7.4-13.86-1.8 0 0-20.14-6.86-14.09-23.1 6.06-16.23-1.4-20.74-7.25-16.37-5.85 4.38-6.16 19.4-6.16 19.4s-6.49-4.56-11.68-1.67c-5.2 2.9-2.95 15.37-1.9 17.02 1.03 1.65-11.21-7.24-13.3-16.35-2.1-9.1-9.9-4.88-8.96 5.48 0 0-12.42-1.53-21.65-10.56 4.53 9.28 11.31 19.02 11.31 19.02s-19.44-11.94-28.84-4.3c0 0-4.68-17.87-10.66-14.82s1.14 13.3 7.13 16.65c0 0-5.42 13.6 3.18 24.36z\"/><path fill=\"#609f2c\" fill-rule=\"evenodd\" d=\"M611.9 1018.24s-21.12 11.43-22.36 3.41c-1.25-8.01 16.13-24.29 23.03-22.84s5.55 10.1 5.55 10.1 11.25-11.08 18-9.33c6.75 1.76 6.66 6.65 6.66 6.65s14.4-4.23 22.37 4-17.6 23.01-30.4 14.15c0 0-32.06 16-22.86-6.14M743.86 1054.9c-.2-1.52-7.58-18.08-3.7-21.3 3.86-3.2 13.8-13.06 17.08-10.85 3.28 2.2-8.35 33.17-13.38 32.14M732.87 1019.12s4.73 34.94-5.35 32.35c-10.07-2.6-12.01-8.88-12.01-8.88s.57 6.61-2.64 6.07c-3.2-.56-18.9-8.16-17.69-12.1 1.21-3.92 7.83-7.08 17.98-.93 0 0 1.15-23.96 8.19-25.35s11.52 8.84 11.52 8.84\"/><path fill=\"#317425\" fill-rule=\"evenodd\" d=\"M855.24 987.62s4.53-20.74 25.15-20.36c20.63.39-23.07 33.58-25.15 20.36M852.75 961.07c.07 2.14-.46 21.58-9.35 19.95-8.9-1.63 3.32-25.54 9.35-19.95\"/><path fill=\"#609f2c\" fill-rule=\"evenodd\" d=\"M789.8 1053.46s-8.35-24.1-2.1-28.38 18.08 19.73 2.1 28.38M833 1057.9s-11.88-8.44 4.78-19.84c16.65-11.4 18.42-.63 18.42-.63s10.3 3.9.04 13.48c0 0 8.18-4.07 7.78 1.3s-13.71 19.07-15.13 12.9c-1.41-6.16.44-7.18.44-7.18s-20.46 9.94-20.28 5.73 3.95-5.76 3.95-5.76\"/><path fill=\"#609f2c\" fill-rule=\"evenodd\" d=\"M838.62 1053.42s5.52-12.65 9.74-11.99-6.28 17.38-9.74 12\"/><path fill=\"#609f2c\" fill-rule=\"evenodd\" d=\"m1115.16 826.8-1.04-.32s.41-.9 1.04-2.41v-34.79c-12.44-3.92-27.23 18.28-27.23 18.28s-2.42-33.96-17.46-38.81c-15.03-4.86-25.7 7.76-25.7 7.76s6.3-37.84-.97-39.78-23.27 14.55-23.27 14.55-10.19-17.95-39.77-13.1c0 0-5.33-18.43-16-16.49s-15.03 17.95-15.03 17.95-9.7-25.23-16-25.23-8.74 25.71-8.74 25.71-24.24-41.72-41.7-36.87-31.52 69.38-31.52 69.38-26.67-19.9-36.85-9.22-3.88 26.2-3.88 26.2-16.5 0-18.43 7.76c-1.94 7.76 3.4 18.43 3.4 18.43s-41.23-1.45-46.07 24.74c-4.85 26.2.96 41.24.96 41.24s-29.1-6.3-30.55-1.46c-1.45 4.86 18.43 29.6 18.43 29.6s-37.34-17.95-44.61-10.68c-7.28 7.28 26.18 46.57 26.18 46.57s-19.88 6.31-28.12 24.75c-8.25 18.43 10.67 44.63 10.67 44.63s-22.31-14.07-26.19-9.7c-3.88 4.36 22.8 20.86 22.8 20.86s-30.56-10.68-34.92 23.77c-3.8 29.9 25.69 37.5 33.52 38.98h417.05z\"/><path fill=\"#317425\" fill-rule=\"evenodd\" d=\"M1115.16 973.17c-2.81-.9-5.54 1.2-5.92 7-.78 11.92-14.43 25.65-13.45 23.36.98-2.3 1.26-18.52-5.9-21.1-7.14-2.6-14.4 4.48-14.4 4.48s-3.46-18.9-11.75-23.22-16.78 2.9-5.8 22.17c10.96 19.26-13.07 32.04-13.07 32.04-8.77-5.83-17.14 5.12-17.14 5.12-16.41.67-18.08 31.69-18.08 31.69-17.85-6.32-28.43 12.36-28.43 12.36-17.71-23.77-44.42-7.26-44.42-7.26s2.7-30.2-7.36-33.7c-10.06-3.49-27.49 28.44-27.49 28.44s4-35.03-10.12-33.37c-14.13 1.65-14.27 24.4-14.27 24.4-9.73 4.56-6.04 17.52-6.04 17.52s-26.06-25.9-34.21-13.12 21.16 29.28 21.16 29.28c-18.83 1.27-47.97-18.98-54.85-16.62s-1.11 14.45-1.11 14.45-3.41-5.2-9.9-4.75c-3.95.27-4.76 9.56-4.8 16.76h327.35zM780.8 1089.1c-8.15-8.74-21-20.53-26.92-15.35-5.51 4.83-4.01 11.15-2 15.35zm-34.87 0c-4.8-6.42-3.5-17.43-3.5-17.43s11.72-3.55 10.93-10.3-19.55-4.88-19.55-4.88-1.89 10.5-10.59 10.58-11.5-10.49-11.5-10.49c-5.98 4.75 2.36 17.47 2.36 17.47s-21.32-19.92-30.73-12.59 17.37 24.76 17.37 24.76a78 78 0 0 1-8.15 1.53c2.28.68 4.22 1.1 5.54 1.35z\"/><path fill=\"#235719\" fill-rule=\"evenodd\" d=\"M872.86 1089.1h15.72c-1.77-8.58-8.3-9.37-12.96-4.66-1.2 1.2-2.1 2.82-2.76 4.66m180.04 0h13.84c-2.78-1.94-6.06-3.01-9.87-2.27a6.6 6.6 0 0 0-3.97 2.27\"/><path fill=\"#317425\" fill-rule=\"evenodd\" d=\"M956.83 1023.09c.16-1.8 7.97-21.66 3.25-25.24s-16.93-14.65-20.67-11.88 11.56 38.59 17.42 37.12M967.9 980.43s-3.75 41.36 7.97 37.78c11.72-3.59 13.67-11.08 13.67-11.08s-.33 7.82 3.42 7c3.74-.8 21.8-10.58 20.18-15.14-1.63-4.55-9.58-7.93-21.2-.16 0 0-2.6-28.12-10.95-29.4s-13.1 11-13.1 11M769.81 1065.59c.16-1.8 7.98-21.66 3.26-25.24s-16.93-14.65-20.67-11.89c-3.75 2.77 11.55 38.59 17.41 37.12M780.88 1022.93s-3.74 41.36 7.97 37.77 13.67-11.07 13.67-11.07-.32 7.82 3.42 7c3.75-.81 21.81-10.58 20.18-15.14s-9.58-7.94-21.2-.16c0 0-2.6-28.12-10.95-29.4s-13.09 11-13.09 11M883.38 903.95s-3.76-25.75-11.43-26.69-7.11 26.37 11.43 26.7M965.71 863c-.52-1-3.07-14.14-6.77-14.45s-13.89-2.05-14.94.68 19.1 16.52 21.71 13.77M995.4 829.82s11.93 23.14 16.93 17.3 3.5-10.47 3.5-10.47 2.46 4.25 4.17 2.56c1.7-1.7 7.98-12.95 5.58-14.82-2.4-1.86-7.74-.97-11.27 7.06 0 0-10.84-14-15.7-11.87-4.84 2.14-3.21 10.24-3.21 10.24\"/></g></g></g><g clip-path=\"url(#m_clip_76)\"><g transform=\"matrix(.27114 0 0 .2701 235.68 173.26)\"><image xlink:href=\"../components/papan/judul_kayu_melengkung.webp\" id=\"m_image_79\" width=\"2022\" height=\"833\"/></g></g><g clip-path=\"url(#m_clip_80)\"><g clip-path=\"url(#m_clip_81)\"><g clip-path=\"url(#m_clip_82)\"><g clip-path=\"url(#m_clip_83)\"><g clip-path=\"url(#m_clip_84)\"><g clip-path=\"url(#m_clip_85)\"><g clip-path=\"url(#m_clip_86)\"><g transform=\"matrix(.62964 0 0 .63238 -418.8 413.63)\"><image xlink:href=\"../components/dekor/tanah_cokelat.webp\" id=\"m_image_89\" width=\"3072\" height=\"1728\"/></g></g></g></g></g></g></g></g><g clip-path=\"url(#m_clip_90)\"><g clip-path=\"url(#m_clip_91)\"><g clip-path=\"url(#m_clip_92)\"><g clip-path=\"url(#m_clip_93)\"><g clip-path=\"url(#m_clip_94)\"><g clip-path=\"url(#m_clip_95)\"><g clip-path=\"url(#m_clip_96)\"><path fill=\"none\" stroke=\"#000\" stroke-width=\"16\" d=\"M0 34v1389a34 34 0 0 0 34 34h1016.69a34 34 0 0 0 34-34V34a34 34 0 0 0-34-34H34A34 34 0 0 0 0 34Z\" transform=\"matrix(.75 0 0 .75 110.57 413.63)\"/></g></g></g></g></g></g></g><g clip-path=\"url(#m_clip_103)\"/><g clip-path=\"url(#m_clip_104)\"><image xlink:href=\"../components/dekor/rumput_hijau_lebar_a.webp\" width=\"1292\" height=\"900\" transform=\"matrix(.1962 0 0 .19583 865.35 1508.9)\"/></g><g clip-path=\"url(#m_clip_106)\"><image xlink:href=\"../components/dekor/rumput_hijau_lebar_a.webp\" width=\"1292\" height=\"900\" transform=\"matrix(.1962 0 0 .19583 771.83 1512.86)\"/></g></svg>";
+var PICTURE_TF="matrix(0.65327 0 0 0.65344 147.66 437.14)";
+var LETTER_TF=["rotate(-3.95 3403.87 -6092.47)scale(.75)","rotate(-1.36 9360.26 -19567.37)scale(.75)","rotate(1.22 -9887.5 24173.08)scale(.75)","rotate(3.18 -3641.1 10083.34)scale(.75)","rotate(4.54 -2469.72 7390.11)scale(.75)"];
+function letter(ch,tf){return '<text xml:space="preserve" fill="#fff" font-family="Gagalin" font-size="88.06" transform="'+tf+'"><tspan x="0" y="87">'+ch+'</tspan></text>';}
+window.MATERI_GEN=function(page){
+  var chars=['B','A','B',' ',String(page.bab)], txt='';
+  for(var k=0;k<chars.length;k++) txt+=letter(chars[k],LETTER_TF[k]);
+  var pic='<image xlink:href="../components/materi/'+page.materi+'" width="1132" height="1600" transform="'+PICTURE_TF+'"/>';
+  return BASE.replace(/<\/svg>$/,pic+txt+'</svg>');
+};
+})();
+/* Generator halaman Tata Cara Eksperimen (procedural).
+   Dekorasi (latar, awan, pohon, bunga, batu, bayangan, maskot), judul, pita subjudul, dan bingkai gambar
+   sama persis untuk semua halaman tata cara. Per halaman hanya subjudul dan gambar tata cara yang berubah. */
+(function(){
+var DEKOR="\n<defs>\n<clipPath id=\"t_clip_2\"><path d=\"M0 0h1057.5v1687.5H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"t_clip_3\"><path d=\"M0 1429.59h1057.5v257.91H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"t_clip_7\"><path d=\"M697.18 802.29h360.32v674.25H697.18Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"t_clip_11\"><path d=\"M0 869.83h831.23v662.25H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"t_clip_12\"><path d=\"M0 0h1057.5v432.75H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"t_clip_16\"><path d=\"M0 1532.03h197.17v155.47H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"t_clip_20\"><path d=\"M860.27 1518.23h197.23v169.27H860.27Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"t_clip_22\"><path d=\"M317.25 718.75h423V886h-423Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"t_clip_23\"><path d=\"M0 0h1057.5v1687.5H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"t_clip_24\"><path d=\"M0 0h1057.68v1687.68H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"t_clip_25\"><path d=\"M-.24-.24h1058.16v1688.16H-.24Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"t_clip_27\"><path d=\"M.72 91.73H1057.5v1077.1H.72Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"t_clip_31\"><path d=\"M526.02 1434.6s12.51-582.63 29-695.95c3.43-23.65 70.88-7.84 69.89 16.04-4.84 115.99-98.9 679.9-98.9 679.9\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"t_clip_34\"><path d=\"M0 0h1057.5v1687.5H0Z\"/></clipPath><clipPath id=\"t_clip_35\"><path d=\"M0 0h1057.5v1687.5H0Z\"/></clipPath><clipPath id=\"t_clip_36\"><path d=\"M.46 90.52h1079.25v1079.25H.46Z\"/></clipPath><clipPath id=\"t_clip_37\"><path d=\"M.46 90.52h1057.5v1079.25H.46Z\"/></clipPath><clipPath id=\"t_clip_38\"><path d=\"M.46 90.52h1079.25v1079.25H.46Z\"/></clipPath><clipPath id=\"t_clip_39\"><path d=\"M.72 91.73h1077.1v1077.1H.72Z\"/></clipPath><clipPath id=\"t_clip_40\"><path d=\"m31.8 918.8 194.32-71.54 221.06 600.4-194.31 71.53z\"/></clipPath><clipPath id=\"t_clip_41\"><path d=\"M446.21 1446.9s-273.1-464.6-338.67-543.35c-20.88-25.07-72.19 42.88-54.73 70.89 56.45 90.56 393.4 472.47 393.4 472.47\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"t_clip_45\"><path d=\"M0 0h1057.5v1687.5H0Z\"/></clipPath><clipPath id=\"t_clip_46\"><path d=\"M0 0h1057.5v1687.5H0Z\"/></clipPath><clipPath id=\"t_clip_47\"><path d=\"M.46 90.52h1079.25v1079.25H.46Z\"/></clipPath><clipPath id=\"t_clip_48\"><path d=\"M.46 90.52h1057.5v1079.25H.46Z\"/></clipPath><clipPath id=\"t_clip_49\"><path d=\"M.46 90.52h1079.25v1079.25H.46Z\"/></clipPath><clipPath id=\"t_clip_50\"><path d=\"M.72 91.73h1077.1v1077.1H.72Z\"/></clipPath><clipPath id=\"t_clip_51\"><path d=\"m1037.18 918.8-162.9-59.98-221.06 600.4 162.9 59.97z\"/></clipPath><clipPath id=\"t_clip_52\"><path d=\"M654.1 1458.43s258.57-469.96 318.94-550.62c19.21-25.69 59.66 38.27 43.21 66.65-53.15 91.77-362.16 483.97-362.16 483.97\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"t_clip_56\"><path d=\"M.72 91.73H1057.5v1077.1H.72Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"t_clip_57\"><path d=\"M507.08 1420.7S396.5 890.32 356.86 793.77c-12.62-30.74-95.33 15.3-87.59 47.61 25.04 104.49 237.8 579.3 237.8 579.3\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"t_clip_60\"><path d=\"M0 0h1057.5v1687.5H0Z\"/></clipPath><clipPath id=\"t_clip_61\"><path d=\"M0 0h1057.5v1687.5H0Z\"/></clipPath><clipPath id=\"t_clip_62\"><path d=\"M.46 90.52h1079.25v1079.25H.46Z\"/></clipPath><clipPath id=\"t_clip_63\"><path d=\"M.46 90.52h1057.5v1079.25H.46Z\"/></clipPath><clipPath id=\"t_clip_64\"><path d=\"M.46 90.52h1079.25v1079.25H.46Z\"/></clipPath><clipPath id=\"t_clip_65\"><path d=\"M.72 91.73h1077.1v1077.1H.72Z\"/></clipPath><clipPath id=\"t_clip_66\"><path d=\"M596.08 781.93h204.2v639.8h-204.2Z\"/></clipPath><clipPath id=\"t_clip_67\"><path d=\"M596.72 1420.7S691.15 890.32 725 793.77c10.78-30.74 81.41 15.3 74.8 47.61-21.38 104.49-203.08 579.3-203.08 579.3\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"t_clip_71\"><path d=\"M0 12h1057.5v1097.25H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"t_clip_76\"><path d=\"M0 784h1057.5v903.5H0Z\" clip-rule=\"evenodd\"/></clipPath>\n</defs>\n<g clip-path=\"url(#t_clip_2)\"><path fill=\"#70a63b\" d=\"M0 0h1057.5v1687.5H0Z\"/></g><g clip-path=\"url(#t_clip_3)\"><g transform=\"matrix(.56433 0 0 .56395 -106.05 1429.59)\"><image xlink:href=\"../components/dekor/padang_rumput_hijau.webp\" id=\"t_image_6\" width=\"2250\" height=\"774\"/></g></g><g clip-path=\"url(#t_clip_7)\"><g transform=\"matrix(.51482 0 0 .5147 697.18 802.29)\"><image xlink:href=\"../components/dekor/pohon_tinggi_ramping.webp\" id=\"t_image_10\" width=\"1400\" height=\"1310\"/></g></g><g clip-path=\"url(#t_clip_11)\"><path fill=\"#70a63b\" d=\"M764.05 1531.42H-82.66c-37.11 0-67.11-30-67.11-67.11a67.1 67.1 0 0 1 67.1-67.11h846.8a67.1 67.1 0 1 1-.08 134.22\"/><path fill=\"#346328\" d=\"M18.78 877.05h48.64v556.03H18.78Z\"/><path fill=\"#709050\" d=\"M18.78 932.31h48.64v10.22H18.78ZM18.78 952.26h48.64v10.22H18.78Z\"/><path fill=\"#346328\" d=\"M63.34 890.21H22.87a7.47 7.47 0 0 1-7.44-7.44v-4.9a7.47 7.47 0 0 1 7.44-7.44h40.47a7.47 7.47 0 0 1 7.43 7.44v4.9a7.5 7.5 0 0 1-7.43 7.44M-58.06 1230.2H69.8V1433H-58.06Z\"/><path fill=\"#709050\" d=\"M-8.85 1255.12h8.67v35.8h-8.67Z\"/><path fill=\"#346328\" d=\"M597.7 974.08h-9.89v-30.57c0-6.7-5.47-12.18-12.18-12.18H510.9c-6.7 0-12.18 5.48-12.18 12.18v18.47h-9.9v-18.47c0-12.18 9.9-22.07 22.08-22.07h64.74c12.18 0 22.07 9.89 22.07 22.07z\"/><path fill=\"#70a63b\" d=\"M551.27 988.22h83.06v261.26h-83.06Z\"/><path fill=\"#709050\" d=\"M592.8 988.22h41.53v261.26H592.8Z\"/><path fill=\"#70a63b\" d=\"M634.08 988.22c-2.29-16.83-19.86-29.91-41.28-29.91s-39 13.08-41.28 29.91z\"/><path fill=\"#346328\" d=\"M548.57 986.75h88.45v6.05h-88.45ZM548.57 1028.12h88.45v6.05h-88.45ZM548.57 1069.56h88.45v6.05h-88.45ZM548.57 1113.7h88.45v6.05h-88.45Z\"/><path fill=\"#70a63b\" d=\"M453.01 988.22h83.06v261.26H453Z\"/><path fill=\"#709050\" d=\"M494.54 988.22h41.53v261.26h-41.53Z\"/><path fill=\"#70a63b\" d=\"M535.82 988.22c-2.29-16.83-19.86-29.91-41.28-29.91s-39 13.08-41.28 29.91z\"/><path fill=\"#346328\" d=\"M450.32 986.75h88.45v6.05h-88.45ZM450.32 1028.12h88.45v6.05h-88.45ZM450.32 1069.56h88.45v6.05h-88.45ZM450.32 1113.7h88.45v6.05h-88.45Z\"/><path fill=\"#cad4b0\" d=\"M39.14 1204.44h384.53v231.34H39.14Z\"/><path fill=\"#d8c941\" d=\"M331.38 1204.44h92.29v231.34h-92.3Z\"/><path fill=\"#709050\" d=\"M40.28 1204.44c-.16-1.8-.32-3.6-.32-5.48 0-53.05 85.75-96.13 191.44-96.13 105.7 0 191.45 43.08 191.45 96.13 0 1.8-.16 3.68-.33 5.48z\"/><path fill=\"#70a63b\" d=\"M231.4 1102.83c21.75 0 42.6 1.88 62.05 5.15a29 29 0 0 1 1.22 7.85c.9 40.54-80.51 75.29-181.96 77.58a438 438 0 0 1-71.85-4.17c9.72-48.56 91.3-86.4 190.54-86.4\"/><path fill=\"#346328\" d=\"M30.96 1198.96h400.96v7.85H30.96ZM441.65 1227.08h292.9v235.6h-292.9Z\"/><path fill=\"#709050\" d=\"M397.18 1227.08h292.9v235.6h-292.9Z\"/><path fill=\"#d8c941\" d=\"M441.65 1240.25h292.9v235.58h-292.9Z\"/><path fill=\"#cad4b0\" d=\"M397.18 1240.25h292.9v235.58h-292.9Z\"/><path fill=\"#709050\" d=\"M493.07 1385.83h159.24v89.92H493.07Z\"/><path fill=\"#346328\" d=\"M602.04 1394h42.26v81.83h-42.26ZM551.44 1394h42.26v81.83h-42.26ZM500.75 1394h42.27v81.83h-42.27Z\"/><path fill=\"#709050\" d=\"M424.16 1270.82h31.23v36.37h-31.23ZM467.32 1270.82h31.23v36.37h-31.23ZM510.4 1270.82h31.23v36.37H510.4ZM553.56 1270.82h31.23v36.37h-31.23Z\"/><path fill=\"#346328\" d=\"M94.64 1307.28h66.46v19.12H94.64Z\"/><path fill=\"#709050\" d=\"M92.03 1309.81h71.69a5.5 5.5 0 0 0 5.48-5.48v-3.18a5.5 5.5 0 0 0-5.48-5.48h-71.7a5.5 5.5 0 0 0-5.47 5.48v3.18a5.6 5.6 0 0 0 5.48 5.48M16.41 1467.09h223a57.06 57.06 0 0 0 57.06-57.06v-32.29a57.06 57.06 0 0 0-57.06-57.06h-223a57.06 57.06 0 0 0-57.05 57.06v32.29a57 57 0 0 0 57.05 57.06\"/><path fill=\"#70a63b\" d=\"M227.23 1397.28c23.55-18.64 32.21-52.4 17.74-76.27q-2.72-.25-5.56-.25h-223a57.06 57.06 0 0 0-57.05 57.06v21.1c48.23 48.8 211.22 43.07 267.87-1.64\"/><path fill=\"#346328\" d=\"M10.04 1479.51H245.7v21.18H10.04Z\"/><path fill=\"#346328\" d=\"M187.67 1481.56h29.35v-38.91c0-1.31-1.07-2.37-2.37-2.37h-24.61a2.37 2.37 0 0 0-2.37 2.37zM38.73 1481.56h29.35v-38.91c0-1.31-1.07-2.37-2.37-2.37H41.1a2.37 2.37 0 0 0-2.38 2.37z\"/></g><g clip-path=\"url(#t_clip_12)\"><g transform=\"matrix(.5105 0 0 .51213 -5.88 0)\"><image xlink:href=\"../components/awan/putih_dua_sisi.webp\" id=\"t_image_15\" width=\"2095\" height=\"845\"/></g></g><g clip-path=\"url(#t_clip_16)\"><g transform=\"matrix(.389 0 0 .38903 -94.58 1532.03)\"><image xlink:href=\"../components/dekor/semak_berbunga_putih.webp\" id=\"t_image_19\" width=\"750\" height=\"588\"/></g></g><g clip-path=\"url(#t_clip_20)\"><image xlink:href=\"../components/dekor/semak_berbunga_putih.webp\" width=\"750\" height=\"588\" transform=\"matrix(.389 0 0 .38903 860.27 1518.23)\"/></g><g clip-path=\"url(#t_clip_22)\"><path fill=\"#709050\" d=\"M656.8 885.73H400.7c-45.93 0-83.45-37.6-83.45-83.45 0-45.93 37.52-83.44 83.45-83.44h256.1c45.93 0 83.45 37.51 83.45 83.44 0 45.85-37.52 83.45-83.45 83.45\"/><path fill=\"#cad4b0\" d=\"M448.43 814.39c0 3.18-.6 6.01-1.8 8.41a18 18 0 0 1-4.8 6.01 20 20 0 0 1-7.13 3.6 32 32 0 0 1-8.76 1.21q-3.1 0-5.84-.51c-1.8-.35-3.35-.78-4.72-1.2a27 27 0 0 1-3.43-1.55 9 9 0 0 1-1.98-1.37 3.6 3.6 0 0 1-.86-1.8q-.25-1.17-.25-3.36c0-.94 0-1.8.08-2.4.09-.69.17-1.2.34-1.63s.35-.69.6-.86c.26-.17.52-.26.86-.26.43 0 1.03.26 1.9.78.77.51 1.8 1.11 3.08 1.71 1.3.6 2.75 1.2 4.47 1.72 1.72.51 3.78.77 6 .77 1.55 0 2.84-.17 4.04-.51a7.7 7.7 0 0 0 4.9-3.95 8 8 0 0 0 .68-3.26 5.4 5.4 0 0 0-1.11-3.52 13 13 0 0 0-2.92-2.67 31 31 0 0 0-4.12-2.14 210 210 0 0 1-4.72-2.15 50 50 0 0 1-4.73-2.57 18 18 0 0 1-4.12-3.44 16 16 0 0 1-2.92-4.72 16.5 16.5 0 0 1-1.11-6.53c0-2.91.51-5.49 1.63-7.64a16 16 0 0 1 4.38-5.5 18 18 0 0 1 6.44-3.25 30 30 0 0 1 7.9-1.12c1.45 0 2.91.09 4.29.34 1.46.26 2.74.52 4.03.86q1.93.52 3.35 1.3c.95.42 1.63.85 1.89 1.2.34.34.51.6.6.77q.13.36.26.85c.08.35.17.78.17 1.38 0 .51.09 1.2.09 2.06 0 .94 0 1.71-.09 2.32s-.09 1.11-.26 1.54a1.6 1.6 0 0 1-.43.86c-.17.17-.51.26-.86.26s-.85-.26-1.63-.69q-1.17-.66-2.74-1.46a32 32 0 0 0-3.78-1.37c-1.46-.43-3-.6-4.72-.6-1.38 0-2.5.17-3.52.51-1.03.34-1.8.77-2.5 1.38a5 5 0 0 0-1.45 2.06 7 7 0 0 0-.52 2.57c0 1.37.35 2.5 1.12 3.52.77.95 1.72 1.89 2.92 2.66s2.66 1.46 4.2 2.15c1.55.69 3.18 1.37 4.81 2.15s3.26 1.63 4.81 2.57c1.55.95 2.92 2.06 4.2 3.44a15 15 0 0 1 2.93 4.72c.42 1.8.85 3.95.85 6.35M497.28 776.96c0 .94 0 1.72-.08 2.32s-.17 1.11-.34 1.54-.35.69-.6.86q-.39.26-.78.26h-15.2v48.93c0 .35-.08.6-.34.86-.17.26-.51.43-1.03.6-.43.18-1.11.26-1.89.35a27 27 0 0 1-6 0c-.78-.09-1.47-.26-1.9-.35a3 3 0 0 1-1.03-.6c-.17-.25-.34-.51-.34-.86v-48.93h-15.2q-.51 0-.77-.26c-.26-.17-.43-.52-.6-.86a7 7 0 0 1-.34-1.54c-.09-.6-.09-1.38-.09-2.32 0-.95 0-1.72.09-2.4q.1-1.04.34-1.55c.17-.43.34-.69.6-.86q.39-.26.78-.26h42.84q.38 0 .77.26c.26.17.43.43.6.86q.24.64.34 1.54c.17.7.17 1.46.17 2.4M546.65 828.04c.34 1.12.6 2.06.69 2.66.08.69 0 1.12-.35 1.46-.34.35-.94.52-1.8.6-.86.09-2.06.09-3.6.09-1.64 0-2.84 0-3.7-.09q-1.29-.12-2.06-.25c-.43-.18-.77-.35-.94-.6-.17-.26-.34-.6-.43-.95l-4.12-12.2H507.5l-3.86 11.86c-.09.43-.26.77-.52 1.11-.17.26-.51.52-.94.69s-1.12.26-1.89.34c-.86.09-1.89.09-3.26.09-1.46 0-2.58-.09-3.35-.17a3 3 0 0 1-1.72-.69q-.5-.51-.34-1.55c.08-.68.34-1.54.69-2.66l18.71-53.91c.17-.52.43-.95.69-1.29q.4-.51 1.2-.77.78-.24 2.32-.35c.94-.08 2.23-.08 3.86-.08q2.84-.02 4.38.08c1.12.09 1.97.18 2.58.35q.9.26 1.28.77c.26.34.52.77.69 1.37zm-27.82-44.56-8.67 25.84h17.26zM600.22 831.05q-.02.5-.17.85c-.08.26-.43.43-.86.6-.43.18-1.11.26-2.06.35-.94.08-2.14.08-3.69.08-1.29 0-2.4 0-3.18-.08a9 9 0 0 1-1.88-.34 2 2 0 0 1-.95-.7c-.17-.25-.34-.6-.43-.94l-5.4-13.56c-.7-1.55-1.3-2.92-1.9-4.12s-1.28-2.15-2.06-3a8 8 0 0 0-2.66-1.81 9 9 0 0 0-3.43-.6h-3.87v23.18c0 .34-.08.6-.34.86-.17.26-.51.43-1.03.6-.43.17-1.12.26-1.89.34a27 27 0 0 1-6 0c-.78-.08-1.47-.25-1.9-.34-.43-.17-.77-.34-.94-.6a1.5 1.5 0 0 1-.26-.86v-55.12c0-1.37.35-2.4 1.03-3a3.8 3.8 0 0 1 2.58-.95h15.7a52 52 0 0 1 6.8.35c2.4.34 4.63.94 6.6 1.8 1.98.86 3.6 1.97 4.98 3.35 1.37 1.37 2.4 3 3.1 4.8a19 19 0 0 1 1.1 6.44c0 2.06-.25 3.87-.76 5.58a13 13 0 0 1-2.32 4.47 16 16 0 0 1-3.7 3.43 22 22 0 0 1-4.97 2.32c.94.43 1.71.95 2.57 1.63.77.6 1.55 1.38 2.23 2.32q1.07 1.29 1.98 3.1.9 1.66 1.8 3.85l5.15 11.94c.43 1.2.78 2.06.95 2.57.17.52.08.86.08 1.2m-15.88-41.21c0-1.98-.43-3.7-1.37-5.07s-2.4-2.32-4.47-2.92c-.6-.17-1.37-.26-2.14-.34a30 30 0 0 0-3.35-.17h-5.58v17.25h6.26c1.72 0 3.27-.17 4.64-.6a9 9 0 0 0 3.26-1.8 8 8 0 0 0 1.98-2.75 8.5 8.5 0 0 0 .77-3.6M648.82 776.96c0 .94 0 1.72-.09 2.32s-.17 1.11-.34 1.54q-.24.63-.6.86-.39.26-.78.26h-15.2v48.93c0 .35-.08.6-.34.86-.17.26-.51.43-1.03.6-.43.18-1.11.26-1.89.35a27 27 0 0 1-6 0c-.78-.09-1.46-.26-1.9-.35a3 3 0 0 1-1.02-.6c-.18-.25-.35-.51-.35-.86v-48.93h-15.2q-.51 0-.77-.26c-.25-.17-.43-.52-.6-.86a7 7 0 0 1-.34-1.54c-.09-.6-.09-1.38-.09-2.32 0-.95 0-1.72.09-2.4.09-.7.17-1.2.34-1.55q.24-.62.6-.86.39-.26.78-.26h42.84q.38 0 .77.26c.26.17.43.43.6.86q.24.64.34 1.54c.09.7.18 1.46.18 2.4\"/><path fill=\"#cad4b0\" d=\"M655.86 873.37H401.64a71.1 71.1 0 0 1-71.08-71.09 71.1 71.1 0 0 1 71.08-71.08h254.22a71.1 71.1 0 0 1 71.08 71.08c0 39.15-31.85 71.1-71.08 71.1m-254.22-137.1a66.1 66.1 0 0 0-66.02 66.01 66.1 66.1 0 0 0 66.02 66.03h254.22a66.1 66.1 0 0 0 66.02-66.03 66.1 66.1 0 0 0-66.02-66.02z\"/></g><g clip-path=\"url(#t_clip_23)\"><g clip-path=\"url(#t_clip_24)\"><g clip-path=\"url(#t_clip_25)\"><g transform=\"matrix(.91838 0 0 -.91838 -446.92 1689.16)\"><defs><linearGradient id=\"lgi_oranye_gradasi_2\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0.0%\" stop-color=\"#ffcf72\"/><stop offset=\"12.46%\" stop-color=\"#ffca63\"/><stop offset=\"24.96%\" stop-color=\"#ffc355\"/><stop offset=\"37.47%\" stop-color=\"#ffbb47\"/><stop offset=\"49.97%\" stop-color=\"#ffb639\"/><stop offset=\"62.48%\" stop-color=\"#feb02b\"/><stop offset=\"74.99%\" stop-color=\"#feaa1c\"/><stop offset=\"87.49%\" stop-color=\"#ffa40f\"/><stop offset=\"100.0%\" stop-color=\"#ff9d01\"/></linearGradient></defs><rect x=\"0\" y=\"0\" width=\"2000\" height=\"2000\" fill=\"url(#lgi_oranye_gradasi_2)\"/></g></g></g></g><g clip-path=\"url(#t_clip_27)\"><g transform=\"translate(.72 330.46)scale(2.1542)\"><image xlink:href=\"../components/efek/cahaya_oranye_bawah.webp\" id=\"t_image_30\" width=\"500\" height=\"390\"/></g><g clip-path=\"url(#t_clip_31)\" mask=\"url(#t_mask_32)\"><defs><linearGradient id=\"lgi_oranye_tipis_d_3\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0.0%\" stop-color=\"#ffc76f\"/><stop offset=\"12.36%\" stop-color=\"#ffc76f\"/><stop offset=\"24.94%\" stop-color=\"#ffca75\"/><stop offset=\"37.31%\" stop-color=\"#fecc7b\"/><stop offset=\"49.89%\" stop-color=\"#ffcf82\"/><stop offset=\"62.47%\" stop-color=\"#ffd287\"/><stop offset=\"74.83%\" stop-color=\"#ffd58f\"/><stop offset=\"87.42%\" stop-color=\"#fed793\"/><stop offset=\"100.0%\" stop-color=\"#ffda9a\"/></linearGradient></defs><rect x=\"526\" y=\"715\" width=\"100\" height=\"454\" fill=\"url(#lgi_oranye_tipis_d_3)\"/></g></g><g clip-path=\"url(#t_clip_34)\"><g clip-path=\"url(#t_clip_35)\"><g clip-path=\"url(#t_clip_36)\"><g clip-path=\"url(#t_clip_37)\"><g clip-path=\"url(#t_clip_38)\"><g clip-path=\"url(#t_clip_39)\"><g clip-path=\"url(#t_clip_40)\"><g clip-path=\"url(#t_clip_41)\"><g transform=\"translate(49.25 898.1)scale(2.1542)\"><image xlink:href=\"../components/kilau/segitiga_tipis.webp\" id=\"t_image_44\" width=\"138\" height=\"126\"/></g></g></g></g></g></g></g></g></g><g clip-path=\"url(#t_clip_45)\"><g clip-path=\"url(#t_clip_46)\"><g clip-path=\"url(#t_clip_47)\"><g clip-path=\"url(#t_clip_48)\"><g clip-path=\"url(#t_clip_49)\"><g clip-path=\"url(#t_clip_50)\"><g clip-path=\"url(#t_clip_51)\"><g clip-path=\"url(#t_clip_52)\"><g transform=\"translate(757.5 901.85)scale(2.1542)\"><image xlink:href=\"../components/kilau/jajar_genjang_tipis.webp\" id=\"t_image_55\" width=\"122\" height=\"124\"/></g></g></g></g></g></g></g></g></g><g clip-path=\"url(#t_clip_56)\"><g clip-path=\"url(#t_clip_57)\" mask=\"url(#t_mask_58)\"><defs><linearGradient id=\"lgi_oranye_kotak_d_4\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0.0%\" stop-color=\"#ffc76f\"/><stop offset=\"12.35%\" stop-color=\"#ffc76f\"/><stop offset=\"24.94%\" stop-color=\"#ffc975\"/><stop offset=\"37.28%\" stop-color=\"#fecc79\"/><stop offset=\"49.88%\" stop-color=\"#ffce7f\"/><stop offset=\"62.47%\" stop-color=\"#ffd186\"/><stop offset=\"74.81%\" stop-color=\"#ffd38c\"/><stop offset=\"87.41%\" stop-color=\"#ffd692\"/><stop offset=\"100.0%\" stop-color=\"#ffda97\"/></linearGradient></defs><rect x=\"261\" y=\"763\" width=\"247\" height=\"406\" fill=\"url(#lgi_oranye_kotak_d_4)\"/></g></g><g clip-path=\"url(#t_clip_60)\"><g clip-path=\"url(#t_clip_61)\"><g clip-path=\"url(#t_clip_62)\"><g clip-path=\"url(#t_clip_63)\"><g clip-path=\"url(#t_clip_64)\"><g clip-path=\"url(#t_clip_65)\"><g clip-path=\"url(#t_clip_66)\"><g clip-path=\"url(#t_clip_67)\"><g transform=\"translate(596.72 783.65)scale(2.1542)\"><image xlink:href=\"../components/kilau/vertikal_tipis.webp\" id=\"t_image_70\" width=\"95\" height=\"179\"/></g></g></g></g></g></g></g></g></g><g clip-path=\"url(#t_clip_71)\"><g transform=\"matrix(.54886 0 0 .54642 -561.73 -120.4)\"><image xlink:href=\"../components/latar/oranye_gradasi_lebar.webp\" id=\"t_image_74\" width=\"4001\" height=\"2251\"/></g></g><g clip-path=\"url(#t_clip_76)\"><g transform=\"matrix(.59877 0 0 .59916 -315.87 784)\"><image xlink:href=\"../components/dekor/jalan_batu_di_bukit_b.webp\" id=\"t_image_79\" width=\"2440\" height=\"1780\"/></g></g>\n<defs><clipPath id=\"f_clip_80\"><path d=\"M851.89 1327.63h205.61v359.87H851.89Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"f_clip_84\"><path d=\"M644.75 1455.84h412.75v231.66H644.75Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"f_clip_88\"><path d=\"M791.05 599.67h266.45v654.75H791.05Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"f_clip_89\"><path d=\"M791.04 599.52h266.64v654.96H791.04Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"f_clip_90\"><path d=\"M790.8 599.67h267.12v654.75H790.8Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"f_clip_94\"><path d=\"M0 336.61h174.64v513.75H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"f_clip_98\"><path d=\"M0 783.57h211.2v204.75H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"f_clip_102\"><path d=\"M0 19.07h283.75v173.25H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"f_clip_103\"><path d=\"M0 0h1057.5v1687.5H0Z\"/></clipPath><clipPath id=\"f_clip_104\"><path d=\"M0 0h1057.5v1687.5H0Z\"/></clipPath><clipPath id=\"f_clip_105\"><path d=\"M-211.98 19.07h495.75v173.25h-495.75Z\"/></clipPath><clipPath id=\"f_clip_106\"><path d=\"M-.48 19.07h284.25v173.25H-.48Z\"/></clipPath><clipPath id=\"f_clip_107\"><path d=\"M-212 19.07h495.75v173.25H-212Z\"/></clipPath><clipPath id=\"f_clip_108\"><path d=\"M-205.53 19.14H281.7v168.33h-487.24Z\"/></clipPath><clipPath id=\"f_clip_109\"><path d=\"M-176.45 117.64c-10.19-3.31-35.57 10.97-26.49 22.92 3.7 4.7 12.6 6.9 18.16 8.21 6.3 1.52 20.75-2.94 25.56.3 10.2 6.99 19.64 9.63 32.24 12.08 7.23 1.38 15.19 3.88 22.6 3.09 5.93-.67 16.5 5.58 22.79 6.91 11.3 2.46 23.53 4.39 35.02 4.81 12.04.43 28.52 1.82 40.94-.14 3.33-.5 7.04-1.04 10-2.48 1.3-.65 3.34-5 5-3.8 30.76 21.06 83.56 22.6 113.2.13.74-.6 17.23 4.28 19.27 4.55 15.74 2.17 24.82 1.43 36.12-7.2.93-.7 11.12 2.08 11.86 2.27 10.93 2.33 22.6 4.66 33.72 5.25a34.7 34.7 0 0 0 19.26-4.42c10.56-5.88 11.49-17.74 15.57-20.85 8.15-6.16 25.38-10.03 22.6-24.38-2.97-16.17-27.98-5.7-33.35-8.4-1.3-.6-1.3-5.36-2.4-6.7-4.27-5.82-14.46-10.22-21.31-11.87-3.34-.8-8.53-1.83-11.86-1.63-1.48.1-5.74 2.68-6.12 2.37-5-3.33-7.96-11.86-13.15-15.85-6.3-4.6-14.26-7.16-21.12-10.53-4.26-2.09-10.37-4.79-15.19-4.64-1.3.04-7.22 1.8-7.4 1.55-3.16-4.25-2.97-11.48-6.68-16.24-14.45-19-47.05-33.72-70.4-31.98-11.67.89-27.05 7.73-34.27 17.04-2.04 2.45-9.08 19.79-11.86 20.73C21.78 60.14 9 53.9 4.19 53.23c-12.6-1.7-25.57 1.83-36.87 7.75-5.93 3.14-12.78 10.6-16.3 16.3-2.41 3.86 0 11.35-4.27 12.82-2.96 1-10.92-2.63-14.44-2.61-7.6.05-11.3 6.95-16.13 10.56-2.4 1.83-24.82-12.04-34.45-14.91-27.24-8.1-43.91 8.84-54.66 30.84-.55.9-3.52 3.66-3.52 3.66\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"f_clip_110\"><path d=\"M0 0h1057.5v1687.5H0Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"f_clip_111\"><path d=\"M197.04 1327.44h291.12v360.24H197.04Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"f_clip_112\"><path d=\"m240.5 1589.52 230.06 5.52-2.76 115.03-230.06-5.52z\"/></clipPath><clipPath id=\"f_clip_113\"><path d=\"m240.5 1589.52 230.06 5.52-2.52 104.7-230.05-5.52z\"/></clipPath><clipPath id=\"f_clip_114\"><path d=\"m240.5 1589.52 230.06 5.52-2.76 115.03-230.06-5.52z\"/></clipPath><clipPath id=\"f_clip_118\"><path d=\"M197.23 1327.63h290.06v327.96H197.23Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"f_clip_122\"><path d=\"M284.64 177.6h549.12v299.04H284.64Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"f_clip_123\"><path d=\"M210.96 498.96H906V607.2H210.96Z\" clip-rule=\"evenodd\"/></clipPath><clipPath id=\"f_clip_128\"><path d=\"M0 0h1057.5v1687.5H0Z\"/></clipPath><clipPath id=\"f_clip_129\"><path d=\"M0 0h1057.5v1687.5H0Z\"/></clipPath><clipPath id=\"f_clip_130\"><path d=\"M29.5 646.04h993v661.5h-993Z\"/></clipPath><clipPath id=\"f_clip_131\"><path d=\"M55 1307.54h941.41a25.5 25.5 0 0 0 25.5-25.5V671.67a25.5 25.5 0 0 0-25.5-25.5H55a25.5 25.5 0 0 0-25.5 25.5v610.37a25.5 25.5 0 0 0 25.5 25.5\"/></clipPath><clipPath id=\"f_clip_132\"><path d=\"M30.25 646.8h991.5v660H30.25Z\"/></clipPath><clipPath id=\"f_clip_133\"><path d=\"M30.4 1281.14V672.57a25.5 25.5 0 0 1 25.5-25.5h939.61a25.5 25.5 0 0 1 25.5 25.5v608.57a25.5 25.5 0 0 1-25.5 25.5H55.9a25.5 25.5 0 0 1-25.5-25.5\"/></clipPath><clipPath id=\"f_clip_134\"><path d=\"M29.5 646.04h992.25v661.5H29.5Z\"/></clipPath><clipPath id=\"f_clip_138\"><path d=\"M0 0h1057.5v1687.5H0Z\"/></clipPath><clipPath id=\"f_clip_139\"><path d=\"M0 0h1057.5v1687.5H0Z\"/></clipPath><clipPath id=\"f_clip_140\"><path d=\"M29.5 646.04h993v661.5h-993Z\"/></clipPath><clipPath id=\"f_clip_141\"><path d=\"M55 1307.54h941.41a25.5 25.5 0 0 0 25.5-25.5V671.67a25.5 25.5 0 0 0-25.5-25.5H55a25.5 25.5 0 0 0-25.5 25.5v610.37a25.5 25.5 0 0 0 25.5 25.5\"/></clipPath><clipPath id=\"f_clip_142\"><path d=\"M29.5 646.04h992.25v661.5H29.5Z\"/></clipPath><clipPath id=\"f_clip_143\"><path d=\"M29.5 646.05h992.99v661.5H29.5Z\"/></clipPath><clipPath id=\"f_clip_144\"><path d=\"M55 1307.54h941.4a25.5 25.5 0 0 0 25.5-25.5V671.67a25.5 25.5 0 0 0-25.5-25.5H55a25.5 25.5 0 0 0-25.5 25.5v610.37a25.5 25.5 0 0 0 25.5 25.5\"/></clipPath><clipPath id=\"f_clip_145\"><path d=\"M0 0h1057.5v1687.5H0Z\"/></clipPath><clipPath id=\"f_clip_146\"><path d=\"M0 0h1057.5v1687.5H0Z\"/></clipPath><clipPath id=\"f_clip_147\"><path d=\"M63.3700 662.6500h930.7546v620.2470h-930.7546Z\"/></clipPath><mask id=\"f_mask_32\" mask-type=\"luminance\"><use xlink:href=\"#f_mask_32_contents\"/></mask><mask id=\"f_mask_58\" mask-type=\"luminance\"><use xlink:href=\"#f_mask_58_contents\"/></mask><g id=\"f_mask_32_contents\"><rect width=\"100%\" height=\"100%\" fill=\"#fff\"/><g clip-path=\"url(#f_clip_33)\"><defs><linearGradient id=\"lgi_hitam_samping_d_5\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0.0%\" stop-color=\"#141414\"/><stop offset=\"12.36%\" stop-color=\"#151515\"/><stop offset=\"24.94%\" stop-color=\"#1b1b1b\"/><stop offset=\"37.31%\" stop-color=\"#212121\"/><stop offset=\"49.89%\" stop-color=\"#282828\"/><stop offset=\"62.47%\" stop-color=\"#2e2e2e\"/><stop offset=\"74.83%\" stop-color=\"#353535\"/><stop offset=\"87.42%\" stop-color=\"#3a3a3a\"/><stop offset=\"100.0%\" stop-color=\"#414141\"/></linearGradient></defs><rect x=\"526\" y=\"715\" width=\"100\" height=\"454\" fill=\"url(#lgi_hitam_samping_d_5)\"/></g></g><g id=\"f_mask_58_contents\"><rect width=\"100%\" height=\"100%\" fill=\"#fff\"/><g clip-path=\"url(#f_clip_59)\"><defs><linearGradient id=\"lgi_hitam_kotak_d_6\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0.0%\" stop-color=\"#141414\"/><stop offset=\"12.35%\" stop-color=\"#151515\"/><stop offset=\"24.94%\" stop-color=\"#1a1a1a\"/><stop offset=\"37.28%\" stop-color=\"#1f1f1f\"/><stop offset=\"49.88%\" stop-color=\"#272727\"/><stop offset=\"62.47%\" stop-color=\"#2c2c2c\"/><stop offset=\"74.81%\" stop-color=\"#323232\"/><stop offset=\"87.41%\" stop-color=\"#383838\"/><stop offset=\"100.0%\" stop-color=\"#3e3e3e\"/></linearGradient></defs><rect x=\"261\" y=\"763\" width=\"247\" height=\"406\" fill=\"url(#lgi_hitam_kotak_d_6)\"/></g></g></defs><g clip-path=\"url(#f_clip_80)\"><g transform=\"matrix(.55782 0 0 .556 851.89 1327.63)\"><image xlink:href=\"../components/dekor/bunga_lavender.webp\" id=\"f_image_83\" width=\"441\" height=\"750\"/></g></g><g clip-path=\"url(#f_clip_84)\"><g transform=\"matrix(.4117 0 0 .41138 644.75 1455.84)\"><image xlink:href=\"../components/dekor/hamparan_bunga_warna_warni.webp\" id=\"f_image_87\" width=\"1492\" height=\"567\"/></g></g><g clip-path=\"url(#f_clip_88)\"><g clip-path=\"url(#f_clip_89)\"><g clip-path=\"url(#f_clip_90)\"><g transform=\"matrix(-.43357 0 0 .43218 1245.95 599.67)\"><image xlink:href=\"../components/dekor/pohon_bonsai_tinggi.webp\" id=\"f_image_93\" width=\"1050\" height=\"1515\"/></g></g></g></g><g clip-path=\"url(#f_clip_94)\"><g transform=\"matrix(.19819 0 0 .1982 -131.36 336.61)\"><image xlink:href=\"../components/dekor/dua_pohon_kelapa.webp\" id=\"f_image_97\" width=\"1544\" height=\"2592\"/></g></g><g clip-path=\"url(#f_clip_98)\"><g transform=\"matrix(.33967 0 0 .33899 -106.05 783.57)\"><image xlink:href=\"../components/dekor/batu_gelap_dan_rumput.webp\" id=\"f_image_101\" width=\"934\" height=\"604\"/></g></g><g clip-path=\"url(#f_clip_102)\"><path fill=\"#fdfffe\" fill-rule=\"evenodd\" d=\"M-176.45 117.64c-10.19-3.31-35.57 10.97-26.5 22.92 3.71 4.7 12.6 6.9 18.16 8.21 6.3 1.52 20.75-2.94 25.57.3 10.19 6.99 19.64 9.63 32.24 12.08 7.22 1.38 15.19 3.88 22.6 3.09 5.93-.67 16.49 5.58 22.79 6.91 11.3 2.46 23.52 4.39 35.01 4.81 12.04.43 28.53 1.82 40.94-.14 3.34-.5 7.04-1.04 10-2.48 1.3-.65 3.34-5 5.01-3.8 30.75 21.06 83.55 22.6 113.2.13.74-.6 17.23 4.28 19.26 4.55 15.75 2.17 24.83 1.43 36.13-7.2.93-.7 11.12 2.08 11.86 2.27 10.93 2.33 22.6 4.66 33.71 5.25 7.04.35 13.34-1.1 19.27-4.42 10.56-5.88 11.49-17.74 15.56-20.85 8.16-6.16 25.39-10.03 22.6-24.38-2.96-16.17-27.97-5.7-33.34-8.4-1.3-.6-1.3-5.36-2.41-6.7-4.26-5.82-14.45-10.22-21.3-11.87-3.34-.8-8.53-1.83-11.86-1.63-1.48.1-5.74 2.68-6.12 2.37-5-3.33-7.96-11.86-13.15-15.85-6.3-4.6-14.26-7.16-21.12-10.53-4.26-2.09-10.37-4.79-15.2-4.64-1.29.04-7.22 1.8-7.4 1.55-3.15-4.25-2.97-11.48-6.67-16.24-14.45-19-47.06-33.72-70.4-31.98-11.67.89-27.05 7.73-34.27 17.04-2.04 2.46-9.08 19.79-11.86 20.73C21.78 60.14 9 53.9 4.18 53.23c-12.6-1.7-25.56 1.83-36.86 7.75-5.93 3.14-12.79 10.6-16.3 16.3-2.42 3.86 0 11.35-4.27 12.82-2.96 1-10.93-2.63-14.45-2.61-7.6.05-11.3 6.95-16.12 10.56-2.4 1.83-24.82-12.04-34.46-14.91-27.23-8.1-43.9 8.84-54.65 30.84-.55.9-3.52 3.66-3.52 3.66\"/></g><g clip-path=\"url(#f_clip_103)\"><g clip-path=\"url(#f_clip_104)\"><g clip-path=\"url(#f_clip_105)\"><g clip-path=\"url(#f_clip_106)\"><g clip-path=\"url(#f_clip_107)\"><g clip-path=\"url(#f_clip_108)\"><g clip-path=\"url(#f_clip_109)\"><path fill=\"#d8e8f5\" fill-rule=\"evenodd\" d=\"M-194.42 147.44c5.56-13.17 27.05-2.94 35.39-9.2 1.85-1.38 1.48-6.52 2.4-8.61 5.75-11.47 22.05-15.2 33.35-14.6 3.7.19 33.9.61 32.98 6.42 0 .94-5.19-1.48-14.82 1.8-2.23.72-7.6 2.44-5.75 3.7 3.52 2.29 13.9.36 17.98.51 13.7.5 27.78-.55 41.5-.05 2.4.07 14.07 2.86 15.74 1.51 2.6-1.92-12.23-7.25-6.48-13.04 16.49-16.6 39.46-27.41 62.99-20.14 5.74 1.83 14.82 4.03 17.78 10.1 1.85 4.05-8.15.46-11.67.96-6.48.92-12.97 2.92-19.27 5.03-5.18 1.74-15.56 13.56-12.41 11.08 8.15-6.14 27.6 1.52 33.53 7.77.93 1 5.75 9.08 6.3 9.18.19.01 3.15-3.67 3.9-3.96 3.7-1.6 8.89-2.15 12.96-2.04 12.78.32 41.13 7.51 48.73 17.52l1.3.17c8.51-1.61 16.11-9.05 24.63-11.97 3.9-1.3 8.52-1.89 12.6-2.13 2.4-.15 9.26 1.81 7.6-.22-9.64-12.64-35.76 1.5-40.4.87-1.47-.2-4.25-7.09-5.18-8.38-2.96-3.85-8.52-6.92-13.15-7.53-2.6-.37-10.75.39-8.15-.5 25.56-8.71 40.94-14.58 68.91-13.56 7.97.3 19.46.28 26.31 4.24.56.3 9.08 6.21 8.7 6.29-.36.07-21.48-.11-18.89 3.16 2.97 4 15.93 4.8 20.57 8.55 1.3 1.05 9.63 14.05 10.93 13 3.33-2.48 0-13.41 4.26-16.67 2.4-1.81 11.85.98 14.45 1.35 14.63 1.98 27.23 4.76 40.01 11.84 3.71 1.98 13.53 4.24 14.08 9.58.93 8.53-13.52 17.54-18.9 21.68-31.49 23.77-48.35 23.4-86.88 21.37-44.46-2.35-85.96 12.19-130.43 13.48-46.5 1.37-90.96-8.58-136.72-14.85-25.57-3.48-51.5-3.83-77.07-7.32-2.4-.34-20.38-6.42-21.49-5.5-1.3.9 7.78-30.9 7.78-30.9\"/><path fill=\"#d8e8f5\" fill-rule=\"evenodd\" d=\"M55.13 81.96c-1.85-.41-10-5.76-11.49-3.54-2.03 2.85 10.93 10.94 12.97 12.64 1.11.94 8.15 11.58 8.71 11.4 6.85-2.34 12.41-6.61 20-6.83 2.42-.08 5.2 1.53 6.5-.41 4.62-6.72 2.4-11.62 11.85-16.89 4.45-2.4 9.63-5.6 14.45-6.97 1.3-.35 11.3-.98 10.75-3.02-10.38-30.26-66.51-36.37-84.3-10.25-.18.19-.18.43-.18.63 2.4 7.1 18.34 11.08 17.04 20.85-.19 1.31-6.3 2.39-6.3 2.39\"/></g></g></g></g></g></g></g><g clip-path=\"url(#f_clip_110)\"><g clip-path=\"url(#f_clip_111)\"><g clip-path=\"url(#f_clip_112)\"><g clip-path=\"url(#f_clip_113)\"><g clip-path=\"url(#f_clip_114)\"><g transform=\"matrix(.07345 .00176 -.00176 .07345 254.5 1630.96)\"><image xlink:href=\"../components/bayangan/tanah_hitam_lembut.webp\" id=\"f_image_117\" width=\"2784\" height=\"448\"/></g></g></g></g><g clip-path=\"url(#f_clip_118)\"><g transform=\"matrix(.17601 0 0 .17651 197.23 1327.63)\"><image xlink:href=\"../components/maskot/anak_penjelajah_duduk.webp\" id=\"f_image_121\" width=\"1648\" height=\"1858\"/></g></g></g></g>";
+var FONTS="@font-face{font-family:\"Alice\";src:url(../fonts/font_03b1b7d070665793ae74.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+35}@font-face{font-family:\"Alice\";src:url(../fonts/font_34fa2a96551d71f6d4bb.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+2D}@font-face{font-family:\"Alice\";src:url(../fonts/font_3c6f8ab4620d4ce2346c.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+34,U+4D,U+53,U+59}@font-face{font-family:\"Alice\";src:url(../fonts/font_664e53d45e105b2fcb91.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+20,U+31,U+3A,U+41-42,U+45,U+48-4B,U+4E,U+54-55}@font-face{font-family:\"Alice\";src:url(../fonts/font_76753f8a0893d374d65c.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+26,U+57}@font-face{font-family:\"Alice\";src:url(../fonts/font_82e151ee5f80d13ae806.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+5A}@font-face{font-family:\"Alice\";src:url(../fonts/font_83f127ca33a09e57f860.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+37}@font-face{font-family:\"Alice\";src:url(../fonts/font_a0a48d7ea3d7cc00d8d9.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+33,U+47,U+50,U+52}@font-face{font-family:\"Alice\";src:url(../fonts/font_bf53b53b63cb17836520.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+36}@font-face{font-family:\"Alice\";src:url(../fonts/font_f762f4216c178c99eeea.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+38}@font-face{font-family:\"Alice\";src:url(../fonts/font_fbdb24da1f94b7fe27ad.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+2C,U+32,U+44,U+4C}@font-face{font-family:\"Anton\";src:url(../fonts/font_6a23dfe1242736f00f5c.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+20,U+41-42,U+44-45,U+49-4A,U+4C-50,U+52,U+56}@font-face{font-family:\"Anton\";src:url(../fonts/font_e81b4ac3ab48a7df53aa.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+43,U+54,U+58}";
+var CX=559;                                   // titik tengah judul dan pita
+var JUDUL={size:117.5, y1:311.4, y2:437.5};   // "TATA CARA" / "EXPERIMEN"
+var PITA={size:41, pitch:44, y:545, h:48, padx:22, maxw:760, em:0.585, fill:"#c94735"};
+var BINGKAI={x:32, y:648, w:994, h:662, r:34, garis:14, isi:14};
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function bungkus(teks){                       // pecah subjudul menjadi baris-baris pita
+  var kata=String(teks).split(/\s+/), baris=[], now="";
+  kata.forEach(function(k){
+    var coba=now?now+" "+k:k;
+    if(now && coba.length*PITA.size*PITA.em>PITA.maxw){baris.push(now);now=k;} else now=coba;
+  });
+  if(now) baris.push(now);
+  return baris;
+}
+function judul(){
+  var tf='translate(0 0)', o='';
+  [["TATA CARA",JUDUL.y1],["EXPERIMEN",JUDUL.y2]].forEach(function(t){
+    o+='<text x="'+CX+'" y="'+t[1]+'" text-anchor="middle" xml:space="preserve" fill="#7b3b07" stroke="#fff" stroke-width="31" stroke-miterlimit="12" paint-order="stroke" font-family="Anton" font-size="'+JUDUL.size+'">'+t[0]+'</text>';
+  });
+  return o;
+}
+function pita(teks){
+  var o='', baris=bungkus(teks);
+  baris.forEach(function(b,i){
+    var w=b.length*PITA.size*PITA.em+2*PITA.padx, base=PITA.y+i*PITA.pitch;
+    o+='<rect x="'+(CX-w/2).toFixed(1)+'" y="'+(base-38)+'" width="'+w.toFixed(1)+'" height="'+PITA.h+'" rx="'+(PITA.h/3)+'" fill="'+PITA.fill+'"/>';
+  });
+  baris.forEach(function(b,i){
+    o+='<text x="'+CX+'" y="'+(PITA.y+i*PITA.pitch)+'" text-anchor="middle" xml:space="preserve" fill="#fff" font-family="Alice" font-size="'+PITA.size+'">'+esc(b)+'</text>';
+  });
+  return o;
+}
+function bingkai(gambar){
+  var B=BINGKAI, ix=B.x+B.isi, iy=B.y+B.isi, iw=B.w-2*B.isi, ih=B.h-2*B.isi;
+  return '<defs><clipPath id="tt_luar"><rect x="'+B.x+'" y="'+B.y+'" width="'+B.w+'" height="'+B.h+'" rx="'+B.r+'"/></clipPath>'
+    +'<clipPath id="tt_dalam"><rect x="'+ix+'" y="'+iy+'" width="'+iw+'" height="'+ih+'" rx="'+(B.r-B.isi+6)+'"/></clipPath></defs>'
+    +'<image xlink:href="../components/dekor/tanah_cokelat.webp" x="'+B.x+'" y="'+B.y+'" width="'+B.w+'" height="'+B.h+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#tt_luar)"/>'
+    +'<image xlink:href="../components/materi/'+gambar+'" x="'+ix+'" y="'+iy+'" width="'+iw+'" height="'+ih+'" preserveAspectRatio="xMidYMid meet" clip-path="url(#tt_dalam)"/>'
+    +'<rect x="'+B.x+'" y="'+B.y+'" width="'+B.w+'" height="'+B.h+'" rx="'+B.r+'" fill="none" stroke="#000" stroke-width="'+B.garis+'"/>';
+}
+window.TATA_GEN=function(page){
+  var t=page.tata||{};
+  return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1057.5" height="1687.5" viewBox="0 0 1057.5 1687.5">'
+    +'<defs><style>'+FONTS+'</style></defs>'+DEKOR+judul()+pita(t.subjudul||"")+bingkai(t.gambar||"")+'</svg>';
+};
+})();
+</script>
+<script>
+/* Sampul & menu: teks, lengkung, dan tombol dibuat procedural dari data desain (tanpa posisi per-elemen). */
+(function(){
+var D={"sampul":[{"tf":"translate(124.5 126.7)scale(.86582)","fs":"81.3","fam":"Bree Serif","ts":"x=\"193.23438 246.20998 294.87934 342.57368 400.42427 441.37467 499.22529 554.1509 574.464 620.9396 669.60897 723.7219\" y=\"202\"","t":"BELAJAR SERU","fill":"#5b3e30","stroke":"#fff8f0","sw":"20.2","ml":"12","po":"stroke"},{"tf":"translate(124.5 126.7)scale(.86582)","fs":"81.3","fam":"Bree Serif","ts":"x=\"65.828128 118.80373 167.47307 222.39867 268.06166 325.91224 397.73783 455.5884 475.90153 533.75216 581.44656 639.2971 711.1227 731.4358 789.53018 847.38076\" y=\"315\"","t":"BERSAMA ALAM DAN","fill":"#5b3e30","stroke":"#fff8f0","sw":"20.2","ml":"12","po":"stroke"},{"tf":"translate(124.5 126.7)scale(.86582)","fs":"81.3","fam":"Bree Serif","ts":"x=\"216.54688 264.2412 293.24809 354.5924 410.73677 465.33735 522.94418 584.2885 638.8077 696.65829\" y=\"428\"","t":"LINGKUNGAN","fill":"#5b3e30","stroke":"#fff8f0","sw":"20.2","ml":"12","po":"stroke"},{"tf":"translate(360.6 561.3)scale(.32617)","fs":"93.8","fam":"Bree Serif","ts":"x=\".0625 66.56525 137.38266 193.94293 260.44569 323.47798 346.92793 409.96018 466.14527 521.2048 587.98898 641.6415 665.09146 718.744 742.194 795.84658 862.9121 907.74777 990.665\" y=\"102\"","t":"UNTUK KELAS 3 SD/MI","fill":"#fff"},{"tf":"matrix(.75 0 0 .75 612.2 929.7)","fs":"124.6","fam":"League Spartan","ts":"x=\".015625 83.97102 158.45967 262.3454 352.7781\" y=\"121\"","t":"START","fill":"#fff","fw":"bold"}],"arc":{"cx":544.34,"cy":692.01,"R":565.88,"k":-1.711,"chars":[[-29.8,"Y"],[-25.5,"U"],[-21.0,"K"],[-17.9,","],[-16.1," "],[-13.6,"J"],[-10.0,"E"],[-6.2,"L"],[-2.0,"A"],[2.0,"J"],[6.0,"A"],[10.8,"H"],[14.0," "],[16.0,"I"],[19.3,"P"],[23.7,"A"],[27.8,"S"],[30.7,"!"]],"sc":0.8484,"fs":78.8},"menu":{"lines":[[["M","A","T","E","R","I_a"]],[["E","V","A","L","U","A","S","I_a"]],[["T","A","T","A","_","C","A","R","A"],["E","X","P","E","R","I_b","M","E","N","T"]],[["V","I_b","D","E","O"],["P","E","M","B","E","L","A","J","A","R","A","N"]],[["V","I_b","D","E","O"],["E","X","P","E","R","I_b","M","E","N","T"]],[["P","R","O","F","I_a","L"],["P","E","N","G","E","M","B","A","N","G"]]],"sc":0.24,"gap":4.35,"lsp":60,"bsc":0.2594,"y0":321.8,"step":227.56,"bw":2617,"bh":736,"bv":"menu_oranye_kosong","spc":45.4,"sc1":0.25,"sc2":0.16},"title":{"lines":[["M","E","N","U"]],"cx":549.71,"cy":217.26,"sc":0.31,"gap":14.5},"bal":{"F":[274,382],"N":[338,386],"B":[321,398],"C":[296,400],"I_b":[197,390],"R":[314,389],"X":[305,391],"S":[301,406],"G":[296,400],"U":[324,391],"E":[267,379],"J":[272,403],"V":[324,375],"L":[270,391],"M":[392,388],"P":[321,396],"I_a":[145,384],"D":[318,379],"A":[336,382],"T":[297,380],"O":[320,389]}};
+var BAL=D.bal, BW=1057.5;
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function teks(d){
+  var at='xml:space="preserve"';
+  if(d.fill!=null) at+=' fill="'+d.fill+'"';
+  if(d.stroke) at+=' stroke="'+d.stroke+'"';
+  if(d.sw) at+=' stroke-width="'+d.sw+'"';
+  if(d.ml) at+=' stroke-miterlimit="'+d.ml+'"';
+  if(d.po) at+=' paint-order="'+d.po+'"';
+  at+=' font-family="'+d.fam+'" font-size="'+d.fs+'"';
+  if(d.fw) at+=' font-weight="'+d.fw+'"';
+  at+=' transform="'+d.tf+'"';
+  return '<text '+at+'><tspan '+d.ts+'>'+esc(d.t)+'</tspan></text>';
+}
+/* baris huruf balon, rata tengah di (cx,cy). token "_" = spasi antarkata */
+function baris(keys,cx,cy,sc,gap,spc){
+  var tot=0,i,o='';
+  for(i=0;i<keys.length;i++){ tot+= keys[i]==='_' ? spc : BAL[keys[i]][0]*sc; if(i<keys.length-1 && keys[i]!=='_' && keys[i+1]!=='_') tot+=gap; }
+  var x=cx-tot/2;
+  for(i=0;i<keys.length;i++){
+    if(keys[i]==='_'){ x+=spc; continue; }
+    var w=BAL[keys[i]][0], h=BAL[keys[i]][1];
+    o+='<image xlink:href="../components/huruf_balon/'+keys[i]+'.webp" width="'+w+'" height="'+h+'" transform="matrix('+sc+' 0 0 '+sc+' '+x.toFixed(2)+' '+(cy-h*sc/2).toFixed(2)+')"/>';
+    x+=w*sc+(i<keys.length-1 && keys[i+1]!=='_' ? gap : 0);
+  }
+  return o;
+}
+/* lengkung sampul: setiap huruf ditempatkan pada satu lingkaran */
+function lengkung(){
+  var A=D.arc, o='', i, pass, plain=[], stroke=[];
+  for(i=0;i<A.chars.length;i++){
+    var ang=A.chars[i][0], ch=A.chars[i][1], th=(ang+A.k)*Math.PI/180;
+    var ax=A.cx+A.R*Math.sin(th), ay=A.cy-A.R*Math.cos(th);
+    var tf='translate('+ax.toFixed(2)+' '+ay.toFixed(2)+') rotate('+ang+') scale('+A.sc+') translate(0 -77)';
+    plain.push('<text xml:space="preserve" font-family="Bree Serif" font-size="'+A.fs+'" transform="'+tf+'"><tspan y="77">'+esc(ch)+'</tspan></text>');
+    stroke.push('<text xml:space="preserve" fill="#5b3e30" stroke="#f9e8d9" stroke-miterlimit="12" stroke-width="20.6" font-family="Bree Serif" font-size="'+A.fs+'" paint-order="stroke" transform="'+tf+'"><tspan y="77">'+esc(ch)+'</tspan></text>');
+  }
+  return plain.join('')+stroke.join('');
+}
+/* tombol menu: satu kolom, rata tengah */
+function menuGen(){
+  var M=D.menu, T=D.title, o='', n=M.lines.length, bw=2617*M.bsc, bh=736*M.bsc;
+  o+=baris(T.lines[0],T.cx,T.cy,T.sc,T.gap,M.spc);
+  for(var i=0;i<n;i++){
+    var by=M.y0+i*M.step, cx=544.3, cy=by+bh/2;
+    o+='<image xlink:href="../components/tombol/menu_oranye_kosong.webp" width="2617" height="736" transform="matrix('+M.bsc+' 0 0 '+M.bsc+' '+(cx-bw/2).toFixed(2)+' '+by.toFixed(2)+')"/>';
+    var ls=M.lines[i];
+    for(var j=0;j<ls.length;j++){
+      var yy=cy+(j-(ls.length-1)/2)*M.lsp;
+      o+=baris(ls[j],cx,yy,ls.length>1?M.sc2:M.sc1,M.gap,M.spc);
+    }
+  }
+  return o;
+}
+window.TEKS_GEN=function(key){
+  var m=/^sampul:(\d+)$/.exec(key);
+  if(m){ var d=D.sampul[+m[1]]; return d?function(){return teks(d);}:null; }
+  if(key==='daftar') return function(){return DAFTAR_GEN();};
+  if(key==='eks') return function(){return EKS_GEN();};
+  if(key==='daftar') return function(){return DAFTAR_GEN();};
+  if(key==='eks') return function(){return EKS_GEN();};
+  if(key==='daftar') return function(){return DAFTAR_GEN();};
+  if(key==='eks') return function(){return EKS_GEN();};
+  if(key==='daftar') return function(){return DAFTAR_GEN();};
+  if(key==='eks') return function(){return EKS_GEN();};
+  if(key==='daftar') return function(){return DAFTAR_GEN();};
+  if(key==='eks') return function(){return EKS_GEN();};
+  if(key==='arc') return function(){return lengkung();};
+  if(key==='menu') return function(){return menuGen();};
+  return null;
+};
+})();
+</script>
+<script>
+/* Daftar bab: tombol, huruf "BAB", dan digit dibuat procedural (digit dengan font Gagalin). */
+(function(){
+var D={"bal":{"F":[274,382],"N":[338,386],"B":[321,398],"C":[296,400],"I_b":[197,390],"R":[314,389],"X":[305,391],"S":[301,406],"G":[296,400],"U":[324,391],"E":[267,379],"J":[272,403],"V":[324,375],"L":[270,391],"M":[392,388],"P":[321,396],"I_a":[145,384],"D":[318,379],"A":[336,382],"T":[297,380],"O":[320,389]}}, BAL=D.bal;
+function row(keys,sc,gap,cx,cy,digit,fs){
+  var wsum=0,i;
+  for(i=0;i<keys.length;i++) wsum+=BAL[keys[i]][0]*sc;
+  var dw=fs*0.6;
+  var tot=wsum+gap*keys.length+dw;
+  var x=cx-tot/2, o='';
+  for(i=0;i<keys.length;i++){
+    var w=BAL[keys[i]][0], h=BAL[keys[i]][1];
+    o+='<image xlink:href="../components/huruf_balon/'+keys[i]+'.webp" width="'+w+'" height="'+h+'" transform="matrix('+sc+' 0 0 '+sc+' '+x.toFixed(2)+' '+(cy-h*sc/2).toFixed(2)+')"/>';
+    x+=w*sc+gap;
+  }
+  o+='<text x="'+x.toFixed(2)+'" y="'+(cy+fs*0.36).toFixed(2)+'" font-family="Gagalin" font-size="'+fs+'" fill="#f4f7ff" stroke="#23307a" stroke-width="3" paint-order="stroke">'+digit+'</text>';
+  return o;
+}
+function tombol(file,bw,bh,bsc,x,y){
+  return '<image xlink:href="../components/tombol/'+file+'.webp" width="'+bw+'" height="'+bh+'" transform="matrix('+bsc+' 0 0 '+bsc+' '+x.toFixed(2)+' '+y.toFixed(2)+')"/>';
+}
+window.DAFTAR_GEN=function(){
+  var o='',n;
+  for(n=0;n<8;n++){
+    var r=Math.floor(n/2), c=n%2;
+    var x=(c?555:101), y=476.2+r*201.2;
+    var v=r<2?'daftar_bab_biru_b':'daftar_bab_biru_a';
+    var bw=1224*0.3603, bh=335*0.3627;
+    o+=tombol(v,1224,335,0.3603,x,y);
+    o+=row(['B','A','B'],0.1752,14.95,x+bw/2,y+bh/2,String(n+1),100);
+  }
+  return o;
+};
+window.EKS_GEN=function(){
+  var o='',n;
+  var digits=['4','6','7'];
+  for(n=0;n<3;n++){
+    var x=237, y=571.9+n*216.25;
+    var bw=1835*0.3237, bh=502*0.3257;
+    o+=tombol('daftar_bab_biru_lebar',1835,502,0.3237,x,y);
+    o+=row(['B','A','B'],0.2453,24.72,x+bw/2,y+bh/2,digits[n],140);
+  }
+  return o;
+};
+})();
+</script>
+<script>
+/* Daftar bab: tombol, huruf "BAB", dan digit dibuat procedural (digit dengan font Gagalin). */
+(function(){
+var D={"bal":{"F":[274,382],"N":[338,386],"B":[321,398],"C":[296,400],"I_b":[197,390],"R":[314,389],"X":[305,391],"S":[301,406],"G":[296,400],"U":[324,391],"E":[267,379],"J":[272,403],"V":[324,375],"L":[270,391],"M":[392,388],"P":[321,396],"I_a":[145,384],"D":[318,379],"A":[336,382],"T":[297,380],"O":[320,389]}}, BAL=D.bal;
+function row(keys,sc,gap,cx,cy,digit,fs){
+  var wsum=0,i;
+  for(i=0;i<keys.length;i++) wsum+=BAL[keys[i]][0]*sc;
+  var dw=fs*0.6;
+  var tot=wsum+gap*keys.length+dw;
+  var x=cx-tot/2, o='';
+  for(i=0;i<keys.length;i++){
+    var w=BAL[keys[i]][0], h=BAL[keys[i]][1];
+    o+='<image xlink:href="../components/huruf_balon/'+keys[i]+'.webp" width="'+w+'" height="'+h+'" transform="matrix('+sc+' 0 0 '+sc+' '+x.toFixed(2)+' '+(cy-h*sc/2).toFixed(2)+')"/>';
+    x+=w*sc+gap;
+  }
+  o+='<text x="'+x.toFixed(2)+'" y="'+(cy+fs*0.36).toFixed(2)+'" font-family="Gagalin" font-size="'+fs+'" fill="#f4f7ff" stroke="#23307a" stroke-width="3" paint-order="stroke">'+digit+'</text>';
+  return o;
+}
+function tombol(file,bw,bh,bsc,x,y){
+  return '<image xlink:href="../components/tombol/'+file+'.webp" width="'+bw+'" height="'+bh+'" transform="matrix('+bsc+' 0 0 '+bsc+' '+x.toFixed(2)+' '+y.toFixed(2)+')"/>';
+}
+window.DAFTAR_GEN=function(){
+  var o='',n;
+  for(n=0;n<8;n++){
+    var r=Math.floor(n/2), c=n%2;
+    var x=(c?555:101), y=476.2+r*201.2;
+    var v=r<2?'daftar_bab_biru_b':'daftar_bab_biru_a';
+    var bw=1224*0.3603, bh=335*0.3627;
+    o+=tombol(v,1224,335,0.3603,x,y);
+    o+=row(['B','A','B'],0.1752,14.95,x+bw/2,y+bh/2,String(n+1),100);
+  }
+  return o;
+};
+window.EKS_GEN=function(){
+  var o='',n;
+  var digits=['4','6','7'];
+  for(n=0;n<3;n++){
+    var x=237, y=571.9+n*216.25;
+    var bw=1835*0.3237, bh=502*0.3257;
+    o+=tombol('daftar_bab_biru_lebar',1835,502,0.3237,x,y);
+    o+=row(['B','A','B'],0.2453,24.72,x+bw/2,y+bh/2,digits[n],140);
+  }
+  return o;
+};
+})();
+</script>
+<script>
+/* Daftar bab: tombol, huruf "BAB", dan digit dibuat procedural (digit dengan font Gagalin). */
+(function(){
+var D={"bal":{"F":[274,382],"N":[338,386],"B":[321,398],"C":[296,400],"I_b":[197,390],"R":[314,389],"X":[305,391],"S":[301,406],"G":[296,400],"U":[324,391],"E":[267,379],"J":[272,403],"V":[324,375],"L":[270,391],"M":[392,388],"P":[321,396],"I_a":[145,384],"D":[318,379],"A":[336,382],"T":[297,380],"O":[320,389]},"dtitle":{"rows":[{"keys":["D","A","F","T","A","R"],"cx":544.6876933333334,"cy":226.59607416666665,"sc":0.29798},{"keys":["B","_","A","_","B"],"cx":550.29966,"cy":378.1164033333334,"sc":0.2757}],"gap":20.6,"spc":29.1}}, BAL=D.bal;
+function row(keys,sc,gap,cx,cy,digit,fs){
+  var wsum=0,i;
+  for(i=0;i<keys.length;i++) wsum+=BAL[keys[i]][0]*sc;
+  var dw=fs*0.6+gap*2;
+  var tot=wsum+gap*keys.length+dw;
+  var x=cx-tot/2, o='';
+  for(i=0;i<keys.length;i++){
+    var w=BAL[keys[i]][0], h=BAL[keys[i]][1];
+    o+='<image xlink:href="../components/huruf_balon/'+keys[i]+'.webp" width="'+w+'" height="'+h+'" transform="matrix('+sc+' 0 0 '+sc+' '+x.toFixed(2)+' '+(cy-h*sc/2).toFixed(2)+')"/>';
+    x+=w*sc+gap;
+  }
+  o+='<text x="'+x.toFixed(2)+'" y="'+(cy+fs*0.36).toFixed(2)+'" font-family="Gagalin" font-size="'+fs+'" fill="#f4f7ff" stroke="#23307a" stroke-width="3" paint-order="stroke">'+digit+'</text>';
+  return o;
+}
+function tombol(file,bw,bh,bsc,x,y){
+  return '<image xlink:href="../components/tombol/'+file+'.webp" width="'+bw+'" height="'+bh+'" transform="matrix('+bsc+' 0 0 '+bsc+' '+x.toFixed(2)+' '+y.toFixed(2)+')"/>';
+}
+function barisJudul(keys,cx,cy,sc,gap,spc){
+  var tot=0,i,o='';
+  for(i=0;i<keys.length;i++){ tot+= keys[i]==='_' ? spc : BAL[keys[i]][0]*sc; if(i<keys.length-1 && keys[i]!=='_' && keys[i+1]!=='_') tot+=gap; }
+  var x=cx-tot/2;
+  for(i=0;i<keys.length;i++){
+    if(keys[i]==='_'){ x+=spc; continue; }
+    var w=BAL[keys[i]][0], h=BAL[keys[i]][1];
+    o+='<image xlink:href="../components/huruf_balon/'+keys[i]+'.webp" width="'+w+'" height="'+h+'" transform="matrix('+sc+' 0 0 '+sc+' '+x.toFixed(2)+' '+(cy-h*sc/2).toFixed(2)+')"/>';
+    x+=w*sc+(i<keys.length-1 && keys[i+1]!=='_' ? gap : 0);
+  }
+  return o;
+}
+var FONTS="@font-face{font-family:\"Gagalin\";src:url(../fonts/font_02407c3de8cc8be92c57.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+32}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_21eebde893fd123b624c.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+33}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_574b73c56717a2dccce9.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+35}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_71a833c75579a619dee3.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+50,U+61-62,U+65-67,U+69,U+6C-6F,U+72}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_907950ae2b3a9ae8047c.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+37}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_9f23d4a211113d708e82.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+34}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_b71a55f06540939ca464.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+45,U+49,U+4C,U+53,U+55-56}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_b915c3769d44765f1ccf.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+20,U+31,U+41-42}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_e17c6a553a0f50352a05.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+38}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_e9bcbbbcda87bb2cfce7.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+36}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_ef26836784e0151ee467.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+44,U+4D-4F,U+52,U+54,U+58}";
+window.DAFTAR_TITLE=function(){
+  var T=D.dtitle, o='<style>'+FONTS+'</style>';
+  for(var i=0;i<T.rows.length;i++){ var r=T.rows[i]; o+=barisJudul(r.keys,r.cx,r.cy,r.sc,T.gap,T.spc); }
+  return o;
+};
+window.DAFTAR_GEN=function(){
+  var o=window.DAFTAR_TITLE(),n;
+  for(n=0;n<8;n++){
+    var r=Math.floor(n/2), c=n%2;
+    var x=(c?555:101), y=476.2+r*201.2;
+    var v=r<2?'daftar_bab_biru_b':'daftar_bab_biru_a';
+    var bw=1224*0.3603, bh=335*0.3627;
+    o+=tombol(v,1224,335,0.3603,x,y);
+    o+=row(['B','A','B'],0.1752,14.95,x+bw/2,y+bh/2,String(n+1),100);
+  }
+  return o;
+};
+window.EKS_GEN=function(){
+  var o='<style>'+FONTS+'</style>',n;
+  var digits=['4','6','7'];
+  for(n=0;n<3;n++){
+    var x=237, y=571.9+n*216.25;
+    var bw=1835*0.3237, bh=502*0.3257;
+    o+=tombol('daftar_bab_biru_lebar',1835,502,0.3237,x,y);
+    o+=row(['B','A','B'],0.2453,24.72,x+bw/2,y+bh/2,digits[n],140);
+  }
+  return o;
+};
+})();
+</script>
+<script>
+/* Daftar bab: tombol, huruf "BAB", dan digit dibuat procedural (digit dengan font Gagalin). */
+(function(){
+var D={"bal":{"F":[274,382],"N":[338,386],"B":[321,398],"C":[296,400],"I_b":[197,390],"R":[314,389],"X":[305,391],"S":[301,406],"G":[296,400],"U":[324,391],"E":[267,379],"J":[272,403],"V":[324,375],"L":[270,391],"M":[392,388],"P":[321,396],"I_a":[145,384],"D":[318,379],"A":[336,382],"T":[297,380],"O":[320,389]},"dtitle":{"rows":[{"keys":["D","A","F","T","A","R"],"cx":544.6876933333334,"cy":226.59607416666665,"sc":0.29798},{"keys":["B","_","A","_","B"],"cx":550.29966,"cy":378.1164033333334,"sc":0.2757}],"gap":20.6,"spc":29.1}}, BAL=D.bal;
+function row(keys,sc,gap,cx,cy,digit,fs){
+  var wsum=0,i;
+  for(i=0;i<keys.length;i++) wsum+=BAL[keys[i]][0]*sc;
+  var dw=fs*0.6+gap*2;
+  var tot=wsum+gap*keys.length+dw;
+  var x=cx-tot/2, o='';
+  for(i=0;i<keys.length;i++){
+    var w=BAL[keys[i]][0], h=BAL[keys[i]][1];
+    o+='<image xlink:href="../components/huruf_balon/'+keys[i]+'.webp" width="'+w+'" height="'+h+'" transform="matrix('+sc+' 0 0 '+sc+' '+x.toFixed(2)+' '+(cy-h*sc/2).toFixed(2)+')"/>';
+    x+=w*sc+gap;
+  }
+  o+='<text x="'+(x+gap*1.6).toFixed(2)+'" y="'+(cy+fs*0.36).toFixed(2)+'" font-family="Gagalin" font-size="'+fs+'" fill="#f4f7ff" stroke="#23307a" stroke-width="3" paint-order="stroke">'+digit+'</text>';
+  return o;
+}
+function tombol(file,bw,bh,bsc,x,y){
+  return '<image xlink:href="../components/tombol/'+file+'.webp" width="'+bw+'" height="'+bh+'" transform="matrix('+bsc+' 0 0 '+bsc+' '+x.toFixed(2)+' '+y.toFixed(2)+')"/>';
+}
+function barisJudul(keys,cx,cy,sc,gap,spc){
+  var tot=0,i,o='';
+  for(i=0;i<keys.length;i++){ tot+= keys[i]==='_' ? spc : BAL[keys[i]][0]*sc; if(i<keys.length-1 && keys[i]!=='_' && keys[i+1]!=='_') tot+=gap; }
+  var x=cx-tot/2;
+  for(i=0;i<keys.length;i++){
+    if(keys[i]==='_'){ x+=spc; continue; }
+    var w=BAL[keys[i]][0], h=BAL[keys[i]][1];
+    o+='<image xlink:href="../components/huruf_balon/'+keys[i]+'.webp" width="'+w+'" height="'+h+'" transform="matrix('+sc+' 0 0 '+sc+' '+x.toFixed(2)+' '+(cy-h*sc/2).toFixed(2)+')"/>';
+    x+=w*sc+(i<keys.length-1 && keys[i+1]!=='_' ? gap : 0);
+  }
+  return o;
+}
+var FONTS="@font-face{font-family:\"Gagalin\";src:url(../fonts/font_02407c3de8cc8be92c57.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+32}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_21eebde893fd123b624c.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+33}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_574b73c56717a2dccce9.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+35}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_71a833c75579a619dee3.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+50,U+61-62,U+65-67,U+69,U+6C-6F,U+72}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_907950ae2b3a9ae8047c.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+37}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_9f23d4a211113d708e82.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+34}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_b71a55f06540939ca464.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+45,U+49,U+4C,U+53,U+55-56}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_b915c3769d44765f1ccf.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+20,U+31,U+41-42}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_e17c6a553a0f50352a05.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+38}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_e9bcbbbcda87bb2cfce7.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+36}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_ef26836784e0151ee467.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+44,U+4D-4F,U+52,U+54,U+58}";
+window.DAFTAR_TITLE=function(){
+  var T=D.dtitle, o='<style>'+FONTS+'</style>';
+  for(var i=0;i<T.rows.length;i++){ var r=T.rows[i]; o+=barisJudul(r.keys,r.cx,r.cy,r.sc,T.gap,T.spc); }
+  return o;
+};
+window.DAFTAR_GEN=function(){
+  var o=window.DAFTAR_TITLE(),n;
+  for(n=0;n<8;n++){
+    var r=Math.floor(n/2), c=n%2;
+    var x=(c?555:101), y=476.2+r*201.2;
+    var v=r<2?'daftar_bab_biru_b':'daftar_bab_biru_a';
+    var bw=1224*0.3603, bh=335*0.3627;
+    o+=tombol(v,1224,335,0.3603,x,y);
+    o+=row(['B','A','B'],0.1752,14.95,x+bw/2,y+bh/2,String(n+1),100);
+  }
+  return o;
+};
+window.EKS_GEN=function(){
+  var o='<style>'+FONTS+'</style>',n;
+  var digits=['4','6','7'];
+  for(n=0;n<3;n++){
+    var x=237, y=571.9+n*216.25;
+    var bw=1835*0.3237, bh=502*0.3257;
+    o+=tombol('daftar_bab_biru_lebar',1835,502,0.3237,x,y);
+    o+=row(['B','A','B'],0.2453,24.72,x+bw/2,y+bh/2,digits[n],140);
+  }
+  return o;
+};
+})();
+</script>
+<script>
+/* Daftar bab: tombol, huruf "BAB", dan digit dibuat procedural (digit dengan font Gagalin). */
+(function(){
+var D={"bal":{"F":[274,382],"N":[338,386],"B":[321,398],"C":[296,400],"I_b":[197,390],"R":[314,389],"X":[305,391],"S":[301,406],"G":[296,400],"U":[324,391],"E":[267,379],"J":[272,403],"V":[324,375],"L":[270,391],"M":[392,388],"P":[321,396],"I_a":[145,384],"D":[318,379],"A":[336,382],"T":[297,380],"O":[320,389]},"dtitle":{"rows":[{"keys":["D","A","F","T","A","R"],"cx":544.6876933333334,"cy":226.59607416666665,"sc":0.29798},{"keys":["B","_","A","_","B"],"cx":550.29966,"cy":378.1164033333334,"sc":0.2757}],"gap":20.6,"spc":29.1},"etitle":{"rows":[{"keys":["D","A","F","T","A","R"],"cx":549.10436,"cy":300.9727408333333,"sc":0.29798},{"keys":["B","A","B"],"cx":562.7663266666667,"cy":450.3164033333333,"sc":0.2757}],"gap":21.65,"spc":29.1}}, BAL=D.bal;
+function row(keys,sc,gap,cx,cy,digit,fs){
+  var wsum=0,i;
+  for(i=0;i<keys.length;i++) wsum+=BAL[keys[i]][0]*sc;
+  var dw=fs*0.6+gap*2;
+  var tot=wsum+gap*keys.length+dw;
+  var x=cx-tot/2, o='';
+  for(i=0;i<keys.length;i++){
+    var w=BAL[keys[i]][0], h=BAL[keys[i]][1];
+    o+='<image xlink:href="../components/huruf_balon/'+keys[i]+'.webp" width="'+w+'" height="'+h+'" transform="matrix('+sc+' 0 0 '+sc+' '+x.toFixed(2)+' '+(cy-h*sc/2).toFixed(2)+')"/>';
+    x+=w*sc+gap;
+  }
+  o+='<text x="'+(x+gap*1.6).toFixed(2)+'" y="'+(cy+fs*0.36).toFixed(2)+'" font-family="Gagalin" font-size="'+fs+'" fill="#f4f7ff" stroke="#23307a" stroke-width="3" paint-order="stroke">'+digit+'</text>';
+  return o;
+}
+function tombol(file,bw,bh,bsc,x,y){
+  return '<image xlink:href="../components/tombol/'+file+'.webp" width="'+bw+'" height="'+bh+'" transform="matrix('+bsc+' 0 0 '+bsc+' '+x.toFixed(2)+' '+y.toFixed(2)+')"/>';
+}
+function barisJudul(keys,cx,cy,sc,gap,spc){
+  var tot=0,i,o='';
+  for(i=0;i<keys.length;i++){ tot+= keys[i]==='_' ? spc : BAL[keys[i]][0]*sc; if(i<keys.length-1 && keys[i]!=='_' && keys[i+1]!=='_') tot+=gap; }
+  var x=cx-tot/2;
+  for(i=0;i<keys.length;i++){
+    if(keys[i]==='_'){ x+=spc; continue; }
+    var w=BAL[keys[i]][0], h=BAL[keys[i]][1];
+    o+='<image xlink:href="../components/huruf_balon/'+keys[i]+'.webp" width="'+w+'" height="'+h+'" transform="matrix('+sc+' 0 0 '+sc+' '+x.toFixed(2)+' '+(cy-h*sc/2).toFixed(2)+')"/>';
+    x+=w*sc+(i<keys.length-1 && keys[i+1]!=='_' ? gap : 0);
+  }
+  return o;
+}
+var FONTS="@font-face{font-family:\"Gagalin\";src:url(../fonts/font_02407c3de8cc8be92c57.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+32}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_21eebde893fd123b624c.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+33}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_574b73c56717a2dccce9.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+35}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_71a833c75579a619dee3.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+50,U+61-62,U+65-67,U+69,U+6C-6F,U+72}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_907950ae2b3a9ae8047c.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+37}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_9f23d4a211113d708e82.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+34}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_b71a55f06540939ca464.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+45,U+49,U+4C,U+53,U+55-56}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_b915c3769d44765f1ccf.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+20,U+31,U+41-42}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_e17c6a553a0f50352a05.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+38}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_e9bcbbbcda87bb2cfce7.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+36}@font-face{font-family:\"Gagalin\";src:url(../fonts/font_ef26836784e0151ee467.ttf)format(\"truetype\");font-weight:400;font-style:normal;unicode-range:U+44,U+4D-4F,U+52,U+54,U+58}";
+window.DAFTAR_TITLE=function(){
+  var T=D.dtitle, o='<style>'+FONTS+'</style>';
+  for(var i=0;i<T.rows.length;i++){ var r=T.rows[i]; o+=barisJudul(r.keys,r.cx,r.cy,r.sc,T.gap,T.spc); }
+  return o;
+};
+window.DAFTAR_GEN=function(){
+  var o=window.DAFTAR_TITLE(),n;
+  for(n=0;n<8;n++){
+    var r=Math.floor(n/2), c=n%2;
+    var x=(c?555:101), y=476.2+r*201.2;
+    var v=r<2?'daftar_bab_biru_b':'daftar_bab_biru_a';
+    var bw=1224*0.3603, bh=335*0.3627;
+    o+=tombol(v,1224,335,0.3603,x,y);
+    o+=row(['B','A','B'],0.1752,14.95,x+bw/2,y+bh/2,String(n+1),100);
+  }
+  return o;
+};
+function barisEks(){
+  var T=D.etitle, o='';
+  for(var i=0;i<T.rows.length;i++){ var r=T.rows[i]; o+=barisJudul(r.keys,r.cx,r.cy,r.sc,T.gap,T.spc); }
+  return o;
+}
+window.EKS_GEN=function(){
+  var o='<style>'+FONTS+'</style>'+barisEks(),n;
+  var digits=['4','6','7'];
+  for(n=0;n<3;n++){
+    var x=237, y=571.9+n*216.25;
+    var bw=1835*0.3237, bh=502*0.3257;
+    o+=tombol('daftar_bab_biru_lebar',1835,502,0.3237,x,y);
+    o+=row(['B','A','B'],0.2453,24.72,x+bw/2,y+bh/2,digits[n],140);
+  }
+  return o;
+};
+})();
+</script>
+<script>
+/* Dedupe: halaman eksperimen (67-70) dan bab ganjil (3,5,7) masing-masing memakai satu template. */
+(function(){
+function videoEl(page){ return ''; }
+function sampulEl(page){ var t=page.sampulTf||'matrix(.65327 0 0 .65344 172.97 433.05)'; return '<g transform="'+t+'"><image xlink:href="../components/materi/'+page.sampul+'" width="1132" height="1600" transform="matrix(1 0 0 1 -38.744 6.2592)"/></g>'; }
+var BAB_TF=["rotate(-4.39 3124.73 -5693.54)scale(.75)","rotate(-1.8 7213.7 -15317.83)scale(.75)","rotate(.78 -15696.26 38916.54)scale(.75)","rotate(2.74 -4291.12 12040.09)scale(.75)","rotate(4.54 -2476.25 7610.06)scale(.75)"];
+function babTeks(page){
+  var chars=['B','A','B',' ',String(page.nomor_bab)], o='';
+  for(var i=0;i<chars.length;i++){
+    o+='<text xml:space="preserve" fill="#fff" font-family="Gagalin" font-size="88.06" transform="'+BAB_TF[i]+'"><tspan x="0" y="87">'+chars[i]+'</tspan></text>';
+  }
+  return o;
+}
+var prev=window.TEKS_GEN;
+window.TEKS_GEN=function(key){
+  if(key==='vid') return videoEl;
+  if(key==='sampul') return sampulEl;
+  if(key==='babteks') return babTeks;
+  return prev(key);
+};
+})();
+</script>
+<script>
+window.MODUL_DATA = {
+  "meta": {
+    "judul": "Belajar Seru Bersama Alam dan Lingkungan - IPAS Kelas 3 SD/MI",
+    "lebar": 1410,
+    "tinggi": 2250,
+    "halaman_awal": 1,
+    "folder_gambar": "assets/halaman/",
+    "format_halaman": "svg",
+    "_petunjuk": [
+      "Satu halaman = satu file SVG di assets/halaman/ (latar sudah menyatu di dalamnya); komponen gambarnya ada di assets/components/.",
+      "gambar bernilai \"@materi\" atau \"@tata\" = halaman digambar procedural oleh generator di index.html, tanpa file halaman.",
+      "kotak = [x, y, lebar, tinggi] dalam piksel desain Canva (1410 x 2250).",
+      "navigasi: posisi 3 slot tombol atas (kiri/tengah/kanan) berlaku SAMA untuk semua halaman. Gambar tombol di tiap SVG digambar pada slot yang sama.",
+      "nav: tujuan tombol per halaman, mis. {\"prev\": 5, \"daftar\": 4, \"next\": 7}. Tombol yang tidak ditulis = tidak tampil. prev=kiri, daftar=tengah, next/home=kanan.",
+      "tombol: tombol khusus (menu, pilihan bab, START) dengan href = nomor halaman atau url = alamat luar.",
+      "qr.url: alamat kuis, QR dibuat otomatis dan menutup QR bawaan di dalam bingkai desain. Kosong = QR dari gambar dipakai.",
+      "tautan.url: alamat kuis yang dibuka saat kartu di layar tablet diketuk.",
+      "video.id: ID video YouTube (bagian setelah v=). Kosong = hanya gambar tanpa video.",
+      "tata.subjudul dan tata.gambar: teks pada pita dan gambar tata cara untuk halaman tata cara eksperimen (@tata).",
+      "Beberapa halaman memakai satu SVG bersama (mis. daftar.svg dipakai halaman 4, 47, 56) agar hanya dimuat sekali."
+    ]
+  },
+  "navigasi": {
+    "ukuran": 200,
+    "y": 35,
+    "slot": {
+      "kiri": 738,
+      "tengah": 957,
+      "kanan": 1175
+    },
+    "posisi": {
+      "prev": "kiri",
+      "daftar": "tengah",
+      "next": "kanan",
+      "home": "kanan"
+    },
+    "label": {
+      "prev": "Sebelumnya",
+      "daftar": "Daftar bab",
+      "next": "Selanjutnya",
+      "home": "Ke menu"
+    }
+  },
+  "templat": {
+    "evaluasi": {
+      "qr": {
+        "url": "",
+        "kotak": [
+          966.5,
+          1738,
+          251,
+          257
+        ]
+      },
+      "tautan": {
+        "url": "",
+        "label": "Buka kuis",
+        "kotak": [
+          237,
+          783,
+          960,
+          766
+        ]
+      }
+    },
+    "video": {
+      "video": {
+        "id": "",
+        "kotak": [
+          222,
+          787,
+          979,
+          549
+        ]
+      }
+    },
+    "eksperimen": {
+      "video": {
+        "id": "",
+        "kotak": [
+          225,
+          948,
+          977,
+          548
+        ]
+      }
+    }
+  },
+  "pages": [
+    {
+      "id": 1,
+      "judul": "Sampul — Yuk, Jelajah IPAS!",
+      "gambar": "assets/halaman/sampul.svg",
+      "nav": {},
+      "tombol": [
+        {
+          "label": "START",
+          "href": 3,
+          "kotak": [
+            774,
+            1136,
+            515,
+            456
+          ]
+        }
+      ],
+      "buttons": {
+        "prev": false,
+        "daftar": false,
+        "next": false,
+        "home": false
+      }
+    },
+    {
+      "id": 2,
+      "judul": "Profil pengembang",
+      "gambar": "assets/halaman/profil.svg",
+      "nav": {
+        "prev": 1,
+        "next": 3
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": false,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 3,
+      "judul": "Menu utama",
+      "gambar": "assets/halaman/menu.svg",
+      "nav": {
+        "home": 1
+      },
+      "tombol": [
+        {
+          "label": "Materi",
+          "href": 4,
+          "kotak": [
+            267,
+            429,
+            905,
+            254
+          ]
+        },
+        {
+          "label": "Evaluasi",
+          "href": 47,
+          "kotak": [
+            272,
+            719,
+            916,
+            257
+          ]
+        },
+        {
+          "label": "Tata cara experiment",
+          "href": 71,
+          "kotak": [
+            283,
+            1028,
+            905,
+            254
+          ]
+        },
+        {
+          "label": "Video pembelajaran",
+          "href": 56,
+          "kotak": [
+            279,
+            1338,
+            905,
+            254
+          ]
+        },
+        {
+          "label": "Video experiment",
+          "href": 66,
+          "kotak": [
+            267,
+            1642,
+            905,
+            254
+          ]
+        },
+        {
+          "label": "Profil pengembang",
+          "href": 2,
+          "kotak": [
+            267,
+            1946,
+            905,
+            254
+          ]
+        }
+      ],
+      "buttons": {
+        "prev": false,
+        "daftar": false,
+        "next": false,
+        "home": true
+      }
+    },
+    {
+      "id": 4,
+      "judul": "Daftar bab — Materi",
+      "gambar": "assets/halaman/daftar.svg",
+      "nav": {
+        "home": 3
+      },
+      "tombol": [
+        {
+          "label": "BAB 1",
+          "href": 5,
+          "kotak": [
+            129,
+            635,
+            588,
+            162
+          ]
+        },
+        {
+          "label": "BAB 2",
+          "href": 12,
+          "kotak": [
+            739,
+            635,
+            588,
+            162
+          ]
+        },
+        {
+          "label": "BAB 3",
+          "href": 18,
+          "kotak": [
+            136,
+            904,
+            588,
+            162
+          ]
+        },
+        {
+          "label": "BAB 4",
+          "href": 23,
+          "kotak": [
+            741,
+            904,
+            588,
+            162
+          ]
+        },
+        {
+          "label": "BAB 5",
+          "href": 28,
+          "kotak": [
+            141,
+            1170,
+            588,
+            162
+          ]
+        },
+        {
+          "label": "BAB 6",
+          "href": 33,
+          "kotak": [
+            745,
+            1164,
+            588,
+            162
+          ]
+        },
+        {
+          "label": "BAB 7",
+          "href": 38,
+          "kotak": [
+            136,
+            1440,
+            588,
+            162
+          ]
+        },
+        {
+          "label": "BAB 8",
+          "href": 43,
+          "kotak": [
+            741,
+            1440,
+            588,
+            162
+          ]
+        }
+      ],
+      "buttons": {
+        "prev": false,
+        "daftar": false,
+        "next": false,
+        "home": true
+      }
+    },
+    {
+      "id": 5,
+      "judul": "Bab 1 — Sampul bab",
+      "gambar": "assets/halaman/bab1.svg",
+      "nav": {
+        "prev": 4,
+        "daftar": 4,
+        "next": 6
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 6,
+      "judul": "Bab 1 — Materi 1",
+      "bab": 1,
+      "gambar": "@materi",
+      "materi": "bab1/1.webp",
+      "nav": {
+        "prev": 5,
+        "daftar": 4,
+        "next": 7
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 7,
+      "judul": "Bab 1 — Materi 2",
+      "bab": 1,
+      "gambar": "@materi",
+      "materi": "bab1/2.webp",
+      "nav": {
+        "prev": 6,
+        "daftar": 4,
+        "next": 8
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 8,
+      "judul": "Bab 1 — Materi 3",
+      "bab": 1,
+      "gambar": "@materi",
+      "materi": "bab1/3.webp",
+      "nav": {
+        "prev": 7,
+        "daftar": 4,
+        "next": 9
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 9,
+      "judul": "Bab 1 — Materi 4",
+      "bab": 1,
+      "gambar": "@materi",
+      "materi": "bab1/4.webp",
+      "nav": {
+        "prev": 8,
+        "daftar": 4,
+        "next": 10
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 10,
+      "judul": "Bab 1 — Rangkuman dan latihan",
+      "bab": 1,
+      "gambar": "@materi",
+      "materi": "bab1/rangkuman_latihan.webp",
+      "nav": {
+        "prev": 9,
+        "daftar": 4,
+        "next": 11
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 11,
+      "judul": "Bab 1 — Kunci jawaban",
+      "bab": 1,
+      "gambar": "@materi",
+      "materi": "bab1/rangkuman_kunci.webp",
+      "nav": {
+        "prev": 10,
+        "daftar": 4
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": false,
+        "home": false
+      }
+    },
+    {
+      "id": 12,
+      "judul": "Bab 2 — Sampul bab",
+      "gambar": "assets/halaman/bab2.svg",
+      "nav": {
+        "prev": 4,
+        "daftar": 4,
+        "next": 13
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 13,
+      "judul": "Bab 2 — Materi 1",
+      "bab": 2,
+      "gambar": "@materi",
+      "materi": "bab2/1.webp",
+      "nav": {
+        "prev": 12,
+        "daftar": 4,
+        "next": 14
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 14,
+      "judul": "Bab 2 — Materi 2",
+      "bab": 2,
+      "gambar": "@materi",
+      "materi": "bab2/2.webp",
+      "nav": {
+        "prev": 13,
+        "daftar": 4,
+        "next": 15
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 15,
+      "judul": "Bab 2 — Materi 3",
+      "bab": 2,
+      "gambar": "@materi",
+      "materi": "bab2/3.webp",
+      "nav": {
+        "prev": 14,
+        "daftar": 4,
+        "next": 16
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 16,
+      "judul": "Bab 2 — Materi 4",
+      "bab": 2,
+      "gambar": "@materi",
+      "materi": "bab2/4.webp",
+      "nav": {
+        "prev": 15,
+        "daftar": 4,
+        "next": 17
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 17,
+      "judul": "Bab 2 — Rangkuman dan kunci",
+      "bab": 2,
+      "gambar": "@materi",
+      "materi": "bab2/rangkuman_latihan.webp",
+      "nav": {
+        "prev": 16,
+        "daftar": 4
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": false,
+        "home": false
+      }
+    },
+    {
+      "id": 18,
+      "judul": "Bab 3 — Sampul bab",
+      "gambar": "assets/halaman/bab_ganjil.svg",
+      "nav": {
+        "prev": 4,
+        "daftar": 4,
+        "next": 19
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      },
+      "sampul": "bab3/sampul.webp",
+      "nomor_bab": 3,
+      "sampulTf": "matrix(.65327 0 0 .65344 172.97 433.05)"
+    },
+    {
+      "id": 19,
+      "judul": "Bab 3 — Materi 1",
+      "bab": 3,
+      "gambar": "@materi",
+      "materi": "bab3/1.webp",
+      "nav": {
+        "prev": 18,
+        "daftar": 4,
+        "next": 20
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 20,
+      "judul": "Bab 3 — Materi 2",
+      "bab": 3,
+      "gambar": "@materi",
+      "materi": "bab3/2.webp",
+      "nav": {
+        "prev": 19,
+        "daftar": 4,
+        "next": 21
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 21,
+      "judul": "Bab 3 — Materi 3",
+      "bab": 3,
+      "gambar": "@materi",
+      "materi": "bab3/3.webp",
+      "nav": {
+        "prev": 20,
+        "daftar": 4,
+        "next": 22
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 22,
+      "judul": "Bab 3 — Rangkuman dan kunci",
+      "bab": 3,
+      "gambar": "@materi",
+      "materi": "bab3/rangkuman_latihan.webp",
+      "nav": {
+        "prev": 21,
+        "daftar": 4
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": false,
+        "home": false
+      }
+    },
+    {
+      "id": 23,
+      "judul": "Bab 4 — Sampul bab",
+      "gambar": "assets/halaman/bab4.svg",
+      "nav": {
+        "prev": 4,
+        "daftar": 4,
+        "next": 24
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 24,
+      "judul": "Bab 4 — Materi 1",
+      "bab": 4,
+      "gambar": "@materi",
+      "materi": "bab4/1.webp",
+      "nav": {
+        "prev": 23,
+        "daftar": 4,
+        "next": 25
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 25,
+      "judul": "Bab 4 — Materi 2",
+      "bab": 4,
+      "gambar": "@materi",
+      "materi": "bab4/2.webp",
+      "nav": {
+        "prev": 24,
+        "daftar": 4,
+        "next": 26
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 26,
+      "judul": "Bab 4 — Materi 3",
+      "bab": 4,
+      "gambar": "@materi",
+      "materi": "bab4/3.webp",
+      "nav": {
+        "prev": 25,
+        "daftar": 4,
+        "next": 27
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 27,
+      "judul": "Bab 4 — Rangkuman dan kunci",
+      "bab": 4,
+      "gambar": "@materi",
+      "materi": "bab4/rangkuman_latihan.webp",
+      "nav": {
+        "prev": 26,
+        "daftar": 4
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": false,
+        "home": false
+      }
+    },
+    {
+      "id": 28,
+      "judul": "Bab 5 — Sampul bab",
+      "gambar": "assets/halaman/bab_ganjil.svg",
+      "nav": {
+        "prev": 4,
+        "daftar": 4,
+        "next": 29
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      },
+      "sampul": "bab5/sampul.webp",
+      "nomor_bab": 5,
+      "sampulTf": "matrix(.65327 0 0 .65344 172.97 436.95)"
+    },
+    {
+      "id": 29,
+      "judul": "Bab 5 — Materi 1",
+      "bab": 5,
+      "gambar": "@materi",
+      "materi": "bab5/1.webp",
+      "nav": {
+        "prev": 28,
+        "daftar": 4,
+        "next": 30
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 30,
+      "judul": "Bab 5 — Materi 2",
+      "bab": 5,
+      "gambar": "@materi",
+      "materi": "bab5/2.webp",
+      "nav": {
+        "prev": 29,
+        "daftar": 4,
+        "next": 31
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 31,
+      "judul": "Bab 5 — Materi 3",
+      "bab": 5,
+      "gambar": "@materi",
+      "materi": "bab5/3.webp",
+      "nav": {
+        "prev": 30,
+        "daftar": 4,
+        "next": 32
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 32,
+      "judul": "Bab 5 — Rangkuman dan kunci",
+      "bab": 5,
+      "gambar": "@materi",
+      "materi": "bab5/rangkuman_latihan.webp",
+      "nav": {
+        "prev": 31,
+        "daftar": 4
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": false,
+        "home": false
+      }
+    },
+    {
+      "id": 33,
+      "judul": "Bab 6 — Sampul bab",
+      "gambar": "assets/halaman/bab_genap.svg",
+      "nav": {
+        "prev": 4,
+        "daftar": 4,
+        "next": 34
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      },
+      "sampul": "bab6/sampul.webp",
+      "nomor_bab": 6,
+      "sampulTf": "matrix(.65327 0 0 .65344 147.66 442.31)"
+    },
+    {
+      "id": 34,
+      "judul": "Bab 6 — Materi 1",
+      "bab": 6,
+      "gambar": "@materi",
+      "materi": "bab6/1.webp",
+      "nav": {
+        "prev": 33,
+        "daftar": 4,
+        "next": 35
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 35,
+      "judul": "Bab 6 — Materi 2",
+      "bab": 6,
+      "gambar": "@materi",
+      "materi": "bab6/2.webp",
+      "nav": {
+        "prev": 34,
+        "daftar": 4,
+        "next": 36
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 36,
+      "judul": "Bab 6 — Materi 3",
+      "bab": 6,
+      "gambar": "@materi",
+      "materi": "bab6/3.webp",
+      "nav": {
+        "prev": 35,
+        "daftar": 4,
+        "next": 37
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 37,
+      "judul": "Bab 6 — Rangkuman dan kunci",
+      "bab": 6,
+      "gambar": "@materi",
+      "materi": "bab6/rangkuman_latihan.webp",
+      "nav": {
+        "prev": 36,
+        "daftar": 4
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": false,
+        "home": false
+      }
+    },
+    {
+      "id": 38,
+      "judul": "Bab 7 — Sampul bab",
+      "gambar": "assets/halaman/bab_ganjil.svg",
+      "nav": {
+        "prev": 4,
+        "daftar": 4,
+        "next": 39
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      },
+      "sampul": "bab7/sampul.webp",
+      "nomor_bab": 7,
+      "sampulTf": "matrix(.65327 0 0 .65344 170.66 433.05)"
+    },
+    {
+      "id": 39,
+      "judul": "Bab 7 — Materi 1",
+      "bab": 7,
+      "gambar": "@materi",
+      "materi": "bab7/1.webp",
+      "nav": {
+        "prev": 38,
+        "daftar": 4,
+        "next": 40
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 40,
+      "judul": "Bab 7 — Materi 2",
+      "bab": 7,
+      "gambar": "@materi",
+      "materi": "bab7/2.webp",
+      "nav": {
+        "prev": 39,
+        "daftar": 4,
+        "next": 41
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 41,
+      "judul": "Bab 7 — Materi 3",
+      "bab": 7,
+      "gambar": "@materi",
+      "materi": "bab7/3.webp",
+      "nav": {
+        "prev": 40,
+        "daftar": 4,
+        "next": 42
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 42,
+      "judul": "Bab 7 — Rangkuman dan kunci",
+      "bab": 7,
+      "gambar": "@materi",
+      "materi": "bab7/rangkuman_latihan.webp",
+      "nav": {
+        "prev": 41,
+        "daftar": 4
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": false,
+        "home": false
+      }
+    },
+    {
+      "id": 43,
+      "judul": "Bab 8 — Sampul bab",
+      "gambar": "assets/halaman/bab_genap.svg",
+      "nav": {
+        "prev": 4,
+        "daftar": 4,
+        "next": 44
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      },
+      "sampul": "bab8/sampul.webp",
+      "nomor_bab": 8,
+      "sampulTf": "matrix(.65327 0 0 .65344 153.72 437.14)"
+    },
+    {
+      "id": 44,
+      "judul": "Bab 8 — Materi 1",
+      "bab": 8,
+      "gambar": "@materi",
+      "materi": "bab8/1.webp",
+      "nav": {
+        "prev": 43,
+        "daftar": 4,
+        "next": 45
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 45,
+      "judul": "Bab 8 — Materi 2",
+      "bab": 8,
+      "gambar": "@materi",
+      "materi": "bab8/2.webp",
+      "nav": {
+        "prev": 44,
+        "daftar": 4,
+        "next": 46
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 46,
+      "judul": "Bab 8 — Rangkuman dan kunci",
+      "bab": 8,
+      "gambar": "@materi",
+      "materi": "bab8/rangkuman_latihan.webp",
+      "nav": {
+        "prev": 45,
+        "daftar": 4
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": false,
+        "home": false
+      }
+    },
+    {
+      "id": 47,
+      "judul": "Daftar bab — Evaluasi",
+      "gambar": "assets/halaman/daftar.svg",
+      "nav": {
+        "home": 3
+      },
+      "tombol": [
+        {
+          "label": "BAB 1",
+          "href": 48,
+          "kotak": [
+            129,
+            635,
+            588,
+            162
+          ]
+        },
+        {
+          "label": "BAB 2",
+          "href": 49,
+          "kotak": [
+            739,
+            635,
+            588,
+            162
+          ]
+        },
+        {
+          "label": "BAB 3",
+          "href": 50,
+          "kotak": [
+            136,
+            904,
+            588,
+            162
+          ]
+        },
+        {
+          "label": "BAB 4",
+          "href": 51,
+          "kotak": [
+            741,
+            904,
+            588,
+            162
+          ]
+        },
+        {
+          "label": "BAB 5",
+          "href": 52,
+          "kotak": [
+            141,
+            1170,
+            588,
+            162
+          ]
+        },
+        {
+          "label": "BAB 6",
+          "href": 53,
+          "kotak": [
+            745,
+            1164,
+            588,
+            162
+          ]
+        },
+        {
+          "label": "BAB 7",
+          "href": 54,
+          "kotak": [
+            136,
+            1440,
+            588,
+            162
+          ]
+        },
+        {
+          "label": "BAB 8",
+          "href": 55,
+          "kotak": [
+            741,
+            1440,
+            588,
+            162
+          ]
+        }
+      ],
+      "buttons": {
+        "prev": false,
+        "daftar": false,
+        "next": false,
+        "home": true
+      }
+    },
+    {
+      "id": 48,
+      "judul": "Evaluasi Bab 1",
+      "templat": "evaluasi",
+      "bab": 1,
+      "gambar": "assets/halaman/evaluasi.svg",
+      "nav": {
+        "daftar": 47,
+        "home": 3
+      },
+      "qr": {
+        "url": "https://quiz.zep.us/id/play/lrWOdR",
+        "kotak": [
+          966.5,
+          1738,
+          251,
+          257
+        ]
+      },
+      "tautan": {
+        "url": "https://quiz.zep.us/id/play/lrWOdR",
+        "label": "Buka kuis Bab 1",
+        "kotak": [
+          237,
+          783,
+          960,
+          766
+        ]
+      },
+      "buttons": {
+        "prev": false,
+        "daftar": true,
+        "next": false,
+        "home": true
+      }
+    },
+    {
+      "id": 49,
+      "judul": "Evaluasi Bab 2",
+      "templat": "evaluasi",
+      "bab": 2,
+      "gambar": "assets/halaman/evaluasi.svg",
+      "nav": {
+        "daftar": 47,
+        "home": 3
+      },
+      "qr": {
+        "url": "https://quiz.zep.us/id/play/lrWOno",
+        "kotak": [
+          966.5,
+          1738,
+          251,
+          257
+        ]
+      },
+      "tautan": {
+        "url": "https://quiz.zep.us/id/play/lrWOno",
+        "label": "Buka kuis Bab 2",
+        "kotak": [
+          237,
+          783,
+          960,
+          766
+        ]
+      },
+      "buttons": {
+        "prev": false,
+        "daftar": true,
+        "next": false,
+        "home": true
+      }
+    },
+    {
+      "id": 50,
+      "judul": "Evaluasi Bab 3",
+      "templat": "evaluasi",
+      "bab": 3,
+      "gambar": "assets/halaman/evaluasi.svg",
+      "nav": {
+        "daftar": 47,
+        "home": 3
+      },
+      "qr": {
+        "url": "https://quiz.zep.us/id/play/vlWOb9",
+        "kotak": [
+          966.5,
+          1738,
+          251,
+          257
+        ]
+      },
+      "tautan": {
+        "url": "https://quiz.zep.us/id/play/vlWOb9",
+        "label": "Buka kuis Bab 3",
+        "kotak": [
+          237,
+          783,
+          960,
+          766
+        ]
+      },
+      "buttons": {
+        "prev": false,
+        "daftar": true,
+        "next": false,
+        "home": true
+      }
+    },
+    {
+      "id": 51,
+      "judul": "Evaluasi Bab 4",
+      "templat": "evaluasi",
+      "bab": 4,
+      "gambar": "assets/halaman/evaluasi.svg",
+      "nav": {
+        "daftar": 47,
+        "home": 3
+      },
+      "qr": {
+        "url": "https://quiz.zep.us/id/play/xp7Pd7",
+        "kotak": [
+          966.5,
+          1738,
+          251,
+          257
+        ]
+      },
+      "tautan": {
+        "url": "https://quiz.zep.us/id/play/xp7Pd7",
+        "label": "Buka kuis Bab 4",
+        "kotak": [
+          237,
+          783,
+          960,
+          766
+        ]
+      },
+      "buttons": {
+        "prev": false,
+        "daftar": true,
+        "next": false,
+        "home": true
+      }
+    },
+    {
+      "id": 52,
+      "judul": "Evaluasi Bab 5",
+      "templat": "evaluasi",
+      "bab": 5,
+      "gambar": "assets/halaman/evaluasi.svg",
+      "nav": {
+        "daftar": 47,
+        "home": 3
+      },
+      "qr": {
+        "url": "https://quiz.zep.us/id/play/M1nYVg",
+        "kotak": [
+          966.5,
+          1738,
+          251,
+          257
+        ]
+      },
+      "tautan": {
+        "url": "https://quiz.zep.us/id/play/M1nYVg",
+        "label": "Buka kuis Bab 5",
+        "kotak": [
+          237,
+          783,
+          960,
+          766
+        ]
+      },
+      "buttons": {
+        "prev": false,
+        "daftar": true,
+        "next": false,
+        "home": true
+      }
+    },
+    {
+      "id": 53,
+      "judul": "Evaluasi Bab 6",
+      "templat": "evaluasi",
+      "bab": 6,
+      "gambar": "assets/halaman/evaluasi.svg",
+      "nav": {
+        "daftar": 47,
+        "home": 3
+      },
+      "qr": {
+        "url": "https://quiz.zep.us/id/play/z57W4m",
+        "kotak": [
+          966.5,
+          1738,
+          251,
+          257
+        ]
+      },
+      "tautan": {
+        "url": "https://quiz.zep.us/id/play/z57W4m",
+        "label": "Buka kuis Bab 6",
+        "kotak": [
+          237,
+          783,
+          960,
+          766
+        ]
+      },
+      "buttons": {
+        "prev": false,
+        "daftar": true,
+        "next": false,
+        "home": true
+      }
+    },
+    {
+      "id": 54,
+      "judul": "Evaluasi Bab 7",
+      "templat": "evaluasi",
+      "bab": 7,
+      "gambar": "assets/halaman/evaluasi.svg",
+      "nav": {
+        "daftar": 47,
+        "home": 3
+      },
+      "qr": {
+        "url": "https://quiz.zep.us/id/play/GdaWYg",
+        "kotak": [
+          966.5,
+          1738,
+          251,
+          257
+        ]
+      },
+      "tautan": {
+        "url": "https://quiz.zep.us/id/play/GdaWYg",
+        "label": "Buka kuis Bab 7",
+        "kotak": [
+          237,
+          783,
+          960,
+          766
+        ]
+      },
+      "buttons": {
+        "prev": false,
+        "daftar": true,
+        "next": false,
+        "home": true
+      }
+    },
+    {
+      "id": 55,
+      "judul": "Evaluasi Bab 8",
+      "templat": "evaluasi",
+      "bab": 8,
+      "gambar": "assets/halaman/evaluasi.svg",
+      "nav": {
+        "daftar": 47,
+        "home": 3
+      },
+      "qr": {
+        "url": "https://quiz.zep.us/id/play/NJB6kv",
+        "kotak": [
+          966.5,
+          1738,
+          251,
+          257
+        ]
+      },
+      "tautan": {
+        "url": "https://quiz.zep.us/id/play/NJB6kv",
+        "label": "Buka kuis Bab 8",
+        "kotak": [
+          237,
+          783,
+          960,
+          766
+        ]
+      },
+      "buttons": {
+        "prev": false,
+        "daftar": true,
+        "next": false,
+        "home": true
+      }
+    },
+    {
+      "id": 56,
+      "judul": "Daftar bab — Video pembelajaran",
+      "gambar": "assets/halaman/daftar.svg",
+      "nav": {
+        "home": 3
+      },
+      "tombol": [
+        {
+          "label": "BAB 1",
+          "href": 57,
+          "kotak": [
+            129,
+            635,
+            588,
+            162
+          ]
+        },
+        {
+          "label": "BAB 2",
+          "href": 58,
+          "kotak": [
+            739,
+            635,
+            588,
+            162
+          ]
+        },
+        {
+          "label": "BAB 3",
+          "href": 59,
+          "kotak": [
+            136,
+            904,
+            588,
+            162
+          ]
+        },
+        {
+          "label": "BAB 4",
+          "href": 60,
+          "kotak": [
+            741,
+            904,
+            588,
+            162
+          ]
+        },
+        {
+          "label": "BAB 5",
+          "href": 62,
+          "kotak": [
+            141,
+            1170,
+            588,
+            162
+          ]
+        },
+        {
+          "label": "BAB 6",
+          "href": 63,
+          "kotak": [
+            745,
+            1164,
+            588,
+            162
+          ]
+        },
+        {
+          "label": "BAB 7",
+          "href": 64,
+          "kotak": [
+            136,
+            1440,
+            588,
+            162
+          ]
+        },
+        {
+          "label": "BAB 8",
+          "href": 65,
+          "kotak": [
+            741,
+            1440,
+            588,
+            162
+          ]
+        }
+      ],
+      "buttons": {
+        "prev": false,
+        "daftar": false,
+        "next": false,
+        "home": true
+      }
+    },
+    {
+      "id": 57,
+      "judul": "Video pembelajaran Bab 1",
+      "templat": "video",
+      "gambar": "assets/halaman/video/57.svg",
+      "nav": {
+        "daftar": 56,
+        "home": 3
+      },
+      "video": {
+        "id": "-oLgIv7AcXE",
+        "kotak": [
+          222,
+          787,
+          979,
+          549
+        ]
+      },
+      "buttons": {
+        "prev": false,
+        "daftar": true,
+        "next": false,
+        "home": true
+      }
+    },
+    {
+      "id": 58,
+      "judul": "Video pembelajaran Bab 2",
+      "templat": "video",
+      "gambar": "assets/halaman/video/58.svg",
+      "nav": {
+        "daftar": 56,
+        "home": 3
+      },
+      "video": {
+        "id": "IuhH6e5AeCw",
+        "kotak": [
+          222,
+          787,
+          979,
+          549
+        ]
+      },
+      "buttons": {
+        "prev": false,
+        "daftar": true,
+        "next": false,
+        "home": true
+      }
+    },
+    {
+      "id": 59,
+      "judul": "Video pembelajaran Bab 3",
+      "templat": "video",
+      "gambar": "assets/halaman/video/59.svg",
+      "nav": {
+        "daftar": 56,
+        "home": 3
+      },
+      "video": {
+        "id": "vy5Y2qT6JaA",
+        "kotak": [
+          222,
+          787,
+          979,
+          549
+        ]
+      },
+      "buttons": {
+        "prev": false,
+        "daftar": true,
+        "next": false,
+        "home": true
+      }
+    },
+    {
+      "id": 60,
+      "judul": "Video pembelajaran Bab 4 (1)",
+      "templat": "video",
+      "gambar": "assets/halaman/video/60.svg",
+      "nav": {
+        "daftar": 56,
+        "next": 61
+      },
+      "video": {
+        "id": "WHP3mprNmQ8",
+        "kotak": [
+          222,
+          787,
+          979,
+          549
+        ]
+      },
+      "buttons": {
+        "prev": false,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 61,
+      "judul": "Video pembelajaran Bab 4 (2)",
+      "templat": "video",
+      "gambar": "assets/halaman/video/61.svg",
+      "nav": {
+        "prev": 60,
+        "daftar": 56,
+        "home": 3
+      },
+      "video": {
+        "id": "",
+        "kotak": [
+          222,
+          787,
+          979,
+          549
+        ]
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": false,
+        "home": true
+      }
+    },
+    {
+      "id": 62,
+      "judul": "Video pembelajaran Bab 5",
+      "templat": "video",
+      "gambar": "assets/halaman/video/62.svg",
+      "nav": {
+        "daftar": 56,
+        "home": 3
+      },
+      "video": {
+        "id": "A2wJ-JgGgcc",
+        "kotak": [
+          222,
+          787,
+          979,
+          549
+        ]
+      },
+      "buttons": {
+        "prev": false,
+        "daftar": true,
+        "next": false,
+        "home": true
+      }
+    },
+    {
+      "id": 63,
+      "judul": "Video pembelajaran Bab 6",
+      "templat": "video",
+      "gambar": "assets/halaman/video/63.svg",
+      "nav": {
+        "daftar": 56,
+        "home": 3
+      },
+      "video": {
+        "id": "r21SpxpdqIE",
+        "kotak": [
+          222,
+          787,
+          979,
+          549
+        ]
+      },
+      "buttons": {
+        "prev": false,
+        "daftar": true,
+        "next": false,
+        "home": true
+      }
+    },
+    {
+      "id": 64,
+      "judul": "Video pembelajaran Bab 7",
+      "templat": "video",
+      "gambar": "assets/halaman/video/64.svg",
+      "nav": {
+        "daftar": 56,
+        "home": 3
+      },
+      "video": {
+        "id": "DJZzFk6GOMc",
+        "kotak": [
+          222,
+          787,
+          979,
+          549
+        ]
+      },
+      "buttons": {
+        "prev": false,
+        "daftar": true,
+        "next": false,
+        "home": true
+      }
+    },
+    {
+      "id": 65,
+      "judul": "Video pembelajaran Bab 8",
+      "templat": "video",
+      "gambar": "assets/halaman/video/65.svg",
+      "nav": {
+        "daftar": 56,
+        "home": 3
+      },
+      "video": {
+        "id": "7Bz39tK5lTM",
+        "kotak": [
+          222,
+          787,
+          979,
+          549
+        ]
+      },
+      "buttons": {
+        "prev": false,
+        "daftar": true,
+        "next": false,
+        "home": true
+      }
+    },
+    {
+      "id": 66,
+      "judul": "Daftar bab — Video eksperimen",
+      "gambar": "assets/halaman/daftar_eksperimen.svg",
+      "nav": {
+        "home": 3
+      },
+      "tombol": [
+        {
+          "label": "BAB 4",
+          "href": 67,
+          "kotak": [
+            316,
+            762,
+            792,
+            218
+          ]
+        },
+        {
+          "label": "BAB 6",
+          "href": 69,
+          "kotak": [
+            316,
+            1051,
+            792,
+            218
+          ]
+        },
+        {
+          "label": "BAB 7",
+          "href": 70,
+          "kotak": [
+            316,
+            1339,
+            792,
+            218
+          ]
+        }
+      ],
+      "buttons": {
+        "prev": false,
+        "daftar": false,
+        "next": false,
+        "home": true
+      }
+    },
+    {
+      "id": 67,
+      "judul": "Video eksperimen Bab 4 (1)",
+      "templat": "eksperimen",
+      "gambar": "assets/halaman/eksperimen.svg",
+      "nav": {
+        "daftar": 66,
+        "next": 68
+      },
+      "video": {
+        "id": "k0hKwmngYAE",
+        "kotak": [
+          225,
+          948,
+          977,
+          548
+        ]
+      },
+      "buttons": {
+        "prev": false,
+        "daftar": true,
+        "next": true,
+        "home": false
+      },
+      "vid": "cuplikan_ulat_jadi_kupu_kupu.webp",
+      "vidTf": "matrix(.91614 0 0 .91426 168.56 711.3)"
+    },
+    {
+      "id": 68,
+      "judul": "Video eksperimen Bab 4 (2)",
+      "templat": "eksperimen",
+      "gambar": "assets/halaman/eksperimen.svg",
+      "nav": {
+        "prev": 67,
+        "daftar": 66,
+        "next": 69
+      },
+      "video": {
+        "id": "vGls7iYVouM",
+        "kotak": [
+          225,
+          948,
+          977,
+          548
+        ]
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      },
+      "vid": "cuplikan_eksperimen_kacang_ajaib.webp",
+      "vidTf": "matrix(.91622 0 0 .91434 168.36 713.52)"
+    },
+    {
+      "id": 69,
+      "judul": "Video eksperimen Bab 6",
+      "templat": "eksperimen",
+      "gambar": "assets/halaman/eksperimen.svg",
+      "nav": {
+        "prev": 68,
+        "daftar": 66,
+        "next": 70
+      },
+      "video": {
+        "id": "dy9AHxv3-ws",
+        "kotak": [
+          225,
+          948,
+          977,
+          548
+        ]
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      },
+      "vid": "cuplikan_eksperimen_kincir_angin_kertas.webp",
+      "vidTf": "matrix(.91752 0 0 .91564 167.84 713.23)"
+    },
+    {
+      "id": 70,
+      "judul": "Video eksperimen Bab 7",
+      "templat": "eksperimen",
+      "gambar": "assets/halaman/eksperimen.svg",
+      "nav": {
+        "prev": 69,
+        "daftar": 66,
+        "home": 3
+      },
+      "video": {
+        "id": "3uC5kX9JkNA",
+        "kotak": [
+          225,
+          948,
+          977,
+          548
+        ]
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": false,
+        "home": true
+      },
+      "vid": "cuplikan_eksperimen_non_newtonian.webp",
+      "vidTf": "matrix(.90247 0 0 .90063 165.51 692.67)"
+    },
+    {
+      "id": 71,
+      "judul": "Daftar bab — Tata cara eksperimen",
+      "gambar": "assets/halaman/daftar_eksperimen.svg",
+      "nav": {
+        "home": 3
+      },
+      "tombol": [
+        {
+          "label": "BAB 4",
+          "href": 72,
+          "kotak": [
+            316,
+            762,
+            792,
+            218
+          ]
+        },
+        {
+          "label": "BAB 6",
+          "href": 74,
+          "kotak": [
+            316,
+            1051,
+            792,
+            218
+          ]
+        },
+        {
+          "label": "BAB 7",
+          "href": 75,
+          "kotak": [
+            316,
+            1339,
+            792,
+            218
+          ]
+        }
+      ],
+      "buttons": {
+        "prev": false,
+        "daftar": false,
+        "next": false,
+        "home": true
+      }
+    },
+    {
+      "id": 72,
+      "judul": "Tata cara eksperimen Bab 4 (1)",
+      "gambar": "@tata",
+      "tata": {
+        "subjudul": "BAB 4: SIKLUS HIDUP HEWAN & TUMBUHAN DARI BIJI",
+        "gambar": "tata_cara_bab4_1_siklus_hidup.webp"
+      },
+      "nav": {
+        "daftar": 71,
+        "next": 73
+      },
+      "buttons": {
+        "prev": false,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 73,
+      "judul": "Tata cara eksperimen Bab 4 (2)",
+      "gambar": "@tata",
+      "tata": {
+        "subjudul": "BAB 4: SIKLUS HIDUP HEWAN & TUMBUHAN DARI BIJI",
+        "gambar": "tata_cara_bab4_2_siklus_hidup.webp"
+      },
+      "nav": {
+        "prev": 72,
+        "daftar": 71,
+        "next": 74
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 74,
+      "judul": "Tata cara eksperimen Bab 6",
+      "gambar": "@tata",
+      "tata": {
+        "subjudul": "BAB 6: PERUBAHAN BENTUK-BENTUK ENERGI",
+        "gambar": "tata_cara_bab6_kincir_angin.webp"
+      },
+      "nav": {
+        "prev": 73,
+        "daftar": 71,
+        "next": 75
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": true,
+        "home": false
+      }
+    },
+    {
+      "id": 75,
+      "judul": "Tata cara eksperimen Bab 7",
+      "gambar": "@tata",
+      "tata": {
+        "subjudul": "BAB 8: PERUBAHAN WUJUD ZAT",
+        "gambar": "tata_cara_bab7_obleck.webp"
+      },
+      "nav": {
+        "prev": 74,
+        "daftar": 71,
+        "home": 3
+      },
+      "buttons": {
+        "prev": true,
+        "daftar": true,
+        "next": false,
+        "home": true
+      }
+    }
+  ]
+};
+</script>
+<script>
+(function () {
+  "use strict";
+  var M = window.MODUL_DATA, META = M.meta, NAV = M.navigasi, TEMPLAT = M.templat || {};
+  var PAGES = Object.create(null);
+  M.pages.forEach(function (p) { PAGES[p.id] = p; });
+
+  var stage = document.getElementById("stage");
+  var art = document.getElementById("artwork");
+  var layer = document.getElementById("layer");
+  var kosong = document.getElementById("kosong");
+  var srTitle = document.getElementById("sr");
+  var current = null, token = 0, seq = 0;
+
+  if (/[?&]debug=1/.test(location.search)) document.body.classList.add("debug");
+
+  function box(el, k) {
+    el.style.left = (k[0] / META.lebar) * 100 + "%";
+    el.style.top = (k[1] / META.tinggi) * 100 + "%";
+    el.style.width = (k[2] / META.lebar) * 100 + "%";
+    el.style.height = (k[3] / META.tinggi) * 100 + "%";
+  }
+  function isEmpty(v) { return !v || String(v).indexOf("GANTI") === 0; }
+  function merge(a, b) { return Object.assign({}, a || {}, b || {}); }
+  function pageExists(id) { return id != null && PAGES[Number(id)] != null; }
+
+  /* ---------- sumber SVG: file halaman, atau generator procedural ---------- */
+  var TEXT = Object.create(null);
+  var VIRTUAL = new URL("assets/halaman/_gen.svg", document.baseURI).href;
+  var ABS = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
+
+  /* semua alamat relatif di dalam SVG dihitung dari lokasi file SVG-nya, bukan dari index.html */
+  function absolutize(markup, base) {
+    return markup
+      .replace(/((?:xlink:)?href=")([^"#][^"]*)"/g, function (m, a, u) {
+        return ABS.test(u) ? m : a + new URL(u, base).href + '"';
+      })
+      .replace(/url\(\s*(?!["']?#)(["']?)([^)"']+)\1\s*\)/g, function (m, q, u) {
+        return ABS.test(u) ? m : "url(" + new URL(u, base).href + ")";
+      });
+  }
+  function fileText(name) {
+    if (TEXT[name]) return TEXT[name];
+    var url = new URL(name, document.baseURI).href;
+    TEXT[name] = fetch(url).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    }).then(function (t) {
+      return absolutize(t.replace(/<\?xml[^>]*\?>/, ""), url);
+    }).catch(function (e) { delete TEXT[name]; throw e; });
+    return TEXT[name];
+  }
+
+  /* id tiap layer dibuat unik lewat awalan string, lalu markup disuntik langsung */
+  function scopeIds(markup, prefix) {
+    return markup
+      .replace(/\bid="([^"]+)"/g, function (m, id) { return 'id="' + prefix + id + '"'; })
+      .replace(/url\(\s*#([^)\s]+)\s*\)/g, function (m, id) { return "url(#" + prefix + id + ")"; })
+      .replace(/(xlink:)?href="#([^"]+)"/g, function (m, x, id) { return (x || "") + 'href="#' + prefix + id + '"'; });
+  }
+
+  /* bagian procedural yang disisipkan ke file SVG lewat <g data-gen="..."/> */
+  var GENS = {
+    "profil": function () { return window.PROFIL_GEN(); },
+    "eval:01": function (p) { return window.EVALUASI_GEN("01", p.bab); },
+    "eval:02": function (p) { return window.EVALUASI_GEN("02", p.bab); },
+    "eval:03": function (p) { return window.EVALUASI_GEN("03", p.bab); },
+    "eval:04": function (p) { return window.EVALUASI_GEN("04", p.bab); }
+  };
+  function fillSlots(text, page) {
+    return text.replace(/<g data-gen="([^"]+)"\s*\/>/g, function (m, key) {
+      var g = GENS[key] || (window.TEKS_GEN && window.TEKS_GEN(key));
+      if (!g) return "";
+      seq += 1;
+      return scopeIds(absolutize(g(page), VIRTUAL), "g" + seq + "_");
     });
-    Array.prototype.forEach.call(oldArtwork,function(el){el.style.display="none"});
-    u.insertBefore(frag,u.firstChild);
-    Array.prototype.forEach.call(oldArtwork,function(el){u.removeChild(el)});
-    var image=arts.map(function(art){return art.bg}).find(Boolean)||(background&&background.bg);
-    f.style.backgroundImage=image?'url("'+image+'")':"";
-    var preloadIds=k(page);
-    preloadIds.forEach(function(nextId){
-      var nextPage=a[nextId];
-      if(nextPage){
-        if(nextPage.background)F(nextPage.background);
-        (nextPage.layers||[nextPage.gambar]).forEach(function(file){F(file)});
+  }
+  /* satu layer = file SVG, atau "@materi" / "@tata" (digambar seluruhnya oleh generator) */
+  function layerSource(layer, page) {
+    if (layer === "@materi") return Promise.resolve(absolutize(window.MATERI_GEN(page), VIRTUAL));
+    if (layer === "@tata") return Promise.resolve(absolutize(window.TATA_GEN(page), VIRTUAL));
+    return fileText(layer).then(function (t) { return fillSlots(t, page); });
+  }
+  function layersOf(page) { return page.layers || [page.gambar]; }
+
+  /* ---------- tombol navigasi ---------- */
+  function navButtons(page) {
+    var nav = page.nav || {}, out = [];
+    ["prev", "daftar", "next", "home"].forEach(function (aksi) {
+      var to = nav[aksi];
+      if (page.buttons && page.buttons[aksi] && to != null && pageExists(to) && Number(to) !== Number(page.id)) {
+        out.push({ aksi: aksi, to: Number(to), label: NAV.label[aksi],
+                   kotak: [NAV.slot[NAV.posisi[aksi]], NAV.y, NAV.ukuran, NAV.ukuran] });
       }
     });
-    var keep=files.concat(page.background||[]).concat(preloadIds.reduce(function(list,next){var p2=a[next];return p2?list.concat(p2.layers||[p2.gambar],p2.background||[]):list},[]));
-    Object.keys(C).concat(Object.keys(W)).forEach(function(url){if(keep.indexOf(url)<0)delete C[url],delete W[url]});
+    return out;
+  }
+  function addHotspot(kotak, href, label, cls, info, target) {
+    if (!Array.isArray(kotak) || kotak.length !== 4) return null;
+    var a = document.createElement("a");
+    a.className = "hs" + (cls ? " " + cls : "");
+    a.href = href;
+    a.setAttribute("aria-label", label || "");
+    a.title = label || "";
+    a.dataset.info = info || "";
+    box(a, kotak);
+    layer.appendChild(a);
+    if (target) { a.target = "_blank"; a.rel = "noopener"; }
+    return a;
+  }
+  function addNavArt(aksi, kotak) {
+    ["btn_frame", "btn_" + aksi].forEach(function (name, idx) {
+      var img = document.createElement("img");
+      img.className = "nav-art" + (idx ? " nav-icon" : "");
+      img.alt = "";
+      img.draggable = false;
+      img.src = "assets/components/" + name + ".svg";
+      box(img, kotak);
+      layer.appendChild(img);
+    });
+  }
+  function buildOverlay(page) {
+    var tpl = TEMPLAT[page.templat] || {};
+    navButtons(page).forEach(function (b) {
+      addNavArt(b.aksi, b.kotak);
+      addHotspot(b.kotak, "#" + b.to, b.label, "bulat", b.aksi + " > " + b.to, false);
+    });
+    (page.tombol || []).forEach(function (t) {
+      if (t.url) addHotspot(t.kotak, t.url, t.label || "", "lebar", t.label || "", true);
+      else if (t.href != null) addHotspot(t.kotak, "#" + t.href, t.label || "", "lebar", (t.label || "") + " > " + t.href, false);
+    });
+    var qr = merge(tpl.qr, page.qr);
+    var qrUrl = qr.url;
+    var qrKotak = qr.kotak;
+    if (qrKotak && !isEmpty(qrUrl) && typeof qrcode === "function") {
+      try {
+        var q = qrcode(0, "M"); q.addData(qrUrl); q.make();
+        var box2 = document.createElement("div");
+        box2.id = "qrbox";
+        box(box2, qrKotak);
+        box2.style.padding = (0.06 * Math.min(qrKotak[2], qrKotak[3]) / META.lebar) * 100 + "%";
+        box2.innerHTML = q.createSvgTag({ scalable: true, margin: Math.max(1, Math.round(0.1 * q.getModuleCount())) });
+        box2.setAttribute("role", "img");
+        box2.setAttribute("aria-label", "QR code kuis");
+        layer.appendChild(box2);
+      } catch (e) { console.warn("QR gagal dibuat:", e); }
+    }
+    var tautan = merge(tpl.tautan, page.tautan);
+    if (tautan.kotak && !isEmpty(tautan.url)) addHotspot(tautan.kotak, tautan.url, tautan.label || "Buka tautan", "lebar", "tautan", true);
+    var vid = merge(tpl.video, page.video);
+    if (vid.kotak && !isEmpty(vid.id)) {
+      var vb = document.createElement("div");
+      vb.id = "vidbox";
+      box(vb, vid.kotak);
+      var fr = document.createElement("iframe");
+      fr.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(vid.id) + "?rel=0&playsinline=1";
+      fr.title = vid.label || "Video pembelajaran";
+      fr.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      fr.loading = "lazy";
+      vb.appendChild(fr);
+      layer.appendChild(vb);
+    }
+  }
 
-  }).catch(function(error){
-    if(token!==h)return;
-    u.replaceChildren();f.style.backgroundImage="";console.error("Gagal memuat SVG halaman:",files.join(", "),error);
-    c.style.display="flex";c.replaceChildren();
-    var heading=document.createElement("b"),code=document.createElement("code"),message=document.createElement("p");
-    heading.textContent="Halaman "+page.id+" belum tersedia";code.textContent=files.join(", ");message.textContent=page.judul+". Periksa file SVG halaman.";c.append(heading,code,message);
+  /* ---------- render halaman ---------- */
+  function render() {
+    var id = parseInt((location.hash || "").replace("#", ""), 10);
+    var page = PAGES[id] || PAGES[META.halaman_awal];
+    var my = ++token;
+    current = page;
+    layer.replaceChildren();
+    kosong.style.display = "none";
+    var title = "Halaman " + String(page.id).padStart(2, "0") + " - " + page.judul;
+    srTitle.textContent = title;
+    document.title = title + " | " + META.judul;
+    buildOverlay(page);
+
+    var files = layersOf(page);
+
+    Promise.all(files.map(function (f) { return layerSource(f, page); })).then(function (texts) {
+      if (my !== token) return;
+      var html = texts.map(function (t) {
+        seq += 1;
+        return '<div class="lapis">' + scopeIds(t, "s" + seq + "_") + "</div>";
+      }).join("");
+      art.innerHTML = html;
+      preloadNeighbours(page);
+    }).catch(function (err) {
+      if (my !== token) return;
+      art.replaceChildren();
+      kosong.style.display = "flex";
+      kosong.replaceChildren();
+      var b = document.createElement("b"), code = document.createElement("code"), p = document.createElement("p");
+      b.textContent = "Halaman " + page.id + " belum tersedia";
+      code.textContent = files.join(", ");
+      p.textContent = page.judul + ". Periksa file SVG halaman.";
+      kosong.append(b, code, p);
+      console.error("Gagal memuat SVG halaman:", files.join(", "), err);
+    });
+  }
+
+  /* ---------- preload: halaman berikutnya + semua gambar latar, saat idle ---------- */
+  var PRELOADED = Object.create(null);
+  function preloadImg(url) {
+    if (PRELOADED[url]) return;
+    PRELOADED[url] = true;
+    var im = new Image();
+    im.decoding = "async";
+    im.src = url;
+  }
+  function imagesIn(text) {
+    var out = [], re = /href="([^"#][^"]*\.(?:webp|png|jpe?g))"/g, m;
+    while ((m = re.exec(text))) out.push(m[1]);
+    return out;
+  }
+  function preloadPage(page) {
+    return Promise.all(layersOf(page).map(function (f) {
+      return layerSource(f, page).then(function (t) { imagesIn(t).forEach(preloadImg); }).catch(function () {});
+    }));
+  }
+  function preloadNeighbours(page) {
+    [page.nav && page.nav.next, page.nav && page.nav.prev].forEach(function (x) {
+      if (pageExists(x)) preloadPage(PAGES[Number(x)]);
+    });
+  }
+  function preloadAll() {
+    var list = M.pages.slice(), i = 0;
+    (function step() {
+      var end = Math.min(i + 6, list.length), batch = [];
+      for (; i < end; i++) batch.push(preloadPage(list[i]));
+      Promise.all(batch).then(function () {
+        if (i < list.length) (window.requestIdleCallback || function (f) { setTimeout(f, 60); })(step);
+      });
+    })();
+  }
+
+  /* ---------- navigasi lewat hash, panah keyboard, dan geser sentuh ---------- */
+  function go(aksi) {
+    if (!current) return;
+    var t = current.nav && current.nav[aksi];
+    if (pageExists(t)) location.hash = "#" + t;
+  }
+  window.addEventListener("hashchange", render);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") go("next");
+    else if (e.key === "ArrowLeft") go("prev");
   });
-}function B(e){if(s){var t=p(s,e);null!=t&&(location.hash="#"+t)}}window.addEventListener("hashchange",R),document.addEventListener("keydown",function(e){"ArrowRight"===e.key?B("next"):"ArrowLeft"===e.key&&B("prev")});var U=null,G=null;o.addEventListener("touchstart",function(e){var t=e.changedTouches[0];U=t.clientX,G=t.clientY},{passive:!0}),o.addEventListener("touchend",function(e){if(null!=U&&s){var t=e.changedTouches[0],n=t.clientX-U,r=t.clientY-G;U=null,Math.abs(n)<70||Math.abs(n)<1.6*Math.abs(r)||B(n<0?"next":"prev")}},{passive:!0}),location.hash?R():location.hash="#"+e.meta.halaman_awal}()</script> </body> </html>
+  var sx = null, sy = null;
+  stage.addEventListener("touchstart", function (e) {
+    var t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY;
+  }, { passive: true });
+  stage.addEventListener("touchend", function (e) {
+    if (sx == null || !current) return;
+    var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    sx = null;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < 1.6 * Math.abs(dy)) return;
+    go(dx < 0 ? "next" : "prev");
+  }, { passive: true });
+
+  render();
+  if (!location.hash) location.hash = "#" + META.halaman_awal;
+  preloadAll();
+})();
+</script>
+</body>
+</html>
