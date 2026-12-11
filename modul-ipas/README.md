@@ -32,6 +32,10 @@ Repo ini disajikan sebagai situs statis, jadi modul langsung bisa dibuka di:
 
 `https://nurutomo.github.io/mini-project/modul-ipas/`
 
+Unduh APK Android dari halaman GitHub Pages:
+
+`https://nurutomo.github.io/mini-project/modul-ipas/download.html`
+
 ## Uji lokal
 
 Modul memakai `fetch()` untuk memuat SVG/font, jadi harus lewat HTTP (bukan `file://`).

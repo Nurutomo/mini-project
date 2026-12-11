@@ -34,6 +34,7 @@ jobs:
       - name: Upload APK debug
         uses: actions/upload-artifact@v7
         with:
+          name: app-debug-apk
           path: modul-ipas/android/app/build/outputs/apk/debug/app-debug.apk
           archive: false
           if-no-files-found: error
@@ -72,3 +73,30 @@ jobs:
           path: modul-ipas/android/app/build/outputs/apk/release/app-release.apk
           archive: false
           if-no-files-found: error
+
+  publish-apk:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Download APK artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --name app-debug-apk --dir "$RUNNER_TEMP/apk"
+
+      - name: Publish latest APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk_path="$RUNNER_TEMP/apk/app-debug.apk"
+          if gh release view apk-latest >/dev/null 2>&1; then
+            gh release upload apk-latest "$apk_path" --clobber
+          else
+            gh release create apk-latest "$apk_path" \
+              --title "Modul IPAS APK" \
+              --notes "Latest debug APK build for Modul IPAS." \
+              --latest
+          fi
