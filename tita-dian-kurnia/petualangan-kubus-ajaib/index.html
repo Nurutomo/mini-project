@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="referrer" content="no-referrer-when-downgrade">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petualangan Kubus Ajaib - Matematika Kelas VI SD</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tone.js untuk Musik Latar & Efek Suara Game -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <!-- Google Fonts: Fredoka & Nunito (Ceria & Ramah Anak SD) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            sans: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            skyplay: '#38BDF8',
+            sunplay: '#FACC15',
+            mintplay: '#34D399',
+            coralplay: '#FB7185',
+            grapeplay: '#A78BFA',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #E0F2FE 0%, #FEF9C3 50%, #DCFCE7 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-game {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Tombol 3D Tactile ala Game Anak */
+    .btn-game {
+      transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border-bottom-width: 5px;
+    }
+    .btn-game:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.04);
+    }
+    .btn-game:active:not(:disabled) {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+    }
+    .btn-game:disabled {
+      cursor: not-allowed;
+      opacity: 0.92;
+    }
+
+    /* Animasi Kubus Mengambang */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-14px) rotate(6deg); }
+    }
+    .animate-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+
+    /* Animasi Shake saat Jawaban Salah */
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shakeWrong 0.45s ease-in-out;
+    }
+
+    /* Animasi Pop saat Jawaban Benar */
+    @keyframes popCorrect {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop {
+      animation: popCorrect 0.35s ease-out;
+    }
+
+    /* Transisi Masuk Layar */
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .screen-enter {
+      animation: slideUpFade 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Dekorasi Latar Pola Titik */
+    .bg-dots {
+      background-image: radial-gradient(#38BDF8 1.5px, transparent 1.5px);
+      background-size: 26px 26px;
+    }
+
+    /* Confetti sederhana */
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -20px;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      z-index: 60;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+  </style>
+</head>
+<body class="bg-dots text-slate-800 select-none sm:select-auto">
+
+  <!-- Dekorasi Kubus SVG Melayang di Latar -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 opacity-25">
+    <svg class="w-20 h-20 text-sky-500 absolute top-14 left-6 animate-float" viewBox="0 0 100 100" fill="none">
+      <polygon points="50,10 90,32 50,54 10,32" fill="#38BDF8"/>
+      <polygon points="10,32 50,54 50,94 10,72" fill="#0284C7"/>
+      <polygon points="90,32 50,54 50,94 90,72" fill="#7DD3FC"/>
+    </svg>
+    <svg class="w-24 h-24 text-amber-400 absolute bottom-16 right-8 animate-float" style="animation-delay: 1.5s;" viewBox="0 0 100 100" fill="none">
+      <polygon points="50,10 90,32 50,54 10,32" fill="#FACC15"/>
+      <polygon points="10,32 50,54 50,94 10,72" fill="#EAB308"/>
+      <polygon points="90,32 50,54 50,94 90,72" fill="#FEF08A"/>
+    </svg>
+    <svg class="w-16 h-16 text-emerald-400 absolute top-1/2 right-6 animate-float" style="animation-delay: 0.8s;" viewBox="0 0 100 100" fill="none">
+      <polygon points="50,10 90,32 50,54 10,32" fill="#34D399"/>
+      <polygon points="10,32 50,54 50,94 10,72" fill="#059669"/>
+      <polygon points="90,32 50,54 50,94 90,72" fill="#6EE7B7"/>
+    </svg>
+  </div>
+
+  <!-- Notifikasi Toast Pengganti alert() -->
+  <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div id="toast-content" class="bg-amber-500 text-white font-bold px-5 py-3 rounded-2xl shadow-xl border-2 border-white flex items-center gap-2 text-sm sm:text-base">
+      <span id="toast-icon">⚠️</span>
+      <span id="toast-message">Pesan notifikasi</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation / Game HUD -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-4 border-sky-200 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center text-white shadow-md border-b-4 border-indigo-700">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+            <line x1="12" y1="22.08" x2="12" y2="12"/>
+          </svg>
+        </div>
+        <div class="hidden sm:block">
+          <span class="font-game font-bold text-base sm:text-lg text-sky-700 leading-tight block">Petualangan Kubus</span>
+          <span class="text-xs font-extrabold text-amber-600 block">Matematika Kelas VI SD</span>
+        </div>
+      </div>
+
+      <!-- HUD Skor & Tombol Musik -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Timer Pengerjaan (60 menit) -->
+        <div id="hud-timer-badge" class="hidden items-center gap-1.5 bg-sky-100 border-2 border-sky-400 text-sky-800 px-3 py-1.5 rounded-2xl shadow-inner" title="Sisa waktu pengerjaan">
+          <span class="text-lg">⏱️</span>
+          <span id="hud-timer-val" class="font-game font-bold text-sm sm:text-base tabular-nums">60:00</span>
+        </div>
+
+        <!-- Badge Skor Live -->
+        <div id="hud-score-badge" class="hidden items-center gap-1.5 bg-amber-100 border-2 border-amber-400 px-3 py-1.5 rounded-2xl shadow-inner">
+          <span class="text-lg">⭐</span>
+          <span class="font-game font-bold text-amber-800 text-sm sm:text-base"><span id="hud-score-val">0</span><span class="hidden sm:inline"> Poin</span></span>
+        </div>
+
+        <!-- Tombol Musik Latar -->
+        <button id="btn-music-toggle" onclick="toggleMusic()" class="btn-game bg-emerald-400 hover:bg-emerald-500 border-emerald-600 text-white font-bold px-3 py-1.5 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5 shadow" title="Nyalakan / Matikan Musik">
+          <span id="music-icon">🎵</span>
+          <span id="music-label" class="hidden sm:inline">Musik: ON</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Bar saat Mengerjakan Soal -->
+    <div id="hud-progress-wrap" class="hidden bg-sky-100 h-2.5 w-full overflow-hidden">
+      <div id="hud-progress-bar" class="bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-500 h-full transition-all duration-500 rounded-r-full" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- Kontainer Utama Game -->
+  <main id="app-container" class="relative z-10 max-w-4xl mx-auto px-4 py-6 sm:py-8">
+    <!-- Konten layar dirender secara dinamis oleh JavaScript -->
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. DATA JSON ASESMEN LENGKAP (CP, TP, PETUNJUK, 10 PG, 5 URAIAN)
+    // =========================================================================
+    const ASESMEN_DATA = {
+      metadata: {
+        judul: "ASESMEN PEMBELAJARAN MATEMATIKA: MENGONSTRUKSI DAN MENGURAI KUBUS",
+        identitas: {
+          satuan_pendidikan: "Sekolah Dasar",
+          mata_pelajaran: "Matematika",
+          fase_kelas: "C / VI",
+          materi: "Mengonstruksi dan Mengurai Kubus",
+          bentuk_asesmen: "Tes tertulis & Tantangan Interaktif",
+          jumlah_soal: {
+            pilihan_ganda: 10,
+            uraian: 5,
+            total: 15
+          },
+          alokasi_waktu: "60 menit",
+          durasi_menit: 60
+        },
+        profil_pengembang: {
+          nama_penyusun: "Tita Dian Kurnia",
+          nim: "24206062"
+        },
+        capaian_pembelajaran: "Pada elemen Geometri Fase C, peserta didik memvisualisasikan bangun ruang dan membongkar serta menyusun bangun ruang. Dalam asesmen ini, kemampuan tersebut difokuskan pada kegiatan mengonstruksi kubus dari jaring-jaring dan mengurai kubus menjadi bentuk datar, serta menggunakan pemahaman tersebut untuk menyelesaikan masalah.",
+        tujuan_pembelajaran: [
+          "Peserta didik mampu mengidentifikasi unsur-unsur kubus, meliputi sisi, rusuk, dan titik sudut.",
+          "Peserta didik mampu menjelaskan hubungan antara kubus dan jaring-jaringnya.",
+          "Peserta didik mampu menganalisis susunan jaring-jaring yang dapat membentuk kubus.",
+          "Peserta didik mampu mengonstruksi kubus menggunakan jaring-jaring dengan tepat.",
+          "Peserta didik mampu mengurai kubus menjadi bagian-bagian penyusunnya dan menjelaskan hasil penguraiannya.",
+          "Peserta didik mampu mengevaluasi kesalahan dalam proses penyusunan dan penguraian kubus.",
+          "Peserta didik mampu merancang jaring-jaring kubus berdasarkan permasalahan yang diberikan."
+        ],
+        petunjuk_pengerjaan: [
+          "Bacalah setiap soal dengan teliti.",
+          "Untuk pilihan ganda, pilihlah satu jawaban yang paling tepat.",
+          "Untuk uraian, tuliskan jawaban secara runtut dan sertakan alasan atau langkah penyelesaian.",
+          "Periksa kembali jawaban sebelum menekan tombol kirim/lanjut (soal tidak dapat kembali ke belakang).",
+          "Waktu mengerjakan 60 menit. Timer berjalan di bagian atas layar dan tantangan berakhir otomatis saat waktu habis."
+        ],
+        pedoman_penskoran: {
+          pilihan_ganda: { jumlah: 10, skor_per_soal: 5, total_skor: 50 },
+          uraian: { jumlah: 5, skor_per_soal: 10, total_skor: 50 },
+          skor_maksimal: 100
+        }
+      },
+      soal_pilihan_ganda: [
+        {
+          nomor: 1,
+          indikator_soal: "Menentukan hubungan kubus dengan jaring-jaringnya",
+          level_kognitif: "C2 – Memahami",
+          pertanyaan: "Seorang peserta didik membongkar sebuah kotak berbentuk kubus hingga menjadi bentuk datar. Hasil pembongkaran tersebut menunjukkan beberapa bidang persegi yang saling terhubung. Kesimpulan yang tepat adalah ....",
+          pilihan: {
+            A: "Kubus terbentuk dari empat bidang persegi.",
+            B: "Kubus memiliki enam sisi berbentuk persegi yang dapat disusun menjadi jaring-jaring.",
+            C: "Kubus hanya dapat dibentuk menggunakan dua persegi.",
+            D: "Jaring-jaring kubus harus berbentuk lingkaran."
+          },
+          kunci_jawaban: "B",
+          pembahasan: "Kubus memiliki enam sisi berbentuk persegi yang dapat dibuka menjadi jaring-jaring.",
+          skor: 5
+        },
+        {
+          nomor: 2,
+          indikator_soal: "Menentukan hasil penguraian kubus",
+          level_kognitif: "C2 – Memahami",
+          pertanyaan: "Dina membuka seluruh bagian kubus dari kertas sehingga menjadi bentuk datar. Pernyataan yang benar mengenai hasil penguraian tersebut adalah ....",
+          pilihan: {
+            A: "Terbentuk enam persegi yang sama besar.",
+            B: "Terbentuk empat persegi panjang.",
+            C: "Terbentuk delapan segitiga.",
+            D: "Terbentuk dua lingkaran dan empat persegi."
+          },
+          kunci_jawaban: "A",
+          pembahasan: "Jaring-jaring kubus terdiri atas enam persegi yang sama besar.",
+          skor: 5
+        },
+        {
+          nomor: 3,
+          indikator_soal: "Menerapkan konsep ukuran sisi pada jaring-jaring kubus",
+          level_kognitif: "C3 – Menerapkan",
+          pertanyaan: "Pak Guru meminta siswa membuat kotak berbentuk kubus dengan panjang rusuk 10 cm. Sebelum merangkainya, siswa harus menggambar jaring-jaring kubus. Ukuran setiap persegi yang harus dibuat adalah ....",
+          pilihan: {
+            A: "10 cm × 5 cm",
+            B: "10 cm × 10 cm",
+            C: "10 cm × 15 cm",
+            D: "5 cm × 5 cm"
+          },
+          kunci_jawaban: "B",
+          pembahasan: "Setiap sisi kubus berukuran 10 cm × 10 cm.",
+          skor: 5
+        },
+        {
+          nomor: 4,
+          indikator_soal: "Menganalisis kesalahan dalam membuat kubus",
+          level_kognitif: "C4 – Menganalisis",
+          pertanyaan: "Raka membuat jaring-jaring kubus dari enam persegi. Setelah dipotong dan dilipat, ternyata ada dua bagian yang saling menumpuk sehingga kubus tidak dapat terbentuk dengan benar. Penyebab yang paling tepat adalah ....",
+          pilihan: {
+            A: "Ukuran semua persegi terlalu besar.",
+            B: "Susunan persegi pada jaring-jaring tidak sesuai sehingga ketika dilipat terjadi tumpang tindih.",
+            C: "Kubus tidak memiliki sisi yang sama besar.",
+            D: "Kubus hanya membutuhkan lima persegi."
+          },
+          kunci_jawaban: "B",
+          pembahasan: "Susunan jaring-jaring yang tidak tepat dapat menyebabkan sisi bertumpuk.",
+          skor: 5
+        },
+        {
+          nomor: 5,
+          indikator_soal: "Menganalisis susunan jaring-jaring kubus",
+          level_kognitif: "C4 – Menganalisis",
+          pertanyaan: "Rancangan A terdiri atas enam persegi yang disusun dan dapat dilipat tanpa bertumpuk. Rancangan B juga terdiri atas enam persegi, tetapi ketika dilipat beberapa bidang menempati posisi yang sama. Kesimpulan yang tepat adalah ....",
+          pilihan: {
+            A: "Kedua rancangan pasti menghasilkan kubus.",
+            B: "Rancangan A dapat membentuk kubus, sedangkan B tidak.",
+            C: "Rancangan B lebih tepat karena memiliki bidang bertumpuk.",
+            D: "Kedua rancangan tidak dapat membentuk kubus."
+          },
+          kunci_jawaban: "B",
+          pembahasan: "Jaring-jaring yang benar dapat dilipat tanpa bertumpuk.",
+          skor: 5
+        },
+        {
+          nomor: 6,
+          indikator_soal: "Menganalisis luas seluruh bidang setelah kubus diurai",
+          level_kognitif: "C4 – Menganalisis",
+          pertanyaan: "Sebuah kubus memiliki panjang rusuk 8 cm. Kubus tersebut diurai menjadi jaring-jaring. Seorang siswa menyatakan bahwa luas seluruh bidang hasil penguraian adalah 64 cm². Analisis yang tepat adalah ....",
+          pilihan: {
+            A: "Benar, karena kubus hanya memiliki satu sisi.",
+            B: "Benar, karena kubus memiliki enam titik sudut.",
+            C: "Salah, karena luas seluruh enam sisi kubus adalah 384 cm².",
+            D: "Salah, karena luas seluruh sisi kubus adalah 128 cm²."
+          },
+          kunci_jawaban: "C",
+          pembahasan: "Luas satu sisi = 8 × 8 = 64 cm²; luas enam sisi = 6 × 64 = 384 cm².",
+          skor: 5
+        },
+        {
+          nomor: 7,
+          indikator_soal: "Menganalisis solusi atas masalah penyusunan kubus",
+          level_kognitif: "C4 – Menganalisis",
+          pertanyaan: "Kelompok belajar telah memotong enam persegi dengan ukuran sama, tetapi belum berhasil merangkainya menjadi kubus. Langkah paling tepat untuk mengatasi masalah tersebut adalah ....",
+          pilihan: {
+            A: "Mengurangi jumlah persegi menjadi empat.",
+            B: "Memeriksa kembali susunan jaring-jaring dan garis lipatnya.",
+            C: "Mengganti semua persegi dengan lingkaran.",
+            D: "Memotong seluruh persegi menjadi dua bagian."
+          },
+          kunci_jawaban: "B",
+          pembahasan: "Susunan jaring-jaring dan garis lipatan perlu diperiksa.",
+          skor: 5
+        },
+        {
+          nomor: 8,
+          indikator_soal: "Mengevaluasi ketepatan rancangan jaring-jaring kubus",
+          level_kognitif: "C5 – Mengevaluasi",
+          pertanyaan: "Siti membuat enam persegi yang saling terhubung dan dapat dilipat menjadi kubus. Rani juga membuat enam persegi, tetapi susunannya menyebabkan beberapa sisi saling bertumpuk. Rancangan yang paling tepat digunakan adalah ....",
+          pilihan: {
+            A: "Siti, karena jaring-jaringnya dapat dilipat menjadi kubus tanpa bertumpuk.",
+            B: "Rani, karena semakin banyak bagian yang bertumpuk semakin kuat kubusnya.",
+            C: "Keduanya, karena jumlah perseginya sama.",
+            D: "Tidak keduanya, karena kubus tidak dapat dibuat dari kertas."
+          },
+          kunci_jawaban: "A",
+          pembahasan: "Rancangan Siti dapat membentuk kubus tanpa sisi bertumpuk.",
+          skor: 5
+        },
+        {
+          nomor: 9,
+          indikator_soal: "Menilai strategi terbaik dalam mengonstruksi kubus",
+          level_kognitif: "C5 – Mengevaluasi",
+          pertanyaan: "Andi ingin membuat kubus dari karton. Cara pertama adalah menggambar jaring-jaring, memotong, melipat, lalu merekatkan bagian tepinya. Cara kedua adalah menggambar satu persegi saja lalu melipatnya menjadi kubus. Strategi paling tepat adalah ....",
+          pilihan: {
+            A: "Cara pertama, karena kubus membutuhkan enam bidang persegi yang disusun menjadi jaring-jaring.",
+            B: "Cara kedua, karena satu persegi sudah cukup membentuk kubus.",
+            C: "Kedua cara sama-sama benar.",
+            D: "Tidak perlu menggunakan jaring-jaring untuk membuat kubus."
+          },
+          kunci_jawaban: "A",
+          pembahasan: "Kubus membutuhkan enam bidang persegi yang disusun sebagai jaring-jaring.",
+          skor: 5
+        },
+        {
+          nomor: 10,
+          indikator_soal: "Mengevaluasi rancangan bahan dan bentuk kubus",
+          level_kognitif: "C5 – Mengevaluasi",
+          pertanyaan: "Sebuah kelompok ingin membuat kubus dari bahan yang mudah dilipat dan dapat dibuka kembali menjadi jaring-jaring. Rancangan yang paling sesuai adalah ....",
+          pilihan: {
+            A: "Menggunakan enam persegi dengan ukuran berbeda.",
+            B: "Menggunakan enam persegi sama besar yang disambungkan dengan perekat yang dapat dibuka kembali.",
+            C: "Menggunakan empat persegi dan dua lingkaran.",
+            D: "Menggunakan satu lembar kertas berbentuk lingkaran."
+          },
+          kunci_jawaban: "B",
+          pembahasan: "Enam persegi sama besar membentuk jaring-jaring kubus; perekat yang dapat dibuka memungkinkan penguraian kembali.",
+          skor: 5
+        }
+      ],
+      soal_uraian: [
+        {
+          nomor: 11,
+          indikator_soal: "Menganalisis hubungan kubus dan jaring-jaring",
+          level_kognitif: "C4 – Menganalisis",
+          pertanyaan: "Sebuah kotak berbentuk kubus dibongkar hingga menjadi jaring-jaring. Setelah diamati, terdapat enam bidang berbentuk persegi. Analisislah hubungan antara bentuk kubus dan jaring-jaring tersebut! Mengapa keenam bidang itu dapat membentuk kembali sebuah kubus?",
+          kunci_jawaban_utama: "Kubus punya 6 sisi persegi sama besar. Jika disusun tepat dan dilipat pada garis pertemuan tanpa bertumpuk, keenamnya membentuk kubus lagi.",
+          alternatif_jawaban_cocok: [
+            {
+              tipe: "Jawaban Konseptual Lengkap",
+              isi: "Hubungan kubus dan jaring-jaring adalah hubungan antara bangun ruang (3D) dan bentangan bidang datarnya (2D). Keenam persegi dapat membentuk kembali kubus karena ukurannya sama besar (kongruen), sisi-sisinya saling terhubung pada rusuk sebagai garis lipatan, dan menempati enam posisi berbeda tanpa saling tumpang tindih."
+            },
+            {
+              tipe: "Jawaban Poin per Poin",
+              isi: "1) Hubungan: Jaring-jaring adalah hasil pembongkaran enam sisi kubus menjadi bangun datar yang menyambung. 2) Alasan: Jumlah perseginya ada enam, ukurannya sama besar, dan posisinya tersusun tepat sehingga saat dilipat tidak bertumpuk maupun berlubang."
+            },
+            {
+              tipe: "Jawaban Bahasa Siswa Sederhana",
+              isi: "Kubus tersusun dari enam persegi yang sama besar, sedangkan jaring-jaring adalah bentuk kubus yang dibuka rata. Keenam persegi bisa menjadi kubus lagi karena semuanya berukuran sama dan susunannya pas saat dilipat di garis batasnya."
+            }
+          ],
+          kata_kunci_penilaian: [
+            "6 sisi persegi sama besar",
+            "jaring-jaring bentuk datar/bentangan kubus",
+            "susunan tepat dan dilipat pada garis pertemuan",
+            "tidak bertumpuk"
+          ],
+          skor: 10
+        },
+        {
+          nomor: 12,
+          indikator_soal: "Menerapkan langkah penguraian/pengonstruksian kubus",
+          level_kognitif: "C3 – Menerapkan",
+          pertanyaan: "Ibu meminta Dika membuat sebuah kotak berbentuk kubus menggunakan karton dengan panjang rusuk 12 cm. Jelaskan langkah-langkah yang harus dilakukan Dika mulai dari menggambar jaring-jaring hingga menjadi kubus!",
+          kunci_jawaban_utama: "Gambar 6 persegi 12 cm × 12 cm membentuk jaring-jaring kubus, gunting, lipat pada garis pertemuan, lalu rekatkan tepinya.",
+          alternatif_jawaban_cocok: [
+            {
+              tipe: "Jawaban Prosedural Sistematis",
+              isi: "1. Siapkan karton, penggaris, pensil, gunting, dan lem. 2. Gambar pola jaring-jaring kubus terdiri dari 6 persegi berukuran 12 cm × 12 cm (misalnya pola 1-4-1). 3. Gunting bagian tepi luar pola. 4. Lipat setiap garis pertemuan antarpersegi hingga membentuk sudut siku-siku. 5. Rekatkan sisi-sisi tepi yang bertemu menggunakan lem hingga terbentuk kubus."
+            },
+            {
+              tipe: "Jawaban Ringkas Runtut",
+              isi: "Gambar 6 persegi berukuran 12 cm × 12 cm yang tersusun menjadi jaring-jaring kubus, gunting mengikuti garis luar, lipat semua garis pembatas antarpersegi, lalu rekatkan bagian tepinya dengan lem atau selotip sampai membentuk kubus."
+            }
+          ],
+          kata_kunci_penilaian: [
+            "6 persegi berukuran 12 cm × 12 cm",
+            "susunan jaring-jaring yang benar",
+            "memotong pola",
+            "melipat garis pertemuan",
+            "merekatkan bagian tepi"
+          ],
+          skor: 10
+        },
+        {
+          nomor: 13,
+          indikator_soal: "Menganalisis kesalahan dalam mengonstruksi kubus",
+          level_kognitif: "C4 – Menganalisis",
+          pertanyaan: "Dalam kegiatan kelompok, seorang siswa membuat jaring-jaring kubus menggunakan enam persegi. Namun, setelah dilipat, dua bidang saling bertumpuk dan bentuk kubus tidak sempurna. (a) Apa kemungkinan kesalahan yang dilakukan siswa tersebut? (b) Bagaimana cara memperbaiki jaring-jaring tersebut?",
+          kunci_jawaban_utama: "(a) Susunan persegi salah sehingga ada sisi bertumpuk. (b) Periksa pola, lalu pindahkan persegi yang bertumpuk ke sisi yang masih kosong.",
+          alternatif_jawaban_cocok: [
+            {
+              tipe: "Jawaban Analitis Detail",
+              isi: "(a) Kesalahan terjadi karena letak salah satu persegi keliru (tidak membentuk salah satu dari 11 pola jaring-jaring kubus yang sah) sehingga dua sisi menempati posisi yang sama dan satu sisi kosong. (b) Buka kembali lipatan, identifikasi persegi yang bertumpuk, lalu pindahkan posisinya ke sisi yang masih kosong (misalnya pola 1-4-1), kemudian lipat kembali."
+            },
+            {
+              tipe: "Jawaban Singkat Tepat Sasaran",
+              isi: "(a) Posisi susunan persegi pada jaring-jaringnya salah atau garis lipatannya keliru sehingga ada bagian bertumpuk. (b) Periksa ulang pola jaring-jaring, pindahkan persegi yang menumpuk ke sisi yang belum tertutup, lalu lipat kembali."
+            }
+          ],
+          kata_kunci_penilaian: [
+            "(a) susunan persegi tidak tepat / posisi salah / garis lipatan keliru",
+            "(b) memeriksa pola dan memindahkan/mengubah susunan persegi ke sisi yang kosong"
+          ],
+          skor: 10
+        },
+        {
+          nomor: 14,
+          indikator_soal: "Mengevaluasi dua rancangan jaring-jaring",
+          level_kognitif: "C5 – Mengevaluasi",
+          pertanyaan: "Perhatikan dua cara berikut: Cara A membuat enam persegi sama besar, menyusunnya menjadi jaring-jaring yang benar, kemudian melipat dan merekatkannya. Cara B membuat enam persegi dengan ukuran berbeda, kemudian menyambungkannya secara acak. Evaluasilah kedua cara tersebut! Manakah yang lebih tepat digunakan untuk menghasilkan kubus? Berikan alasanmu!",
+          kunci_jawaban_utama: "Cara A lebih tepat: 6 persegi sama besar dengan susunan jaring-jaring yang benar. Cara B salah: ukuran berbeda dan susunan acak.",
+          alternatif_jawaban_cocok: [
+            {
+              tipe: "Jawaban Evaluatif Komparatif",
+              isi: "Cara A memenuhi syarat pembentukan kubus (6 sisi persegi sama besar dan pola lipatan teratur), sedangkan Cara B salah karena ukuran sisi berbeda dan susunan acak membuat kubus tidak bisa tertutup rapat. Jadi, Cara A lebih tepat digunakan karena semua sisi kubus harus kongruen dan tersusun teratur."
+            },
+            {
+              tipe: "Jawaban Bahasa Siswa",
+              isi: "Cara A yang lebih tepat digunakan. Alasannya, semua sisi kubus harus berbentuk persegi yang ukurannya sama besar dan susunannya harus pas agar bisa dilipat tanpa bertumpuk. Cara B gagal karena ukurannya berbeda-beda dan susunannya acak."
+            }
+          ],
+          kata_kunci_penilaian: [
+            "evaluasi Cara A benar",
+            "evaluasi Cara B salah karena ukuran berbeda dan susunan acak",
+            "memilih Cara A beserta alasan"
+          ],
+          skor: 10
+        },
+        {
+          nomor: 15,
+          indikator_soal: "Merancang jaring-jaring kubus sendiri",
+          level_kognitif: "C6 – Mencipta",
+          pertanyaan: "Kamu diminta membuat sebuah kubus dari kertas karton untuk dijadikan tempat penyimpanan benda-benda kecil. (a) Rancanglah jaring-jaring kubus yang terdiri atas enam persegi sama besar pada papan kotak di bawah ini. (b) Jelaskan langkah-langkah mengonstruksi kubus dari rancangan tersebut. (c) Jelaskan bagaimana cara mengurai kembali kubus menjadi bentuk datar.",
+          kunci_jawaban_utama: "(a) Gambar 6 persegi sama besar yang membentuk jaring-jaring kubus sah. (b) Potong, lipat pada garis pertemuan, rekatkan tepi. (c) Lepas perekat dan buka lipatan hingga datar.",
+          alternatif_jawaban_cocok: [
+            {
+              tipe: "Rancangan Pola 1-4-1 + Penjelasan Lengkap",
+              isi: "(a) Rancangan jaring-jaring pola 1-4-1 (6 persegi sama besar). (b) Mengonstruksi: Gambar pola 6 persegi sama besar di karton, gunting bagian tepi luar pola, lipat setiap garis batas antarpersegi ke dalam 90°, lalu rekatkan bagian rusuk yang bertemu memakai selotip/perekat. (c) Mengurai kembali: Lepaskan perekat pada sambungan tepi secara perlahan, lalu bentangkan kembali seluruh lipatan hingga menjadi bentuk datar."
+            },
+            {
+              tipe: "Rancangan Pola 2-3-1 / 2-2-2 / 3-3 + Penjelasan Ringkas",
+              isi: "(a) Rancangan 6 persegi sama besar dengan salah satu pola valid (2-3-1, 2-2-2, atau 3-3). (b) Mengonstruksi: Gambar pola, potong tepi luar, tekuk semua garis pertemuan persegi, dan sambungkan sisi yang berdekatan dengan perekat. (c) Mengurai: Buka perekat di setiap rusuk sambungan, kemudian rebahkan kembali keenam sisi persegi menjadi jaring-jaring datar."
+            }
+          ],
+          kata_kunci_penilaian: [
+            "(a) rancangan jaring-jaring valid dengan 6 persegi sama besar",
+            "(b) langkah mengonstruksi: menggambar, memotong, melipat garis batas, merekatkan tepi",
+            "(c) langkah mengurai: melepas perekat dan membuka lipatan menjadi bidang datar"
+          ],
+          skor: 10
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 2. STATE APLIKASI & NAVIGASI SESUAI MERMAID FLOWCHART
+    //    START -> {Pilihan: Mulai -> CP | Profil Pengembang -> Identitas}
+    //    CP -> TP -> PETUNJUK -> PILIHAN_GANDA -> URAIAN -> HASIL
+    // =========================================================================
+    let gameState = {
+      screen: 'START', // 'START' | 'PROFIL' | 'CP' | 'TP' | 'PETUNJUK' | 'PG' | 'URAIAN' | 'HASIL'
+      studentName: '',
+      pgIndex: 0,
+      pgSelected: null,
+      pgScore: 0,
+      pgHistory: [], // { nomor, pertanyaan, dipilih, kunci, benar, skor, pembahasan }
+      uraianIndex: 0,
+      uraianSubmitted: false,
+      uraianLoading: false,
+      uraianEvaluation: null, // { status, skor, umpan_balik }
+      uraianScore: 0,
+      uraianHistory: [], // { nomor, pertanyaan, jawabanSiswa, gridSummary, status, skor, umpan_balik, kunci }
+      gridCells: Array(25).fill(false), // Papan 5x5 untuk soal nomor 15
+      records: [],        // catatan per soal: jawaban, status, skor, durasi (detik)
+      timeUp: false,
+      totalUsedSec: 0,
+      finishedAt: null
+    };
+
+    // =========================================================================
+    // 2b. ENDPOINT AI, TIMER 60 MENIT, STATISTIK WAKTU & EKSPOR CSV
+    // =========================================================================
+    // Panggilan AI lewat Cloudflare Worker (API key tersimpan di worker, tidak ada di halaman ini)
+    const GEMINI_PROXY_URL = "https://gemini-ai-api.nurutomo.my.id";
+
+    const DURASI_DETIK = ASESMEN_DATA.metadata.identitas.durasi_menit * 60;
+    let timerId = null;
+    let quizStartAt = 0;
+    let quizEndAt = 0;
+    let qStartAt = 0;      // waktu soal aktif mulai ditampilkan
+    let timeExpired = false;
+
+    const TIMER_STYLES = {
+      normal: ['bg-sky-100', 'border-sky-400', 'text-sky-800'],
+      warn:   ['bg-amber-100', 'border-amber-400', 'text-amber-800'],
+      danger: ['bg-rose-100', 'border-rose-500', 'text-rose-700', 'animate-pulse']
+    };
+
+    function fmtClock(sec) {
+      sec = Math.max(0, Math.round(sec));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function elapsedSec() {
+      return Math.max(0, Math.round((Date.now() - qStartAt) / 1000));
+    }
+
+    function updateTimerUI(sisa) {
+      const badge = document.getElementById('hud-timer-badge');
+      const val = document.getElementById('hud-timer-val');
+      if (!badge || !val) return;
+      val.textContent = fmtClock(sisa);
+      const level = sisa <= 300 ? 'danger' : sisa <= 600 ? 'warn' : 'normal';
+      Object.entries(TIMER_STYLES).forEach(([key, classes]) => {
+        classes.forEach(c => badge.classList.toggle(c, key === level));
+      });
+    }
+
+    function stopTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      timeExpired = false;
+      quizStartAt = Date.now();
+      quizEndAt = quizStartAt + DURASI_DETIK * 1000;
+      qStartAt = quizStartAt;
+      updateTimerUI(DURASI_DETIK);
+      timerId = setInterval(tickTimer, 500);
+    }
+
+    function tickTimer() {
+      const sisa = Math.max(0, Math.ceil((quizEndAt - Date.now()) / 1000));
+      updateTimerUI(sisa);
+      if (sisa <= 0 && !timeExpired) handleTimeUp();
+    }
+
+    function handleTimeUp() {
+      timeExpired = true;
+      stopTimer();
+      if (gameState.screen !== 'PG' && gameState.screen !== 'URAIAN') return;
+      if (gameState.uraianLoading) {
+        // Tunggu penilaian jawaban terakhir selesai, lalu otomatis ke hasil
+        showToast("Waktu habis! Menunggu penilaian jawaban terakhir...", "⏰", "bg-rose-500");
+        return;
+      }
+      finishQuiz(true);
+    }
+
+    // Lengkapi catatan untuk soal yang belum sempat dikerjakan
+    function completeRecords() {
+      const semua = [
+        ...ASESMEN_DATA.soal_pilihan_ganda.map(q => ({ q, jenis: 'Pilihan Ganda' })),
+        ...ASESMEN_DATA.soal_uraian.map(q => ({ q, jenis: 'Uraian' }))
+      ];
+      const sudah = new Set(gameState.records.map(r => r.nomor));
+      let aktif = null;
+      if (gameState.screen === 'PG' && gameState.pgSelected === null) {
+        aktif = ASESMEN_DATA.soal_pilihan_ganda[gameState.pgIndex].nomor;
+      } else if (gameState.screen === 'URAIAN' && !gameState.uraianSubmitted) {
+        aktif = ASESMEN_DATA.soal_uraian[gameState.uraianIndex].nomor;
+      }
+      semua.forEach(({ q, jenis }) => {
+        if (sudah.has(q.nomor)) return;
+        gameState.records.push({
+          nomor: q.nomor,
+          jenis,
+          level: q.level_kognitif,
+          pertanyaan: q.pertanyaan,
+          jawaban: '(tidak dijawab)',
+          kunci: jenis === 'Pilihan Ganda' ? q.kunci_jawaban : q.kunci_jawaban_utama,
+          status: 'Tidak dijawab',
+          skor: 0,
+          skorMax: q.skor,
+          detik: q.nomor === aktif ? elapsedSec() : 0
+        });
+      });
+      gameState.records.sort((a, b) => a.nomor - b.nomor);
+    }
+
+    function finishQuiz(byTimeout = false) {
+      stopTimer();
+      gameState.totalUsedSec = Math.min(DURASI_DETIK, Math.round((Date.now() - quizStartAt) / 1000));
+      gameState.finishedAt = new Date();
+      completeRecords();
+      gameState.timeUp = byTimeout;
+      gameState.screen = 'HASIL';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (byTimeout) {
+        playClick();
+        showToast("Waktu 60 menit habis! Soal yang belum dikerjakan dinilai 0.", "⏰", "bg-rose-500");
+      } else {
+        playVictory();
+        launchConfetti();
+      }
+      renderApp();
+    }
+
+    // ----- Statistik waktu per soal (grafik batang di halaman hasil) -----
+    function renderTimeStatsHTML() {
+      const recs = gameState.records;
+      if (!recs.length) return '';
+      const dijawab = recs.filter(r => r.status !== 'Tidak dijawab');
+      const totalSoal = dijawab.reduce((a, r) => a + r.detik, 0);
+      const rata = dijawab.length ? Math.round(totalSoal / dijawab.length) : 0;
+      const tercepat = dijawab.length ? dijawab.reduce((a, b) => (b.detik < a.detik ? b : a)) : null;
+      const terlama = dijawab.length ? dijawab.reduce((a, b) => (b.detik > a.detik ? b : a)) : null;
+      const maks = Math.max(1, ...recs.map(r => r.detik));
+      const avgPos = rata / maks;
+
+      const card = (label, value, sub) => `
+        <div class="bg-white rounded-xl p-3 border border-sky-200 text-center">
+          <div class="text-[11px] font-extrabold text-slate-500 uppercase">${label}</div>
+          <div class="font-game font-bold text-xl text-sky-700 tabular-nums">${value}</div>
+          <div class="text-[11px] font-bold text-slate-400">${sub}</div>
+        </div>`;
+
+      return `
+        <div class="text-left bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 sm:p-5 mb-7">
+          <h3 class="font-game font-bold text-lg text-sky-900 mb-3 flex items-center gap-2">
+            <span>⏱️</span> Statistik Waktu Pengerjaan
+          </h3>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
+            ${card('Total Waktu', fmtClock(gameState.totalUsedSec), 'dari ' + fmtClock(DURASI_DETIK))}
+            ${card('Rata-rata', fmtClock(rata), 'per soal')}
+            ${card('Tercepat', tercepat ? fmtClock(tercepat.detik) : '-', tercepat ? 'Soal No. ' + tercepat.nomor : '')}
+            ${card('Terlama', terlama ? fmtClock(terlama.detik) : '-', terlama ? 'Soal No. ' + terlama.nomor : '')}
+          </div>
+
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] sm:text-xs font-extrabold text-slate-600 mb-2">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-400 inline-block"></span>Pilihan Ganda</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-purple-500 inline-block"></span>Uraian</span>
+            ${dijawab.length ? `<span class="inline-flex items-center gap-1.5"><span class="w-0 h-3 border-l-2 border-dashed border-amber-500 inline-block"></span>Rata-rata (${fmtClock(rata)})</span>` : ''}
+          </div>
+
+          <div class="relative space-y-1.5" role="img" aria-label="Grafik waktu pengerjaan tiap soal">
+            ${dijawab.length ? `<div class="absolute top-0 bottom-0 border-l-2 border-dashed border-amber-500 pointer-events-none z-10" style="left: calc(3.5rem + (100% - 7rem) * ${avgPos.toFixed(4)});"></div>` : ''}
+            ${recs.map(r => {
+              const w = r.detik > 0 ? Math.max(2, (r.detik / maks) * 100) : 0;
+              const warna = r.jenis === 'Uraian' ? 'bg-purple-500' : 'bg-sky-400';
+              return `
+                <div class="flex items-center gap-2 text-xs sm:text-sm">
+                  <span class="w-12 flex-shrink-0 text-right font-extrabold ${r.status === 'Tidak dijawab' ? 'text-slate-400' : 'text-slate-600'}">No. ${r.nomor}</span>
+                  <div class="flex-1 bg-white border border-slate-200 rounded-full h-5 overflow-hidden">
+                    <div class="${warna} h-full rounded-full" style="width: ${w}%"></div>
+                  </div>
+                  <span class="w-12 flex-shrink-0 font-game font-bold tabular-nums ${r.status === 'Tidak dijawab' ? 'text-slate-400' : 'text-slate-700'}">${r.status === 'Tidak dijawab' && r.detik === 0 ? '-' : fmtClock(r.detik)}</span>
+                </div>`;
+            }).join('')}
+          </div>
+          <p class="mt-3 text-[11px] sm:text-xs font-bold text-slate-500">
+            Waktu dihitung sejak soal tampil sampai jawaban dikirim (waktu membaca pembahasan dan menunggu penilaian AI tidak dihitung).
+          </p>
+        </div>
+      `;
+    }
+
+    // ----- Ekspor hasil ke CSV -----
+    function csvCell(v) {
+      if (typeof v === 'number') return String(v);
+      let s = String(v ?? '');
+      // Cegah formula injection saat dibuka di Excel/Sheets
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+
+    function pad2(n) { return String(n).padStart(2, '0'); }
+
+    function exportResultCSV() {
+      playClick();
+      const when = gameState.finishedAt || new Date();
+      const waktu = `${when.getFullYear()}-${pad2(when.getMonth() + 1)}-${pad2(when.getDate())} ${pad2(when.getHours())}:${pad2(when.getMinutes())}:${pad2(when.getSeconds())}`;
+      const nama = gameState.studentName || 'Petualang Hebat';
+
+      const header = ['Nama Siswa', 'Waktu Selesai', 'No Soal', 'Jenis Soal', 'Level Kognitif', 'Jawaban Siswa', 'Kunci Jawaban', 'Status', 'Skor', 'Skor Maksimal', 'Durasi (detik)', 'Durasi (mm:ss)'];
+      const rows = gameState.records.map(r => [
+        nama, waktu, r.nomor, r.jenis, r.level, r.jawaban, r.kunci, r.status, r.skor, r.skorMax, r.detik, fmtClock(r.detik)
+      ]);
+      const csv = [header, ...rows].map(row => row.map(csvCell).join(',')).join('\r\n');
+
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeName = nama.replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '') || 'siswa';
+      a.href = url;
+      a.download = `hasil_kubus_ajaib_${safeName}_${when.getFullYear()}${pad2(when.getMonth() + 1)}${pad2(when.getDate())}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast("Hasil diekspor ke berkas CSV.", "📥", "bg-emerald-500");
+    }
+
+    // =========================================================================
+    // 3. SISTEM AUDIO CERIA (TONE.JS - MUSIK LATAR & EFEK SUARA)
+    // =========================================================================
+    let musicEnabled = true;
+    let audioInitialized = false;
+    let bgmLoop = null;
+    let bgmSynth = null;
+    let sfxSynth = null;
+
+    async function initAudio() {
+      if (audioInitialized) return;
+      try {
+        await Tone.start();
+        // Synth Marimba/Kalimba lembut untuk musik latar anak SD
+        bgmSynth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: "triangle" },
+          envelope: { attack: 0.03, decay: 0.25, sustain: 0.15, release: 0.6 },
+          volume: -18
+        }).toDestination();
+
+        // Synth ceria untuk efek suara
+        sfxSynth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: "sine" },
+          envelope: { attack: 0.01, decay: 0.2, sustain: 0.1, release: 0.4 },
+          volume: -8
+        }).toDestination();
+
+        // Melodi pentatonik ceria ala game petualangan edukasi
+        const melodyNotes = [
+          "C5", "E5", "G5", "E5", "A5", "G5", "E5", null,
+          "D5", "F5", "A5", "F5", "G5", "E5", "C5", null,
+          "C5", "E5", "G5", "C6", "B5", "G5", "E5", null,
+          "F5", "A5", "G5", "E5", "D5", "E5", "C5", null
+        ];
+        let step = 0;
+
+        bgmLoop = new Tone.Loop((time) => {
+          if (!musicEnabled) return;
+          const note = melodyNotes[step % melodyNotes.length];
+          if (note && bgmSynth) {
+            bgmSynth.triggerAttackRelease(note, "8n", time);
+          }
+          step++;
+        }, "4n");
+
+        Tone.Transport.bpm.value = 116;
+        bgmLoop.start(0);
+        if (musicEnabled) {
+          Tone.Transport.start();
+        }
+        audioInitialized = true;
+      } catch (e) {
+        // Abaikan jika browser memblokir audio sebelum interaksi penuh
+      }
+    }
+
+    function toggleMusic() {
+      initAudio();
+      musicEnabled = !musicEnabled;
+      const iconEl = document.getElementById('music-icon');
+      const labelEl = document.getElementById('music-label');
+      const btnEl = document.getElementById('btn-music-toggle');
+
+      if (musicEnabled) {
+        iconEl.textContent = '🎵';
+        labelEl.textContent = 'Musik: ON';
+        btnEl.classList.remove('bg-slate-400', 'border-slate-600');
+        btnEl.classList.add('bg-emerald-400', 'border-emerald-600');
+        if (audioInitialized) Tone.Transport.start();
+        playClick();
+      } else {
+        iconEl.textContent = '🔇';
+        labelEl.textContent = 'Musik: OFF';
+        btnEl.classList.remove('bg-emerald-400', 'border-emerald-600');
+        btnEl.classList.add('bg-slate-400', 'border-slate-600');
+        if (audioInitialized) Tone.Transport.pause();
+      }
+    }
+
+    function playClick() {
+      initAudio();
+      if (!musicEnabled || !sfxSynth) return;
+      try {
+        sfxSynth.triggerAttackRelease("G5", "16n");
+      } catch (e) {}
+    }
+
+    function playCorrect() {
+      initAudio();
+      if (!musicEnabled || !sfxSynth) return;
+      try {
+        const now = Tone.now();
+        sfxSynth.triggerAttackRelease("C5", "16n", now);
+        sfxSynth.triggerAttackRelease("E5", "16n", now + 0.08);
+        sfxSynth.triggerAttackRelease("G5", "16n", now + 0.16);
+        sfxSynth.triggerAttackRelease("C6", "8n", now + 0.24);
+      } catch (e) {}
+    }
+
+    function playWrong() {
+      initAudio();
+      if (!musicEnabled || !sfxSynth) return;
+      try {
+        const now = Tone.now();
+        sfxSynth.triggerAttackRelease("E4", "8n", now);
+        sfxSynth.triggerAttackRelease("C4", "4n", now + 0.14);
+      } catch (e) {}
+    }
+
+    function playVictory() {
+      initAudio();
+      if (!musicEnabled || !sfxSynth) return;
+      try {
+        const now = Tone.now();
+        sfxSynth.triggerAttackRelease("C5", "16n", now);
+        sfxSynth.triggerAttackRelease("E5", "16n", now + 0.1);
+        sfxSynth.triggerAttackRelease("G5", "16n", now + 0.2);
+        sfxSynth.triggerAttackRelease("C6", "4n", now + 0.3);
+        sfxSynth.triggerAttackRelease(["E5", "G5", "C6"], "2n", now + 0.5);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. NOTIFIKASI TOAST (PENGGANTI ALERT) & CONFETTI
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(msg, icon = "⚠️", bgClass = "bg-amber-500") {
+      const box = document.getElementById('toast-box');
+      const content = document.getElementById('toast-content');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-message').textContent = msg;
+
+      content.className = `${bgClass} text-white font-bold px-5 py-3 rounded-2xl shadow-xl border-2 border-white flex items-center gap-2 text-sm sm:text-base`;
+      box.classList.remove('hidden');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3200);
+    }
+
+    function launchConfetti() {
+      const colors = ['#38BDF8', '#FACC15', '#34D399', '#FB7185', '#A78BFA', '#FB923C'];
+      for (let i = 0; i < 45; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (Math.random() * 2 + 2.2) + 's';
+        piece.style.animationDelay = (Math.random() * 0.6) + 's';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4500);
+      }
+    }
+
+    // =========================================================================
+    // 5. VALIDATOR JARING-JARING KUBUS INTERAKTIF (UNTUK SOAL NO. 15)
+    //    Mensimulasikan pelipatan 3D di atas grid 5x5 untuk mengecek apakah 6 sel
+    //    membentuk kubus 6 sisi yang sah tanpa bertumpuk!
+    // =========================================================================
+    function validateCubeNet(cells) {
+      const activeIndices = [];
+      cells.forEach((val, idx) => { if (val) activeIndices.push(idx); });
+      if (activeIndices.length !== 6) {
+        return {
+          valid: false,
+          count: activeIndices.length,
+          message: `Baru terpilih ${activeIndices.length} persegi (harus tepat 6 persegi saling terhubung).`
+        };
+      }
+
+      // Simulasi pelipatan 3D menggunakan vektor normal & orientasi lokal (up, right)
+      // Setiap persegi dimulai pada posisi grid (r, c)
+      const coords = activeIndices.map(idx => ({ r: Math.floor(idx / 5), c: idx % 5 }));
+      const visited = new Set();
+      const faceNormals = new Set();
+
+      // Vektor helper
+      const cross = (a, b) => [
+        a[1]*b[2] - a[2]*b[1],
+        a[2]*b[0] - a[0]*b[2],
+        a[0]*b[1] - a[1]*b[0]
+      ];
+      const neg = (a) => [-a[0], -a[1], -a[2]];
+
+      // Mulai BFS dari persegi pertama: normal = [0,0,-1] (alas), up = [0,1,0], right = [1,0,0]
+      const queue = [{
+        idx: 0,
+        normal: [0, 0, -1],
+        up: [0, 1, 0],
+        right: [1, 0, 0]
+      }];
+      visited.add(0);
+
+      while (queue.length > 0) {
+        const curr = queue.shift();
+        faceNormals.add(curr.normal.join(','));
+        const { r, c } = coords[curr.idx];
+
+        // Cek 4 tetangga ortogonal
+        const dirs = [
+          { dr: -1, dc: 0, type: 'UP' },
+          { dr: 1, dc: 0, type: 'DOWN' },
+          { dr: 0, dc: -1, type: 'LEFT' },
+          { dr: 0, dc: 1, type: 'RIGHT' }
+        ];
+
+        for (const d of dirs) {
+          const nr = r + d.dr;
+          const nc = c + d.dc;
+          const nextIdx = coords.findIndex(pt => pt.r === nr && pt.c === nc);
+          if (nextIdx !== -1 && !visited.has(nextIdx)) {
+            visited.add(nextIdx);
+            let nextNormal, nextUp, nextRight;
+            if (d.type === 'UP') {
+              // Lipat ke atas 90 derajat: normal baru = up, up baru = -normal
+              nextNormal = curr.up;
+              nextUp = neg(curr.normal);
+              nextRight = curr.right;
+            } else if (d.type === 'DOWN') {
+              nextNormal = neg(curr.up);
+              nextUp = curr.normal;
+              nextRight = curr.right;
+            } else if (d.type === 'RIGHT') {
+              nextNormal = curr.right;
+              nextUp = curr.up;
+              nextRight = neg(curr.normal);
+            } else {
+              nextNormal = neg(curr.right);
+              nextUp = curr.up;
+              nextRight = curr.normal;
+            }
+            queue.push({ idx: nextIdx, normal: nextNormal, up: nextUp, right: nextRight });
+          }
+        }
+      }
+
+      if (visited.size !== 6) {
+        return {
+          valid: false,
+          count: 6,
+          message: "Keenam persegi belum saling terhubung semua pada sisinya!"
+        };
+      }
+
+      if (faceNormals.size === 6) {
+        return {
+          valid: true,
+          count: 6,
+          message: "Hebat! Susunan 6 persegi ini membentuk jaring-jaring kubus yang SAH (tidak bertumpuk)!"
+        };
+      } else {
+        return {
+          valid: false,
+          count: 6,
+          message: `Ada sisi yang saling bertumpuk saat dilipat (hanya menutup ${faceNormals.size} dari 6 sisi kubus). Coba geser salah satu persegi!`
+        };
+      }
+    }
+
+    function toggleGridCell(idx) {
+      if (gameState.uraianSubmitted) return;
+      playClick();
+      const activeCount = gameState.gridCells.filter(Boolean).length;
+      if (!gameState.gridCells[idx] && activeCount >= 6) {
+        showToast("Maksimal 6 persegi untuk membuat jaring-jaring kubus! Klik kotak berwarna untuk menghapus.", "🟦", "bg-sky-500");
+        return;
+      }
+      gameState.gridCells[idx] = !gameState.gridCells[idx];
+      renderApp();
+    }
+
+    function clearGridCells() {
+      if (gameState.uraianSubmitted) return;
+      playClick();
+      gameState.gridCells = Array(25).fill(false);
+      renderApp();
+    }
+
+    // =========================================================================
+    // 6. INTEGRASI GEMINI AI UNTUK PENILAIAN JAWABAN URAIAN
+    // =========================================================================
+    async function evaluateEssayWithAI(questionObj, studentAnswer, extraGridInfo = "") {
+      // Lewat Cloudflare Worker: tanpa API key dan tanpa path tambahan (key & model diatur di worker)
+      const apiUrl = GEMINI_PROXY_URL;
+
+      const systemPrompt = `Kamu adalah Guru Matematika Sekolah Dasar (Kelas VI) yang ramah, ceria, dan objektif.
+Tugasmu adalah memeriksa jawaban uraian siswa tentang materi "Mengonstruksi dan Mengurai Kubus" dengan membandingkan jawaban siswa terhadap Kunci Jawaban Utama, Alternatif Jawaban yang Cocok, dan Kata Kunci Penilaian.
+
+Aturan Penilaian:
+- Jika jawaban siswa menangkap inti konsep dengan benar (meski menggunakan bahasa anak SD yang sederhana), berikan status "BENAR" dan skor 10 (atau 8 jika ada detail kecil yang kurang).
+- Jika jawaban siswa hanya benar sebagian (misalnya baru menjawab bagian (a) saja dari soal bercabang, atau penjelasannya kurang lengkap), berikan status "SEBAGIAN_BENAR" dan skor 6 atau 4.
+- Jika jawaban siswa keliru, melenceng dari konsep kubus/jaring-jaring, atau asal-asalan, berikan status "SALAH" dan skor 2 atau 0.
+- Berikan umpan balik (umpan_balik) dalam bahasa Indonesia yang hangat, menyemangati anak SD (maksimal 2-3 kalimat), jelaskan poin yang sudah bagus atau apa yang perlu dilengkapi.`;
+
+      const userPrompt = `Pertanyaan Soal No. ${questionObj.nomor}:
+"${questionObj.pertanyaan}"
+
+Kunci Jawaban Utama:
+"${questionObj.kunci_jawaban_utama}"
+
+Alternatif Jawaban yang Cocok:
+${questionObj.alternatif_jawaban_cocok.map((alt, i) => `${i + 1}. (${alt.tipe}): ${alt.isi}`).join('\n')}
+
+Kata Kunci Penilaian:
+${questionObj.kata_kunci_penilaian.join(', ')}
+
+Jawaban Siswa:
+"${studentAnswer}"
+${extraGridInfo ? `\nHasil Rancangan Papan Jaring-Jaring Siswa:\n${extraGridInfo}` : ''}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: {
+          parts: [{ text: systemPrompt }]
+        },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              status: {
+                type: "STRING",
+                enum: ["BENAR", "SEBAGIAN_BENAR", "SALAH"]
+              },
+              skor: {
+                type: "INTEGER"
+              },
+              umpan_balik: {
+                type: "STRING"
+              }
+            },
+            required: ["status", "skor", "umpan_balik"]
+          }
+        }
+      };
+
+      // Exponential backoff retry (1s, 2s, 4s) tanpa console.error
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const result = await response.json();
+          const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) throw new Error("Empty AI response");
+
+          const parsed = JSON.parse(rawText);
+          const validSkor = Math.max(0, Math.min(10, Number(parsed.skor) || 0));
+          return {
+            status: parsed.status || (validSkor >= 8 ? "BENAR" : validSkor >= 4 ? "SEBAGIAN_BENAR" : "SALAH"),
+            skor: validSkor,
+            umpan_balik: parsed.umpan_balik || "Terima kasih sudah berusaha menjawab dengan baik!"
+          };
+        } catch (err) {
+          if (attempt < delays.length) {
+            await new Promise(res => setTimeout(res, delays[attempt]));
+          } else {
+            // Fallback lokal cerdas jika API tidak dapat dijangkau
+            return fallbackLocalEvaluation(questionObj, studentAnswer, extraGridInfo);
+          }
+        }
+      }
+    }
+
+    function fallbackLocalEvaluation(questionObj, studentAnswer, extraGridInfo) {
+      const text = (studentAnswer + " " + extraGridInfo).toLowerCase();
+      const keywords = ["persegi", "enam", "6", "lipat", "potong", "gunting", "rekat", "lem", "susun", "bertumpuk", "datar", "12", "cara a", "sama besar", "sah"];
+      let matchCount = 0;
+      keywords.forEach(kw => {
+        if (text.includes(kw)) matchCount++;
+      });
+
+      if (matchCount >= 3 && studentAnswer.trim().length >= 20) {
+        return {
+          status: "BENAR",
+          skor: 10,
+          umpan_balik: "Hebat sekali! Jawabanmu sudah memuat konsep utama tentang sifat dan langkah penyusunan jaring-jaring kubus dengan tepat."
+        };
+      } else if (matchCount >= 1 && studentAnswer.trim().length >= 10) {
+        return {
+          status: "SEBAGIAN_BENAR",
+          skor: 6,
+          umpan_balik: "Bagus! Sebagian konsep sudah benar, yuk bandingkan dengan kunci jawaban di bawah agar penjelasanmu makin lengkap."
+        };
+      } else {
+        return {
+          status: "SALAH",
+          skor: 2,
+          umpan_balik: "Tetap semangat ya! Jawabanmu masih kurang tepat. Perhatikan kunci jawaban dan contoh penjelasan di bawah ini untuk belajar."
+        };
+      }
+    }
+
+    // =========================================================================
+    // 7. AKSI GAME & PERPINDAHAN LAYAR (FORWARD-ONLY UNTUK SOAL)
+    // =========================================================================
+    function goToScreen(nextScreen) {
+      playClick();
+      if (gameState.screen === 'START') {
+        const nameInput = document.getElementById('input-student-name');
+        if (nameInput) {
+          gameState.studentName = nameInput.value.trim();
+        }
+      }
+      gameState.screen = nextScreen;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+    }
+
+    function startQuiz() {
+      playClick();
+      gameState.pgIndex = 0;
+      gameState.pgSelected = null;
+      gameState.pgScore = 0;
+      gameState.pgHistory = [];
+      gameState.uraianIndex = 0;
+      gameState.uraianSubmitted = false;
+      gameState.uraianLoading = false;
+      gameState.uraianEvaluation = null;
+      gameState.uraianScore = 0;
+      gameState.uraianHistory = [];
+      gameState.gridCells = Array(25).fill(false);
+      gameState.records = [];
+      gameState.timeUp = false;
+      gameState.totalUsedSec = 0;
+      gameState.finishedAt = null;
+      gameState.screen = 'PG';
+      startTimer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+    }
+
+    function selectPGOption(optionKey) {
+      // Cegah klik ulang jika sudah dijawab
+      if (gameState.pgSelected !== null) return;
+
+      const currentQ = ASESMEN_DATA.soal_pilihan_ganda[gameState.pgIndex];
+      const isCorrect = optionKey === currentQ.kunci_jawaban;
+      gameState.pgSelected = optionKey;
+
+      const earned = isCorrect ? currentQ.skor : 0;
+      gameState.pgScore += earned;
+
+      gameState.records.push({
+        nomor: currentQ.nomor,
+        jenis: 'Pilihan Ganda',
+        level: currentQ.level_kognitif,
+        pertanyaan: currentQ.pertanyaan,
+        jawaban: optionKey,
+        kunci: currentQ.kunci_jawaban,
+        status: isCorrect ? 'Benar' : 'Salah',
+        skor: earned,
+        skorMax: currentQ.skor,
+        detik: elapsedSec()
+      });
+
+      if (isCorrect) {
+        playCorrect();
+      } else {
+        playWrong();
+      }
+
+      gameState.pgHistory.push({
+        nomor: currentQ.nomor,
+        pertanyaan: currentQ.pertanyaan,
+        dipilih: optionKey,
+        teksDipilih: currentQ.pilihan[optionKey],
+        kunci: currentQ.kunci_jawaban,
+        teksKunci: currentQ.pilihan[currentQ.kunci_jawaban],
+        benar: isCorrect,
+        skor: earned,
+        pembahasan: currentQ.pembahasan
+      });
+
+      renderApp();
+    }
+
+    function nextPGQuestion() {
+      playClick();
+      if (gameState.pgIndex < ASESMEN_DATA.soal_pilihan_ganda.length - 1) {
+        gameState.pgIndex++;
+        gameState.pgSelected = null;
+        qStartAt = Date.now();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        renderApp();
+      } else {
+        // Lanjut ke Tantangan Uraian (tidak bisa kembali ke PG)
+        gameState.screen = 'URAIAN';
+        qStartAt = Date.now();
+        gameState.uraianIndex = 0;
+        gameState.uraianSubmitted = false;
+        gameState.uraianEvaluation = null;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        renderApp();
+      }
+    }
+
+    async function submitUraianAnswer() {
+      if (gameState.uraianSubmitted || gameState.uraianLoading) return;
+
+      const textarea = document.getElementById('uraian-answer-input');
+      const answerText = textarea ? textarea.value.trim() : '';
+      const currentQ = ASESMEN_DATA.soal_uraian[gameState.uraianIndex];
+
+      let gridSummary = "";
+      if (currentQ.nomor === 15) {
+        const gridCheck = validateCubeNet(gameState.gridCells);
+        gridSummary = `Siswa memilih ${gridCheck.count} persegi pada papan gambar. Status validasi bentuk jaring-jaring: ${gridCheck.valid ? "VALID (membentuk kubus)" : "BELUM VALID (" + gridCheck.message + ")"}.`;
+      }
+
+      if (!answerText && !(currentQ.nomor === 15 && gameState.gridCells.some(Boolean))) {
+        showToast("Tuliskan jawabanmu terlebih dahulu sebelum mengirim ya!", "✏️", "bg-rose-500");
+        return;
+      }
+
+      // Durasi dihitung sampai tombol kirim ditekan (tidak termasuk waktu tunggu AI)
+      const detik = elapsedSec();
+
+      playClick();
+      gameState.uraianLoading = true;
+      renderApp();
+
+      const evalResult = await evaluateEssayWithAI(
+        currentQ,
+        answerText || "(Siswa menggambar rancangan jaring-jaring pada papan kotak tanpa keterangan teks tambahan)",
+        gridSummary
+      );
+
+      gameState.uraianLoading = false;
+      gameState.uraianSubmitted = true;
+      gameState.uraianEvaluation = evalResult;
+      gameState.uraianScore += evalResult.skor;
+
+      if (evalResult.status === "BENAR") {
+        playCorrect();
+      } else if (evalResult.status === "SEBAGIAN_BENAR") {
+        playClick();
+      } else {
+        playWrong();
+      }
+
+      gameState.uraianHistory.push({
+        nomor: currentQ.nomor,
+        pertanyaan: currentQ.pertanyaan,
+        jawabanSiswa: answerText || "(Menggunakan papan rancangan gambar)",
+        gridSummary,
+        status: evalResult.status,
+        skor: evalResult.skor,
+        umpan_balik: evalResult.umpan_balik,
+        kunci: currentQ.kunci_jawaban_utama
+      });
+
+      const statusLabel = { BENAR: 'Benar', SEBAGIAN_BENAR: 'Sebagian benar', SALAH: 'Salah' };
+      gameState.records.push({
+        nomor: currentQ.nomor,
+        jenis: 'Uraian',
+        level: currentQ.level_kognitif,
+        pertanyaan: currentQ.pertanyaan,
+        jawaban: (answerText || "(Menggunakan papan rancangan gambar)") + (gridSummary ? ` [${gridSummary}]` : ''),
+        kunci: currentQ.kunci_jawaban_utama,
+        status: statusLabel[evalResult.status] || evalResult.status,
+        skor: evalResult.skor,
+        skorMax: currentQ.skor,
+        detik
+      });
+
+      // Jika waktu habis saat menunggu penilaian, langsung ke hasil
+      if (timeExpired) {
+        finishQuiz(true);
+        return;
+      }
+
+      renderApp();
+    }
+
+    function nextUraianQuestion() {
+      playClick();
+      if (gameState.uraianIndex < ASESMEN_DATA.soal_uraian.length - 1) {
+        gameState.uraianIndex++;
+        gameState.uraianSubmitted = false;
+        gameState.uraianLoading = false;
+        gameState.uraianEvaluation = null;
+        qStartAt = Date.now();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        renderApp();
+      } else {
+        // Selesai semua -> Hasil Skor
+        finishQuiz(false);
+      }
+    }
+
+    function restartFullGame() {
+      playClick();
+      stopTimer();
+      gameState.records = [];
+      gameState.timeUp = false;
+      gameState.totalUsedSec = 0;
+      gameState.finishedAt = null;
+      gameState.screen = 'START';
+      gameState.pgIndex = 0;
+      gameState.pgSelected = null;
+      gameState.pgScore = 0;
+      gameState.pgHistory = [];
+      gameState.uraianIndex = 0;
+      gameState.uraianSubmitted = false;
+      gameState.uraianLoading = false;
+      gameState.uraianEvaluation = null;
+      gameState.uraianScore = 0;
+      gameState.uraianHistory = [];
+      gameState.gridCells = Array(25).fill(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+    }
+
+    // =========================================================================
+    // 8. RENDERER TAMPILAN TIAP TAHAP FLOWCHART
+    // =========================================================================
+    function updateHUD() {
+      const scoreBadge = document.getElementById('hud-score-badge');
+      const scoreVal = document.getElementById('hud-score-val');
+      const progressWrap = document.getElementById('hud-progress-wrap');
+      const progressBar = document.getElementById('hud-progress-bar');
+
+      const totalCurrentScore = gameState.pgScore + gameState.uraianScore;
+      scoreVal.textContent = totalCurrentScore;
+
+      const timerBadge = document.getElementById('hud-timer-badge');
+      const inQuiz = gameState.screen === 'PG' || gameState.screen === 'URAIAN';
+      timerBadge.classList.toggle('hidden', !inQuiz);
+      timerBadge.classList.toggle('flex', inQuiz);
+
+      if (gameState.screen === 'PG' || gameState.screen === 'URAIAN') {
+        scoreBadge.classList.remove('hidden');
+        scoreBadge.classList.add('flex');
+        progressWrap.classList.remove('hidden');
+
+        const completedSteps = gameState.screen === 'PG'
+          ? gameState.pgIndex + (gameState.pgSelected ? 1 : 0)
+          : 10 + gameState.uraianIndex + (gameState.uraianSubmitted ? 1 : 0);
+        const pct = Math.round((completedSteps / 15) * 100);
+        progressBar.style.width = `${pct}%`;
+      } else if (gameState.screen === 'HASIL') {
+        scoreBadge.classList.remove('hidden');
+        scoreBadge.classList.add('flex');
+        progressWrap.classList.add('hidden');
+      } else {
+        scoreBadge.classList.add('hidden');
+        scoreBadge.classList.remove('flex');
+        progressWrap.classList.add('hidden');
+      }
+    }
+
+    function renderApp() {
+      updateHUD();
+      const container = document.getElementById('app-container');
+
+      switch (gameState.screen) {
+        case 'START':
+          container.innerHTML = renderStartScreen();
+          break;
+        case 'PROFIL':
+          container.innerHTML = renderProfilScreen();
+          break;
+        case 'CP':
+          container.innerHTML = renderCPScreen();
+          break;
+        case 'TP':
+          container.innerHTML = renderTPScreen();
+          break;
+        case 'PETUNJUK':
+          container.innerHTML = renderPetunjukScreen();
+          break;
+        case 'PG':
+          container.innerHTML = renderPGScreen();
+          break;
+        case 'URAIAN':
+          container.innerHTML = renderUraianScreen();
+          break;
+        case 'HASIL':
+          container.innerHTML = renderHasilScreen();
+          break;
+      }
+    }
+
+    // --- LAYAR A & B: START & PILIHAN (MULAI / PROFIL PENGEMBANG) ---
+    function renderStartScreen() {
+      return `
+        <div class="screen-enter bg-white/95 rounded-3xl shadow-xl border-4 border-sky-300 p-6 sm:p-10 text-center relative overflow-hidden">
+          <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-800 border-2 border-amber-300 px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold mb-4">
+            <span>🎮</span> FASE C • KELAS VI SEKOLAH DASAR
+          </div>
+
+          <!-- Ilustrasi Kubus 3D Ceria -->
+          <div class="w-28 h-28 sm:w-32 sm:h-32 mx-auto mb-5 animate-float">
+            <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-lg">
+              <!-- Sisi Atas -->
+              <polygon points="60,12 108,38 60,64 12,38" fill="#FACC15" stroke="#CA8A04" stroke-width="3" stroke-linejoin="round"/>
+              <!-- Sisi Kiri -->
+              <polygon points="12,38 60,64 60,112 12,86" fill="#38BDF8" stroke="#0284C7" stroke-width="3" stroke-linejoin="round"/>
+              <!-- Sisi Kanan -->
+              <polygon points="108,38 60,64 60,112 108,86" fill="#34D399" stroke="#059669" stroke-width="3" stroke-linejoin="round"/>
+              <!-- Wajah Ceria pada Kubus -->
+              <circle cx="32" cy="66" r="3" fill="#0F172A"/>
+              <circle cx="46" cy="74" r="3" fill="#0F172A"/>
+              <path d="M 34 75 Q 39 81 44 79" stroke="#0F172A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl font-bold text-sky-700 tracking-tight mb-2">
+            Petualangan Kubus Ajaib
+          </h1>
+          <p class="text-base sm:text-lg font-bold text-slate-600 max-w-xl mx-auto mb-6">
+            Ayo belajar <span class="text-sky-600">Mengonstruksi</span> dan <span class="text-emerald-600">Mengurai Kubus</span> sambil mengumpulkan 100 bintang poin!
+          </p>
+
+          <!-- Input Nama Pemain (Opsional) -->
+          <div class="max-w-md mx-auto mb-7 text-left bg-sky-50 p-4 rounded-2xl border-2 border-sky-200">
+            <label for="input-student-name" class="block text-xs sm:text-sm font-extrabold text-sky-800 mb-1.5">
+              🧑‍🚀 Nama Petualang (Siswa):
+            </label>
+            <input
+              id="input-student-name"
+              type="text"
+              value="${gameState.studentName}"
+              placeholder="Ketik namamu di sini... (contoh: Raka)"
+              class="w-full px-4 py-2.5 rounded-xl border-2 border-sky-300 focus:border-sky-500 focus:outline-none font-bold text-slate-700 bg-white"
+            />
+          </div>
+
+          <!-- Dua Tombol Pilihan sesuai Flowchart B -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-lg mx-auto">
+            <button onclick="goToScreen('CP')" class="btn-game w-full sm:w-auto flex-1 bg-gradient-to-r from-emerald-400 to-teal-500 border-emerald-700 text-white font-game font-bold text-lg sm:text-xl px-7 py-4 rounded-2xl shadow-lg flex items-center justify-center gap-2">
+              <span>Mulai Misi</span>
+              <span>🚀</span>
+            </button>
+
+            <button onclick="goToScreen('PROFIL')" class="btn-game w-full sm:w-auto flex-1 bg-amber-400 hover:bg-amber-500 border-amber-600 text-amber-950 font-game font-bold text-lg sm:text-xl px-7 py-4 rounded-2xl shadow-lg flex items-center justify-center gap-2">
+              <span>Profil Pengembang</span>
+              <span>👩‍🏫</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- LAYAR D: IDENTITAS PEMBUAT / PROFIL PENGEMBANG ---
+    function renderProfilScreen() {
+      const iden = ASESMEN_DATA.metadata.identitas;
+      const dev = ASESMEN_DATA.metadata.profil_pengembang;
+      return `
+        <div class="screen-enter bg-white/95 rounded-3xl shadow-xl border-4 border-amber-300 p-6 sm:p-8">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-6">
+            <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-800 px-4 py-1.5 rounded-full font-extrabold text-sm">
+              <span>👩‍🏫</span> PROFIL PENGEMBANG & IDENTITAS ASESMEN
+            </div>
+            <button onclick="goToScreen('START')" class="btn-game bg-slate-200 hover:bg-slate-300 border-slate-400 text-slate-800 font-bold px-4 py-2 rounded-xl text-sm">
+              ⬅️ Kembali ke Awal
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Kartu Identitas Penyusun (tetap, tidak dapat diubah) -->
+            <div class="bg-amber-50 rounded-2xl p-5 border-2 border-amber-200">
+              <h2 class="text-xl font-bold text-amber-800 mb-3 flex items-center gap-2">
+                <span>🪪</span> Identitas Penyusun
+              </h2>
+              <ul class="space-y-2.5 text-sm font-bold text-slate-700">
+                <li class="bg-white p-2.5 rounded-xl border border-amber-200 flex justify-between gap-3">
+                  <span class="text-slate-500">Nama:</span>
+                  <span class="text-amber-900 text-right">${dev.nama_penyusun}</span>
+                </li>
+                <li class="bg-white p-2.5 rounded-xl border border-amber-200 flex justify-between gap-3">
+                  <span class="text-slate-500">NIM:</span>
+                  <span class="text-amber-900 tabular-nums">${dev.nim}</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Kartu Detail Modul Asesmen -->
+            <div class="bg-sky-50 rounded-2xl p-5 border-2 border-sky-200">
+              <h2 class="text-xl font-bold text-sky-800 mb-3 flex items-center gap-2">
+                <span>📘</span> Informasi Asesmen
+              </h2>
+              <ul class="space-y-2.5 text-sm font-bold text-slate-700">
+                <li class="bg-white p-2.5 rounded-xl border border-sky-200 flex justify-between">
+                  <span class="text-slate-500">Satuan Pendidikan:</span>
+                  <span class="text-sky-800">${iden.satuan_pendidikan}</span>
+                </li>
+                <li class="bg-white p-2.5 rounded-xl border border-sky-200 flex justify-between">
+                  <span class="text-slate-500">Mata Pelajaran:</span>
+                  <span class="text-sky-800">${iden.mata_pelajaran}</span>
+                </li>
+                <li class="bg-white p-2.5 rounded-xl border border-sky-200 flex justify-between">
+                  <span class="text-slate-500">Fase / Kelas:</span>
+                  <span class="text-sky-800">${iden.fase_kelas}</span>
+                </li>
+                <li class="bg-white p-2.5 rounded-xl border border-sky-200 flex justify-between">
+                  <span class="text-slate-500">Materi Pokok:</span>
+                  <span class="text-sky-800">${iden.materi}</span>
+                </li>
+                <li class="bg-white p-2.5 rounded-xl border border-sky-200 flex justify-between">
+                  <span class="text-slate-500">Jumlah Soal:</span>
+                  <span class="text-emerald-700">10 PG + 5 Uraian (15 Soal)</span>
+                </li>
+                <li class="bg-white p-2.5 rounded-xl border border-sky-200 flex justify-between">
+                  <span class="text-slate-500">Alokasi Waktu:</span>
+                  <span class="text-sky-800">${iden.alokasi_waktu}</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-6 text-center">
+            <button onclick="goToScreen('CP')" class="btn-game bg-emerald-500 hover:bg-emerald-600 border-emerald-700 text-white font-game font-bold text-lg px-8 py-3.5 rounded-2xl shadow-lg">
+              Lanjut ke Misi Belajar 🚀
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- LAYAR C / E: CAPAIAN PEMBELAJARAN (CP) ---
+    function renderCPScreen() {
+      return `
+        <div class="screen-enter bg-white/95 rounded-3xl shadow-xl border-4 border-sky-300 p-6 sm:p-8">
+          <!-- Step Indicator -->
+          <div class="flex items-center justify-center gap-2 mb-6 text-xs sm:text-sm font-extrabold">
+            <span class="bg-sky-500 text-white px-3.5 py-1 rounded-full shadow">1. CP</span>
+            <span class="text-slate-300">━━</span>
+            <span class="bg-slate-200 text-slate-500 px-3.5 py-1 rounded-full">2. TP</span>
+            <span class="text-slate-300">━━</span>
+            <span class="bg-slate-200 text-slate-500 px-3.5 py-1 rounded-full">3. Petunjuk</span>
+            <span class="text-slate-300">━━</span>
+            <span class="bg-slate-200 text-slate-500 px-3.5 py-1 rounded-full">4. Misi Soal</span>
+          </div>
+
+          <div class="text-center mb-5">
+            <span class="inline-block bg-sky-100 text-sky-700 font-extrabold px-4 py-1 rounded-full text-sm mb-2">
+              🗺️ PETA MISI • ELEMEN GEOMETRI FASE C
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-sky-800">Capaian Pembelajaran (CP)</h2>
+          </div>
+
+          <div class="bg-gradient-to-br from-sky-50 to-indigo-50 border-2 border-sky-200 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5 mb-7">
+            <!-- Ilustrasi SVG Kubus & Jaring-jaring -->
+            <div class="w-28 h-28 flex-shrink-0 bg-white rounded-2xl p-3 shadow-md border-2 border-sky-200 flex items-center justify-center">
+              <svg viewBox="0 0 100 100" class="w-full h-full">
+                <!-- Jaring-jaring bentuk T / Salib -->
+                <rect x="40" y="10" width="20" height="20" fill="#FACC15" stroke="#0284C7" stroke-width="2.5"/>
+                <rect x="20" y="30" width="20" height="20" fill="#38BDF8" stroke="#0284C7" stroke-width="2.5"/>
+                <rect x="40" y="30" width="20" height="20" fill="#34D399" stroke="#0284C7" stroke-width="2.5"/>
+                <rect x="60" y="30" width="20" height="20" fill="#38BDF8" stroke="#0284C7" stroke-width="2.5"/>
+                <rect x="40" y="50" width="20" height="20" fill="#FB7185" stroke="#0284C7" stroke-width="2.5"/>
+                <rect x="40" y="70" width="20" height="20" fill="#A78BFA" stroke="#0284C7" stroke-width="2.5"/>
+              </svg>
+            </div>
+
+            <p class="text-slate-700 font-bold text-base sm:text-lg leading-relaxed">
+              "${ASESMEN_DATA.metadata.capaian_pembelajaran}"
+            </p>
+          </div>
+
+          <div class="flex justify-end">
+            <button onclick="goToScreen('TP')" class="btn-game w-full sm:w-auto bg-sky-500 hover:bg-sky-600 border-sky-700 text-white font-game font-bold text-lg px-8 py-3.5 rounded-2xl shadow-lg flex items-center justify-center gap-2">
+              <span>Lanjut ke Tujuan Pembelajaran (TP)</span>
+              <span>➡️</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- LAYAR F: TUJUAN PEMBELAJARAN (TP) ---
+    function renderTPScreen() {
+      const tpList = ASESMEN_DATA.metadata.tujuan_pembelajaran;
+      const badgeColors = [
+        'bg-sky-500', 'bg-emerald-500', 'bg-amber-500', 'bg-purple-500',
+        'bg-rose-500', 'bg-teal-500', 'bg-indigo-500'
+      ];
+
+      return `
+        <div class="screen-enter bg-white/95 rounded-3xl shadow-xl border-4 border-emerald-300 p-6 sm:p-8">
+          <!-- Step Indicator -->
+          <div class="flex items-center justify-center gap-2 mb-6 text-xs sm:text-sm font-extrabold">
+            <span class="bg-emerald-100 text-emerald-700 px-3.5 py-1 rounded-full">✓ CP</span>
+            <span class="text-emerald-400">━━</span>
+            <span class="bg-emerald-500 text-white px-3.5 py-1 rounded-full shadow">2. TP</span>
+            <span class="text-slate-300">━━</span>
+            <span class="bg-slate-200 text-slate-500 px-3.5 py-1 rounded-full">3. Petunjuk</span>
+            <span class="text-slate-300">━━</span>
+            <span class="bg-slate-200 text-slate-500 px-3.5 py-1 rounded-full">4. Misi Soal</span>
+          </div>
+
+          <div class="text-center mb-6">
+            <span class="inline-block bg-emerald-100 text-emerald-700 font-extrabold px-4 py-1 rounded-full text-sm mb-2">
+              🎯 TARGET KEMAMPUAN KAMU
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-emerald-800">Tujuan Pembelajaran (TP)</h2>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3 mb-7">
+            ${tpList.map((tp, i) => `
+              <div class="bg-emerald-50/70 hover:bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5 flex items-start gap-3.5 transition">
+                <div class="${badgeColors[i % badgeColors.length]} text-white font-game font-bold w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 shadow">
+                  ${i + 1}
+                </div>
+                <p class="font-bold text-slate-700 text-sm sm:text-base pt-0.5">${tp}</p>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="flex justify-end">
+            <button onclick="goToScreen('PETUNJUK')" class="btn-game w-full sm:w-auto bg-emerald-500 hover:bg-emerald-600 border-emerald-700 text-white font-game font-bold text-lg px-8 py-3.5 rounded-2xl shadow-lg flex items-center justify-center gap-2">
+              <span>Lanjut ke Petunjuk Pengerjaan</span>
+              <span>➡️</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- LAYAR G: PETUNJUK PENGERJAAN ---
+    function renderPetunjukScreen() {
+      const petunjukList = ASESMEN_DATA.metadata.petunjuk_pengerjaan;
+      const icons = ['🔍', '🔘', '✍️', '🚀', '⏱️'];
+
+      return `
+        <div class="screen-enter bg-white/95 rounded-3xl shadow-xl border-4 border-amber-300 p-6 sm:p-8">
+          <!-- Step Indicator -->
+          <div class="flex items-center justify-center gap-2 mb-6 text-xs sm:text-sm font-extrabold">
+            <span class="bg-emerald-100 text-emerald-700 px-3.5 py-1 rounded-full">✓ CP</span>
+            <span class="text-emerald-400">━━</span>
+            <span class="bg-emerald-100 text-emerald-700 px-3.5 py-1 rounded-full">✓ TP</span>
+            <span class="text-emerald-400">━━</span>
+            <span class="bg-amber-500 text-white px-3.5 py-1 rounded-full shadow">3. Petunjuk</span>
+            <span class="text-slate-300">━━</span>
+            <span class="bg-slate-200 text-slate-500 px-3.5 py-1 rounded-full">4. Misi Soal</span>
+          </div>
+
+          <div class="text-center mb-6">
+            <span class="inline-block bg-amber-100 text-amber-800 font-extrabold px-4 py-1 rounded-full text-sm mb-2">
+              📜 ATURAN PERMAINAN
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-amber-800">Petunjuk Pengerjaan</h2>
+          </div>
+
+          <div class="space-y-3 mb-6">
+            ${petunjukList.map((pt, i) => `
+              <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 flex items-center gap-4">
+                <span class="text-2xl sm:text-3xl bg-white w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm border border-amber-200 flex-shrink-0">
+                  ${icons[i] || '⭐'}
+                </span>
+                <p class="font-bold text-slate-700 text-sm sm:text-base">${pt}</p>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Info Ringkas Tantangan -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 mb-7 text-center">
+            <div class="bg-white rounded-xl p-3 border border-sky-200">
+              <div class="text-xs font-extrabold text-sky-600 uppercase">Babak 1 • Pilihan Ganda</div>
+              <div class="font-game font-bold text-xl text-slate-800 mt-0.5">10 Soal (50 Poin)</div>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-sky-200">
+              <div class="text-xs font-extrabold text-purple-600 uppercase">Babak 2 • Uraian AI</div>
+              <div class="font-game font-bold text-xl text-slate-800 mt-0.5">5 Soal (50 Poin)</div>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-sky-200">
+              <div class="text-xs font-extrabold text-rose-600 uppercase">Waktu • Timer</div>
+              <div class="font-game font-bold text-xl text-slate-800 mt-0.5">${ASESMEN_DATA.metadata.identitas.durasi_menit} Menit</div>
+            </div>
+          </div>
+
+          <div class="flex justify-center">
+            <button onclick="startQuiz()" class="btn-game w-full sm:w-auto bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 border-rose-700 text-white font-game font-bold text-xl px-10 py-4 rounded-2xl shadow-xl flex items-center justify-center gap-2">
+              <span>Mulai Tantangan Sekarang!</span>
+              <span>🎮</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- LAYAR H: SOAL PILIHAN GANDA (1 - 10, MAJU TERUS / TIDAK BISA KEMBALI) ---
+    function renderPGScreen() {
+      const q = ASESMEN_DATA.soal_pilihan_ganda[gameState.pgIndex];
+      const answered = gameState.pgSelected !== null;
+      const isLastPG = gameState.pgIndex === ASESMEN_DATA.soal_pilihan_ganda.length - 1;
+
+      return `
+        <div class="screen-enter bg-white/95 rounded-3xl shadow-xl border-4 border-sky-300 p-5 sm:p-8">
+          <!-- Header Babak Pilihan Ganda -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-4 border-b-2 border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="bg-sky-500 text-white font-game font-bold px-4 py-1.5 rounded-2xl text-sm sm:text-base shadow">
+                Babak 1: Soal ${q.nomor} / 10
+              </span>
+              <span class="bg-purple-100 text-purple-800 font-extrabold px-3 py-1 rounded-xl text-xs sm:text-sm border border-purple-200">
+                ${q.level_kognitif}
+              </span>
+            </div>
+            <span class="text-xs font-extrabold text-slate-400">
+              🔒 Maju terus (tidak bisa kembali)
+            </span>
+          </div>
+
+          <!-- Teks Pertanyaan -->
+          <div class="bg-sky-50/80 border-2 border-sky-200 rounded-2xl p-5 mb-6">
+            <p class="text-base sm:text-xl font-extrabold text-slate-800 leading-relaxed">
+              ${q.pertanyaan}
+            </p>
+          </div>
+
+          <!-- Pilihan Jawaban A, B, C, D -->
+          <div class="space-y-3.5 mb-6">
+            ${Object.entries(q.pilihan).map(([key, text]) => {
+              let btnStyle = "bg-white hover:bg-sky-50 border-slate-300 text-slate-800";
+              let badgeStyle = "bg-sky-100 text-sky-700 border-sky-300";
+              let statusIcon = "";
+              let animClass = "";
+
+              if (answered) {
+                if (key === q.kunci_jawaban) {
+                  // Jawaban Benar -> selalu tampil HIJAU
+                  btnStyle = "bg-emerald-500 border-emerald-700 text-white shadow-lg";
+                  badgeStyle = "bg-white text-emerald-700 border-emerald-200";
+                  statusIcon = `<span class="text-xl ml-auto">✅</span>`;
+                  if (gameState.pgSelected === key) animClass = "animate-pop";
+                } else if (key === gameState.pgSelected && key !== q.kunci_jawaban) {
+                  // Jawaban Salah yang dipilih -> tampil MERAH
+                  btnStyle = "bg-rose-500 border-rose-700 text-white shadow-lg";
+                  badgeStyle = "bg-white text-rose-700 border-rose-200";
+                  statusIcon = `<span class="text-xl ml-auto">❌</span>`;
+                  animClass = "animate-shake";
+                } else {
+                  btnStyle = "bg-slate-100 border-slate-200 text-slate-400 opacity-60";
+                  badgeStyle = "bg-slate-200 text-slate-500 border-slate-300";
+                }
+              }
+
+              return `
+                <button
+                  onclick="selectPGOption('${key}')"
+                  ${answered ? 'disabled' : ''}
+                  class="btn-game ${animClass} w-full text-left p-4 rounded-2xl border-2 ${btnStyle} flex items-center gap-3.5 font-bold text-sm sm:text-base"
+                >
+                  <span class="w-10 h-10 rounded-xl border-2 ${badgeStyle} font-game font-bold text-lg flex items-center justify-center flex-shrink-0">
+                    ${key}
+                  </span>
+                  <span class="leading-snug">${text}</span>
+                  ${statusIcon}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Kotak Pembahasan setelah menjawab -->
+          ${answered ? `
+            <div class="screen-enter rounded-2xl p-4 sm:p-5 mb-6 border-2 ${gameState.pgSelected === q.kunci_jawaban ? 'bg-emerald-50 border-emerald-300' : 'bg-rose-50 border-rose-300'}">
+              <div class="flex items-center gap-2 font-game font-bold text-lg mb-1 ${gameState.pgSelected === q.kunci_jawaban ? 'text-emerald-800' : 'text-rose-800'}">
+                <span>${gameState.pgSelected === q.kunci_jawaban ? '🎉 Hebat! Jawabanmu Benar (+5 Poin)' : `💡 Yah, Kurang Tepat! Jawaban yang benar adalah ${q.kunci_jawaban}`}</span>
+              </div>
+              <p class="text-sm sm:text-base font-bold text-slate-700">
+                <span class="underline">Pembahasan:</span> ${q.pembahasan}
+              </p>
+            </div>
+
+            <div class="flex justify-end">
+              <button onclick="nextPGQuestion()" class="btn-game w-full sm:w-auto bg-sky-500 hover:bg-sky-600 border-sky-700 text-white font-game font-bold text-lg px-8 py-3.5 rounded-2xl shadow-lg flex items-center justify-center gap-2">
+                <span>${isLastPG ? 'Lanjut ke Babak 2: Uraian AI' : 'Soal Berikutnya'}</span>
+                <span>➡️</span>
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // --- LAYAR I: SOAL URAIAN DENGAN EVALUASI AI & TAMPILKAN JAWABAN SETELAH MENJAWAB ---
+    function renderUraianScreen() {
+      const q = ASESMEN_DATA.soal_uraian[gameState.uraianIndex];
+      const isLastUraian = gameState.uraianIndex === ASESMEN_DATA.soal_uraian.length - 1;
+      const evalData = gameState.uraianEvaluation;
+
+      // Render papan gambar jaring-jaring khusus soal No. 15
+      let interactiveGridHTML = '';
+      if (q.nomor === 15) {
+        const gridCheck = validateCubeNet(gameState.gridCells);
+        interactiveGridHTML = `
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 sm:p-5 mb-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="font-game font-bold text-amber-900 text-base sm:text-lg">
+                  🟦 Papan Rancang Jaring-Jaring Kubus (Bagian a)
+                </h3>
+                <p class="text-xs sm:text-sm font-bold text-amber-800">
+                  Klik 6 kotak persegi yang saling terhubung untuk merancang pola jaring-jaring kubusmu!
+                </p>
+              </div>
+              ${!gameState.uraianSubmitted ? `
+                <button onclick="clearGridCells()" class="btn-game bg-white hover:bg-amber-100 border-amber-400 text-amber-900 font-bold px-3 py-1.5 rounded-xl text-xs">
+                  🗑️ Bersihkan Papan
+                </button>
+              ` : ''}
+            </div>
+
+            <!-- Grid 5x5 -->
+            <div class="grid grid-cols-5 gap-1.5 w-60 h-60 sm:w-64 sm:h-64 mx-auto bg-white p-2.5 rounded-2xl border-2 border-amber-300 shadow-inner mb-3">
+              ${gameState.gridCells.map((active, idx) => `
+                <button
+                  type="button"
+                  onclick="toggleGridCell(${idx})"
+                  ${gameState.uraianSubmitted ? 'disabled' : ''}
+                  class="rounded-lg border-2 transition-all flex items-center justify-center font-bold text-xs ${
+                    active
+                      ? 'bg-sky-400 border-sky-700 text-white shadow-sm scale-95'
+                      : 'bg-slate-50 hover:bg-sky-50 border-slate-200 text-slate-300'
+                  }"
+                >
+                  ${active ? '■' : ''}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Status Papan Jaring-jaring -->
+            <div class="text-center text-xs sm:text-sm font-extrabold px-3 py-2 rounded-xl ${
+              gridCheck.valid
+                ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                : 'bg-white text-slate-600 border border-amber-200'
+            }">
+              ${gridCheck.valid ? '🌟 ' : '📐 '}${gridCheck.message}
+            </div>
+          </div>
+        `;
+      }
+
+      // Badge warna evaluasi AI
+      let evalBannerClass = "bg-emerald-50 border-emerald-400 text-emerald-900";
+      let evalTitle = "🎉 Jawaban Benar!";
+      if (evalData) {
+        if (evalData.status === "SEBAGIAN_BENAR") {
+          evalBannerClass = "bg-amber-50 border-amber-400 text-amber-900";
+          evalTitle = "✨ Jawaban Sebagian Benar!";
+        } else if (evalData.status === "SALAH") {
+          evalBannerClass = "bg-rose-50 border-rose-400 text-rose-900";
+          evalTitle = "💡 Jawaban Kurang Tepat";
+        }
+      }
+
+      return `
+        <div class="screen-enter bg-white/95 rounded-3xl shadow-xl border-4 border-purple-300 p-5 sm:p-8">
+          <!-- Header Babak Uraian -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-4 border-b-2 border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="bg-purple-600 text-white font-game font-bold px-4 py-1.5 rounded-2xl text-sm sm:text-base shadow">
+                Babak 2: Uraian ${gameState.uraianIndex + 1} / 5 (Soal No. ${q.nomor})
+              </span>
+              <span class="bg-amber-100 text-amber-800 font-extrabold px-3 py-1 rounded-xl text-xs sm:text-sm border border-amber-200">
+                ${q.level_kognitif}
+              </span>
+            </div>
+            <span class="text-xs font-extrabold text-purple-600 bg-purple-50 px-3 py-1 rounded-full border border-purple-200">
+              🤖 Koreksi Cerdas AI
+            </span>
+          </div>
+
+          <!-- Teks Soal Uraian -->
+          <div class="bg-purple-50/80 border-2 border-purple-200 rounded-2xl p-5 mb-5">
+            <p class="text-base sm:text-lg font-extrabold text-slate-800 leading-relaxed">
+              ${q.pertanyaan}
+            </p>
+          </div>
+
+          <!-- Papan Interaktif khusus Soal No. 15 -->
+          ${interactiveGridHTML}
+
+          <!-- Input Jawaban Uraian -->
+          <div class="mb-5">
+            <label for="uraian-answer-input" class="block font-extrabold text-slate-700 text-sm sm:text-base mb-2">
+              ✍️ Tuliskan Jawaban & Penjelasanmu:
+            </label>
+            <textarea
+              id="uraian-answer-input"
+              rows="4"
+              ${gameState.uraianSubmitted || gameState.uraianLoading ? 'disabled' : ''}
+              placeholder="${q.nomor === 15 ? 'Jelaskan bagian (b) langkah mengonstruksi kubus dan bagian (c) cara mengurai kembali kubus...' : 'Ketik jawabanmu dengan kalimat yang jelas dan runtut di sini...'}"
+              class="w-full p-4 rounded-2xl border-2 border-purple-300 focus:border-purple-500 focus:outline-none font-bold text-slate-800 bg-white disabled:bg-slate-100 text-sm sm:text-base"
+            >${gameState.uraianSubmitted ? (gameState.uraianHistory[gameState.uraianIndex]?.jawabanSiswa || '') : ''}</textarea>
+          </div>
+
+          <!-- Tombol Kirim atau Loading AI -->
+          ${!gameState.uraianSubmitted ? `
+            <div class="flex justify-end">
+              <button
+                onclick="submitUraianAnswer()"
+                ${gameState.uraianLoading ? 'disabled' : ''}
+                class="btn-game w-full sm:w-auto bg-gradient-to-r from-purple-500 to-indigo-600 border-indigo-800 text-white font-game font-bold text-lg px-8 py-3.5 rounded-2xl shadow-lg flex items-center justify-center gap-2"
+              >
+                ${gameState.uraianLoading
+                  ? `<span class="animate-spin">⏳</span><span>Guru AI Sedang Memeriksa...</span>`
+                  : `<span>Periksa Jawaban dengan AI</span><span>🤖✨</span>`
+                }
+              </button>
+            </div>
+          ` : `
+            <!-- Hasil Koreksi AI & Kunci Jawaban setelah menjawab -->
+            <div class="screen-enter space-y-4 mb-6">
+              <!-- Kartu Hasil Koreksi AI -->
+              <div class="rounded-2xl p-5 border-2 ${evalBannerClass}">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <span class="font-game font-bold text-lg sm:text-xl">${evalTitle}</span>
+                  <span class="bg-white px-3.5 py-1 rounded-full font-game font-bold text-sm sm:text-base shadow-sm border">
+                    Skor: +${evalData.skor} / 10 Poin
+                  </span>
+                </div>
+                <p class="font-bold text-sm sm:text-base leading-relaxed">
+                  🤖 <span class="underline">Kata Guru AI:</span> ${evalData.umpan_balik}
+                </p>
+              </div>
+
+              <!-- Kunci Jawaban Singkat -->
+              <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-4">
+                <span class="text-xs font-extrabold uppercase text-emerald-700 block mb-1">🔑 Kunci Jawaban:</span>
+                <p class="font-bold text-slate-800 text-sm sm:text-base">${q.kunci_jawaban_utama}</p>
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button onclick="nextUraianQuestion()" class="btn-game w-full sm:w-auto bg-emerald-500 hover:bg-emerald-600 border-emerald-700 text-white font-game font-bold text-lg px-8 py-3.5 rounded-2xl shadow-lg flex items-center justify-center gap-2">
+                <span>${isLastUraian ? 'Lihat Hasil Akhir & Trofi' : 'Soal Uraian Berikutnya'}</span>
+                <span>${isLastUraian ? '🏆' : '➡️'}</span>
+              </button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // --- LAYAR J: HASIL SKOR AKHIR ---
+    function renderHasilScreen() {
+      const totalScore = gameState.pgScore + gameState.uraianScore;
+      const pgCorrectCount = gameState.pgHistory.filter(item => item.benar).length;
+      const playerName = gameState.studentName || "Petualang Hebat";
+
+      let predicate = "Master Arsitek Kubus 🌟";
+      let badgeColor = "from-amber-400 to-orange-500";
+      let message = "Luar biasa! Kamu sangat menguasai cara mengonstruksi dan mengurai bangun ruang kubus!";
+      if (totalScore < 60) {
+        predicate = "Pejuang Geometri Semangat 💪";
+        badgeColor = "from-sky-400 to-indigo-500";
+        message = "Bagus sudah menyelesaikan semua misi! Yuk pelajari lagi pembahasan di bawah agar nilaimu makin tinggi!";
+      } else if (totalScore < 85) {
+        predicate = "Penjelajah Kubus Hebat 🚀";
+        badgeColor = "from-emerald-400 to-teal-500";
+        message = "Kerja bagus! Pemahamanmu tentang jaring-jaring kubus sudah sangat baik!";
+      }
+
+      return `
+        <div class="screen-enter bg-white/95 rounded-3xl shadow-xl border-4 border-amber-300 p-6 sm:p-8 text-center">
+          <div class="inline-block bg-amber-100 text-amber-800 font-extrabold px-4 py-1.5 rounded-full text-sm mb-3">
+            🏆 MISI SELESAI • SERTIFIKAT SKOR
+          </div>
+
+          <h2 class="text-2xl sm:text-4xl font-bold text-slate-800 mb-1">
+            Selamat, <span class="text-sky-600">${playerName}</span>!
+          </h2>
+          <div class="inline-block bg-gradient-to-r ${badgeColor} text-white font-game font-bold px-5 py-1.5 rounded-full text-sm sm:text-base shadow mb-5">
+            ${predicate}
+          </div>
+
+          ${gameState.timeUp ? `
+            <div class="max-w-xl mx-auto mb-5 bg-rose-50 border-2 border-rose-300 text-rose-800 font-bold text-sm rounded-2xl px-4 py-2.5">
+              ⏰ Waktu ${ASESMEN_DATA.metadata.identitas.durasi_menit} menit sudah habis. Soal yang belum dikerjakan dinilai 0.
+            </div>
+          ` : ''}
+
+          <!-- Lingkaran Skor Total -->
+          <div class="w-40 h-40 mx-auto rounded-full bg-gradient-to-br from-amber-300 via-yellow-400 to-orange-400 p-2 shadow-xl mb-5 flex items-center justify-center">
+            <div class="w-full h-full rounded-full bg-white flex flex-col items-center justify-center border-4 border-amber-200">
+              <span class="text-xs font-extrabold text-slate-400 uppercase">Total Skor</span>
+              <span class="font-game font-bold text-5xl text-amber-600">${totalScore}</span>
+              <span class="text-xs font-extrabold text-slate-500">dari 100 Poin</span>
+            </div>
+          </div>
+
+          <p class="font-bold text-slate-600 max-w-lg mx-auto mb-6 text-sm sm:text-base">
+            ${message}
+          </p>
+
+          <!-- Rincian Skor PG & Uraian -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl mx-auto mb-8 text-left">
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-extrabold text-sky-700 uppercase">Babak 1 • Pilihan Ganda</div>
+                <div class="text-sm font-bold text-slate-600">Benar ${pgCorrectCount} dari 10 soal</div>
+              </div>
+              <div class="font-game font-bold text-2xl text-sky-700">
+                ${gameState.pgScore} <span class="text-xs text-slate-400">/ 50</span>
+              </div>
+            </div>
+
+            <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-4 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-extrabold text-purple-700 uppercase">Babak 2 • Uraian AI</div>
+                <div class="text-sm font-bold text-slate-600">5 Soal Analisis & Kreasi</div>
+              </div>
+              <div class="font-game font-bold text-2xl text-purple-700">
+                ${gameState.uraianScore} <span class="text-xs text-slate-400">/ 50</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Statistik Waktu per Soal -->
+          ${renderTimeStatsHTML()}
+
+          <!-- Ringkasan Hasil Jawaban -->
+          <div class="text-left bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 sm:p-5 mb-7">
+            <h3 class="font-game font-bold text-lg text-slate-800 mb-3 flex items-center gap-2">
+              <span>📋</span> Rekap Hasil Perjalananmu
+            </h3>
+            <div class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+              ${gameState.pgHistory.map(item => `
+                <div class="bg-white p-3 rounded-xl border ${item.benar ? 'border-emerald-200' : 'border-rose-200'} text-xs sm:text-sm flex items-start justify-between gap-3">
+                  <div>
+                    <span class="font-extrabold text-slate-800">PG No. ${item.nomor}:</span>
+                    <span class="text-slate-600">${item.pertanyaan.slice(0, 75)}...</span>
+                    <div class="mt-1 font-bold ${item.benar ? 'text-emerald-700' : 'text-rose-600'}">
+                      Jawabanmu: ${item.dipilih} ${item.benar ? '(Benar)' : `(Salah • Kunci: ${item.kunci})`}
+                    </div>
+                  </div>
+                  <span class="font-game font-bold px-2.5 py-1 rounded-lg flex-shrink-0 ${item.benar ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                    +${item.skor}
+                  </span>
+                </div>
+              `).join('')}
+
+              ${gameState.uraianHistory.map(item => `
+                <div class="bg-white p-3 rounded-xl border border-purple-200 text-xs sm:text-sm flex items-start justify-between gap-3">
+                  <div>
+                    <span class="font-extrabold text-purple-800">Uraian No. ${item.nomor}:</span>
+                    <span class="text-slate-600">${item.pertanyaan.slice(0, 75)}...</span>
+                    <div class="mt-1 font-bold text-slate-700">
+                      Status AI: <span class="text-purple-700">${item.status.replace('_', ' ')}</span>
+                    </div>
+                  </div>
+                  <span class="font-game font-bold px-2.5 py-1 rounded-lg bg-purple-100 text-purple-700 flex-shrink-0">
+                    +${item.skor}
+                  </span>
+                </div>
+              `).join('')}
+
+              ${gameState.records.filter(r => r.status === 'Tidak dijawab').map(r => `
+                <div class="bg-white p-3 rounded-xl border border-slate-300 text-xs sm:text-sm flex items-start justify-between gap-3">
+                  <div>
+                    <span class="font-extrabold text-slate-700">${r.jenis} No. ${r.nomor}:</span>
+                    <span class="text-slate-600">${r.pertanyaan.slice(0, 75)}...</span>
+                    <div class="mt-1 font-bold text-slate-500">Tidak dijawab</div>
+                  </div>
+                  <span class="font-game font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 flex-shrink-0">
+                    +0
+                  </span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button onclick="exportResultCSV()" class="btn-game w-full sm:w-auto bg-sky-500 hover:bg-sky-600 border-sky-700 text-white font-game font-bold text-lg px-8 py-4 rounded-2xl shadow-xl inline-flex items-center justify-center gap-2">
+              <span>Ekspor Hasil (CSV)</span>
+              <span>📥</span>
+            </button>
+            <button onclick="restartFullGame()" class="btn-game w-full sm:w-auto bg-gradient-to-r from-emerald-400 to-teal-500 border-emerald-700 text-white font-game font-bold text-lg px-9 py-4 rounded-2xl shadow-xl inline-flex items-center justify-center gap-2">
+              <span>Main Lagi dari Awal</span>
+              <span>🔄</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Inisialisasi tampilan awal saat halaman selesai dimuat
+    window.onload = function () {
+      renderApp();
+    };
+  </script>
+</body>
+</html>
