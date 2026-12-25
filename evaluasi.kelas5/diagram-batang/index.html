@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Jagoan Diagram Batang</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -8,7 +8,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 body{font:600 17px Nunito,"Comic Sans MS",sans-serif;color:var(--ink);background:linear-gradient(#8fd8ff,#e3f7ff 70%,#9be38c 70%,#63c76a)}
-#stage{position:absolute;left:50%;top:50%;width:1000px;height:640px}
+#stage{position:absolute}.scr.m{bottom:auto}button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;opacity:0;transform:scale(.97);transition:opacity .45s,transform .45s}
 .scr.on{opacity:1;transform:none}.scr.off{pointer-events:none}
 h1{font:800 66px/1 "Baloo 2","Comic Sans MS",cursive;text-align:center;text-shadow:0 5px 0 #fff;animation:bob 3s ease-in-out infinite}
@@ -19,7 +19,7 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}button:dis
 .card{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:16px;width:100%}
 .top{display:flex;width:100%;justify-content:space-between;align-items:center}
 .prog{flex:1;height:14px;margin:0 60px 0 14px;border:2px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden}.prog i{display:block;height:100%;background:var(--leaf)}
-.body{flex:1;min-height:0;width:100%;display:flex;gap:14px}.body>.card{flex:1;display:flex;flex-direction:column;justify-content:center;gap:9px;min-width:0}
+.body{flex:1 0 auto;width:100%;display:flex;gap:14px}.body>.card{flex:1;display:flex;flex-direction:column;justify-content:center;gap:9px;min-width:0}
 .q{font-size:19px;font-weight:800;line-height:1.35}
 .opt{font:800 17px Nunito,sans-serif;text-align:left;padding:10px 14px}
 .opt.ok,input.ok{background:#b9f6ca;border-color:var(--leaf)}.opt.no,input.no{background:#ffc9c9;border-color:var(--bad)}
@@ -45,7 +45,7 @@ small{display:block;font-size:13px;color:#156c41}
 .stars{font-size:60px;color:#f4a900;animation:pop .8s}
 .dots{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}.dots b{padding:4px 9px;border-radius:10px}
 .port .body{flex-direction:column}.port .body>.card{padding:11px;gap:6px}.port .body>.card:first-child:not(:only-child){flex:none}
-.port h1{font-size:52px}.port .q{font-size:17px}
+.port .body>.card{flex:1 0 auto}.port td{padding:4px 3px;font-size:14px}.port .cols{height:150px}.col button{min-width:34px;min-height:34px}.port h1{font-size:46px}.port .q{font-size:17px}
 @keyframes bob{50%{transform:translateY(-10px) rotate(1deg)}}
 @keyframes jump{50%{transform:translateY(-22px) scaleY(1.06)}}
 @keyframes drift{from{transform:translateX(-200px)}to{transform:translateX(110vw)}}
@@ -58,24 +58,40 @@ small{display:block;font-size:13px;color:#156c41}
 <main id="stage"></main>
 <script>
 const $=(s,e=document)=>e.querySelector(s),C=['#ff6b6b','#ffc93c','#22a866','#3a86ff','#a06cd5'];
-function fit(){if(document.activeElement.tagName=='INPUT')return;const p=innerWidth<innerHeight,W=p?430:1000,H=p?800:640,s=Math.min(innerWidth/W,innerHeight/H),st=$('#stage');
-st.className=p?'port':'';st.style.cssText=`width:${W}px;height:${H}px;transform:translate(-50%,-50%) scale(${s})`}
+let lastW=0;
+const typing=()=>document.activeElement&&document.activeElement.tagName=='INPUT';
+function fit(){const st=$('#stage'),sc=st.lastElementChild;
+/* keyboard HP terbuka: geser layar, jangan diperkecil */
+if(typing()&&innerWidth==lastW)return pan();
+lastW=innerWidth;const vw=innerWidth,vh=innerHeight,p=vw<vh,W=p?390:900;
+st.className=p?'port':'';st.style.cssText=`width:${W}px;height:0;left:0;top:0`;
+let need=0;if(sc){sc.classList.add('m');need=sc.offsetHeight;sc.classList.remove('m')}
+const H=Math.max(need,W*vh/vw),s=Math.min(vw/W,vh/H),w=Math.min(vw/s,p?430:1100);
+st.style.cssText=`width:${w}px;height:${H}px;left:${(vw-w)/2}px;top:${(vh-H)/2}px;transform:scale(${s})`}
+function pan(){const st=$('#stage');if(!typing())return;st.style.marginTop='0px';
+const v=window.visualViewport,h=v?v.height:innerHeight,over=document.activeElement.getBoundingClientRect().bottom+30-h;
+if(over>0)st.style.marginTop=-over+'px'}
 addEventListener('resize',fit);
+if(window.visualViewport)visualViewport.addEventListener('resize',pan);
+addEventListener('focusin',()=>setTimeout(pan,350));
+addEventListener('focusout',()=>setTimeout(()=>{if(!typing())fit()},200));
+if(document.fonts)document.fonts.ready.then(fit);
 /* audio */
 let ac,on=true,timer,n=0;
 function tone(f,d,t='triangle',v=.12,w=0){if(!ac||!on)return;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+w;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}
 const mel=[523,659,784,659,880,784,659,0,587,698,880,698,784,659,523,0];
-function audio(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A;timer=setInterval(()=>{const f=mel[n%16];if(f)tone(f,.25,'triangle',.05);if(n%4==0)tone([131,175,147,196][(n>>2)%4],.5,'sine',.1);n++},260)}ac.resume()}
+function audio(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A;timer=setInterval(()=>{if(document.hidden)return;const f=mel[n%16];if(f)tone(f,.25,'triangle',.05);if(n%4==0)tone([131,175,147,196][(n>>2)%4],.5,'sine',.1);n++},260)}ac.resume()}
 const sfx={klik:()=>tone(600,.08,'square',.08),ok:()=>[659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.2,i*.1)),no:()=>[220,165].forEach((f,i)=>tone(f,.3,'sawtooth',.1,i*.15)),win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.3,'square',.1,i*.15))};
-addEventListener('pointerdown',audio);
+['pointerdown','touchend','click'].forEach(t=>addEventListener(t,audio));
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 addEventListener('click',e=>{if(e.target.closest('button'))sfx.klik()});
 $('#snd').onclick=e=>{on=!on;e.target.textContent=on?'🔊':'🔇'};
 /* layar */
-function show(h){const st=$('#stage'),old=[...st.children],d=document.createElement('section');d.className='scr';d.innerHTML=h;st.append(d);d.offsetWidth;d.classList.add('on');old.forEach(o=>{o.classList.remove('on');o.classList.add('off');setTimeout(()=>o.remove(),450)});return d}
+function show(h){const st=$('#stage'),old=[...st.children],d=document.createElement('section');d.className='scr';d.innerHTML=h;st.append(d);fit();d.offsetWidth;d.classList.add('on');old.forEach(o=>{o.classList.remove('on');o.classList.add('off');setTimeout(()=>o.remove(),450)});return d}
 function home(){const d=show(`<h1>Jagoan<br>Diagram Batang</h1><div class="mascot">${[70,115,90,140].map((h,i)=>`<i style="height:${h}px;background:${C[i]};animation-delay:${i*.18}s"></i>`).join('')}</div><button class="big" id="go">▶ Start</button><button class="big" id="cp" style="background:#fff">🎯 CP TP</button>`);
 $('#go',d).onclick=()=>{i=0;log=[];page()};$('#cp',d).onclick=cptp}
 const TP=['Melalui pengamatan diagram batang sederhana, peserta didik kelas V mampu mengidentifikasi informasi yang terdapat dalam diagram batang dengan benar. (C2)','Melalui kegiatan membaca diagram batang, peserta didik kelas V mampu menentukan jumlah, nilai tertinggi, dan nilai terendah berdasarkan data yang disajikan dengan tepat. (C3)','Melalui pengamatan diagram batang, peserta didik kelas V mampu menganalisis dan membandingkan informasi antardata untuk menemukan selisih dan hubungan antarjumlah dengan benar. (C4)','Melalui penyelesaian permasalahan kontekstual, peserta didik kelas V mampu menarik kesimpulan berdasarkan informasi dalam diagram batang secara logis. (C4)','Melalui kegiatan pengumpulan data sederhana, peserta didik kelas V mampu menyajikan data dalam bentuk diagram batang dengan memperhatikan judul, kategori, skala, dan ketepatan tinggi batang secara benar. (C6)'];
-function cptp(){const d=show(`<div class="card" style="font-size:15px;line-height:1.4"><h2>CP</h2><p>Peserta didik mampu membaca, menganalisis, dan menyajikan data dalam bentuk diagram batang untuk memperoleh informasi, membandingkan data, serta menarik kesimpulan berdasarkan data yang disajikan secara tepat.</p><h2>TP</h2><ol style="padding-left:22px">${TP.map(t=>`<li>${t}</li>`).join('')}</ol></div><button id="b">Kembali</button>`);$('#b',d).onclick=home}
+function cptp(){const d=show(`<div class="card" style="font-size:15px;line-height:1.4;margin-top:34px"><h2>CP</h2><p>Peserta didik mampu membaca, menganalisis, dan menyajikan data dalam bentuk diagram batang untuk memperoleh informasi, membandingkan data, serta menarik kesimpulan berdasarkan data yang disajikan secara tepat.</p><h2>TP</h2><ol style="padding-left:22px">${TP.map(t=>`<li>${t}</li>`).join('')}</ol></div><button id="b">Kembali</button>`);$('#b',d).onclick=home}
 /* data */
 const bars=(t,note,unit,color,data)=>{const m=Math.max(...data.map(x=>x[1]));return `<h2>${t}</h2>${note}${data.map(([k,v])=>`<div class="row"><b>${k}</b><div class="track"><i style="width:${v/m*100}%;background:${color}"></i></div><span>${v} ${unit}</span></div>`).join('')}`};
 const table=(a,b,r)=>`<table><tr><td><b>${a}</b></td>${r.map(x=>`<td>${x[0]}</td>`).join('')}</tr><tr><td><b>${b}</b></td>${r.map(x=>`<td>${x[1]}</td>`).join('')}</tr></table>`;
@@ -134,7 +150,7 @@ if(q.o)body=`${q.s?`<div class="card">${q.s}</div>`:''}<div class="card"><p clas
 else if(q.g)body=`<div class="card"><p class="q">Buat diagram batang: isi judul, nama sumbu, pilih skala, lalu atur tinggi batang dengan + dan −.</p><p>${q.g.d.map(x=>x.join(': ')).join(' | ')}</p><label>Judul diagram<input id="j"></label><label>Nama sumbu mendatar<input id="x"></label><label>Nama sumbu tegak<input id="y"></label><label>Skala (1 kali tekan)<select id="sk"><option>1</option><option>2</option><option>5</option></select></label></div><div class="card"><div class="cols">${q.g.d.map(([k],j)=>`<div class="col"><b>0</b><div class="well"><i style="height:0;background:${C[j]}"></i></div><span>${k}</span><div><button data-j="${j}" data-s="-1">−</button> <button data-j="${j}" data-s="1">+</button></div></div>`).join('')}</div><button id="cek">Cek jawaban</button></div>`;
 else body=`<div class="card">${q.s}</div><div class="card">${q.f.map((f,j)=>`<label>${f[0]}<input data-j="${j}" autocomplete="off"><small></small></label>`).join('')}<button id="cek">Cek jawaban</button></div>`;
 const d=show(`${head}<div class="body">${body}</div><p class="msg" aria-live="polite"></p><button id="nx" style="visibility:hidden;background:var(--sun)">Next ➜</button>`);
-const msg=$('.msg',d),done=(b,t)=>{log.push({no:q.no||i+1,b,t});b==t?sfx.ok():sfx.no();msg.textContent=b==t?'Hebat, benar! 🎉':q.o?'Belum tepat. Jawaban benar berwarna hijau.':`Benar ${b} dari ${t}. Tetap semangat!`;const n=$('#nx',d);n.style.visibility='visible';n.onclick=()=>{n.onclick=null;document.activeElement.blur();i++;page();fit()}};
+const msg=$('.msg',d),done=(b,t)=>{log.push({no:q.no||i+1,b,t});b==t?sfx.ok():sfx.no();msg.textContent=b==t?'Hebat, benar! 🎉':q.o?'Belum tepat. Jawaban benar berwarna hijau.':`Benar ${b} dari ${t}. Tetap semangat!`;const n=$('#nx',d);n.style.visibility='visible';fit();n.onclick=()=>{n.onclick=null;document.activeElement.blur();i++;page()}};
 if(q.o){const bs=[...d.querySelectorAll('.opt')];bs.forEach((b,j)=>b.onclick=()=>{bs.forEach(x=>x.disabled=true);bs[q.k].classList.add('ok');if(j!=q.k)b.classList.add('no');done(+(j==q.k),1)})}
 else if(q.g){const val=q.g.d.map(()=>0),cols=[...d.querySelectorAll('.col')];
 d.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;val[j]=Math.max(0,Math.min(25,val[j]+b.dataset.s*$('#sk',d).value));$('b',cols[j]).textContent=val[j];$('i',cols[j]).style.height=val[j]*4+'%'});
