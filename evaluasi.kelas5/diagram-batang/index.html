@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jagoan Diagram Batang</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d2b53;--red:#ff6b6b;--sun:#ffc93c;--leaf:#22a866;--blue:#3a86ff;--bad:#e5383b}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{font:600 17px Nunito,"Comic Sans MS",sans-serif;color:var(--ink);background:linear-gradient(#8fd8ff,#e3f7ff 70%,#9be38c 70%,#63c76a)}
+#stage{position:absolute;left:50%;top:50%;width:1000px;height:640px}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;opacity:0;transform:scale(.97);transition:opacity .45s,transform .45s}
+.scr.on{opacity:1;transform:none}.scr.off{pointer-events:none}
+h1{font:800 66px/1 "Baloo 2","Comic Sans MS",cursive;text-align:center;text-shadow:0 5px 0 #fff;animation:bob 3s ease-in-out infinite}
+h2{font:800 25px "Baloo 2",cursive}
+button{font:800 20px "Baloo 2","Comic Sans MS",cursive;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:18px;padding:8px 22px;box-shadow:0 5px 0 var(--ink);cursor:pointer}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}button:disabled{cursor:default}
+.big{font-size:30px;width:260px;background:var(--sun)}
+.card{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:16px;width:100%}
+.top{display:flex;width:100%;justify-content:space-between;align-items:center}
+.prog{flex:1;height:14px;margin:0 60px 0 14px;border:2px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden}.prog i{display:block;height:100%;background:var(--leaf)}
+.body{flex:1;min-height:0;width:100%;display:flex;gap:14px}.body>.card{flex:1;display:flex;flex-direction:column;justify-content:center;gap:9px;min-width:0}
+.q{font-size:19px;font-weight:800;line-height:1.35}
+.opt{font:800 17px Nunito,sans-serif;text-align:left;padding:10px 14px}
+.opt.ok,input.ok{background:#b9f6ca;border-color:var(--leaf)}.opt.no,input.no{background:#ffc9c9;border-color:var(--bad)}
+.opt.ok{animation:pop .5s}.opt.no{animation:shake .4s}
+.row{display:grid;grid-template-columns:72px 1fr 74px;gap:8px;align-items:center;font-size:15px}
+.track{background:#eef1f7;border-radius:8px;height:22px}.track i{display:block;height:100%;border-radius:8px;animation:grow .8s both;transform-origin:left}
+table{border-collapse:collapse;width:100%;font-size:15px}td{border:2px solid var(--ink);padding:4px 8px;text-align:center}
+label{display:block;font-size:15px}input,select{width:100%;font:800 16px Nunito,sans-serif;color:var(--ink);padding:5px 9px;border:2px solid var(--ink);border-radius:10px}
+small{display:block;font-size:13px;color:#156c41}
+.msg{font-weight:800;min-height:22px;text-align:center}
+.cols{display:flex;gap:10px;height:180px;align-items:stretch}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px}
+.well{flex:1;width:100%;display:flex;align-items:flex-end;border-bottom:3px solid var(--ink);background:repeating-linear-gradient(to top,#c9d2e6 0 1px,transparent 1px 20%)}
+.well i{width:70%;margin:auto auto 0;border-radius:8px 8px 0 0;transition:height .3s}
+.col button{font-size:18px;padding:0 9px;box-shadow:0 3px 0 var(--ink)}
+.col.ok{background:#b9f6ca}.col.no{background:#ffc9c9}
+#snd{position:fixed;right:10px;top:10px;z-index:9;padding:3px 10px}
+.cloud{position:fixed;width:120px;height:38px;background:#fff;border-radius:40px;opacity:.8;animation:drift 40s linear infinite}
+.cloud:before{content:"";position:absolute;width:60px;height:60px;border-radius:50%;background:#fff;left:28px;top:-25px}
+.mascot{display:flex;gap:12px;align-items:flex-end;height:150px}
+.mascot i{width:46px;border:3px solid var(--ink);border-radius:12px 12px 4px 4px;animation:jump 1.4s ease-in-out infinite;position:relative}
+.mascot i:after{content:"• •";position:absolute;width:100%;text-align:center;top:2px;font-style:normal}
+.stars{font-size:60px;color:#f4a900;animation:pop .8s}
+.dots{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}.dots b{padding:4px 9px;border-radius:10px}
+.port .body{flex-direction:column}.port .body>.card{padding:11px;gap:6px}.port .body>.card:first-child:not(:only-child){flex:none}
+.port h1{font-size:52px}.port .q{font-size:17px}
+@keyframes bob{50%{transform:translateY(-10px) rotate(1deg)}}
+@keyframes jump{50%{transform:translateY(-22px) scaleY(1.06)}}
+@keyframes drift{from{transform:translateX(-200px)}to{transform:translateX(110vw)}}
+@keyframes pop{50%{transform:scale(1.05)}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+</style></head><body>
+<div class="cloud" style="top:8%"></div><div class="cloud" style="top:24%;animation-delay:-18s"></div><div class="cloud" style="top:52%;animation-delay:-30s"></div>
+<button id="snd" aria-label="Suara">🔊</button>
+<main id="stage"></main>
+<script>
+const $=(s,e=document)=>e.querySelector(s),C=['#ff6b6b','#ffc93c','#22a866','#3a86ff','#a06cd5'];
+function fit(){if(document.activeElement.tagName=='INPUT')return;const p=innerWidth<innerHeight,W=p?430:1000,H=p?800:640,s=Math.min(innerWidth/W,innerHeight/H),st=$('#stage');
+st.className=p?'port':'';st.style.cssText=`width:${W}px;height:${H}px;transform:translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);
+/* audio */
+let ac,on=true,timer,n=0;
+function tone(f,d,t='triangle',v=.12,w=0){if(!ac||!on)return;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+w;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}
+const mel=[523,659,784,659,880,784,659,0,587,698,880,698,784,659,523,0];
+function audio(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A;timer=setInterval(()=>{const f=mel[n%16];if(f)tone(f,.25,'triangle',.05);if(n%4==0)tone([131,175,147,196][(n>>2)%4],.5,'sine',.1);n++},260)}ac.resume()}
+const sfx={klik:()=>tone(600,.08,'square',.08),ok:()=>[659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.2,i*.1)),no:()=>[220,165].forEach((f,i)=>tone(f,.3,'sawtooth',.1,i*.15)),win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.3,'square',.1,i*.15))};
+addEventListener('pointerdown',audio);
+addEventListener('click',e=>{if(e.target.closest('button'))sfx.klik()});
+$('#snd').onclick=e=>{on=!on;e.target.textContent=on?'🔊':'🔇'};
+/* layar */
+function show(h){const st=$('#stage'),old=[...st.children],d=document.createElement('section');d.className='scr';d.innerHTML=h;st.append(d);d.offsetWidth;d.classList.add('on');old.forEach(o=>{o.classList.remove('on');o.classList.add('off');setTimeout(()=>o.remove(),450)});return d}
+function home(){const d=show(`<h1>Jagoan<br>Diagram Batang</h1><div class="mascot">${[70,115,90,140].map((h,i)=>`<i style="height:${h}px;background:${C[i]};animation-delay:${i*.18}s"></i>`).join('')}</div><button class="big" id="go">▶ Start</button><button class="big" id="cp" style="background:#fff">🎯 CP TP</button>`);
+$('#go',d).onclick=()=>{i=0;log=[];page()};$('#cp',d).onclick=cptp}
+const TP=['Melalui pengamatan diagram batang sederhana, peserta didik kelas V mampu mengidentifikasi informasi yang terdapat dalam diagram batang dengan benar. (C2)','Melalui kegiatan membaca diagram batang, peserta didik kelas V mampu menentukan jumlah, nilai tertinggi, dan nilai terendah berdasarkan data yang disajikan dengan tepat. (C3)','Melalui pengamatan diagram batang, peserta didik kelas V mampu menganalisis dan membandingkan informasi antardata untuk menemukan selisih dan hubungan antarjumlah dengan benar. (C4)','Melalui penyelesaian permasalahan kontekstual, peserta didik kelas V mampu menarik kesimpulan berdasarkan informasi dalam diagram batang secara logis. (C4)','Melalui kegiatan pengumpulan data sederhana, peserta didik kelas V mampu menyajikan data dalam bentuk diagram batang dengan memperhatikan judul, kategori, skala, dan ketepatan tinggi batang secara benar. (C6)'];
+function cptp(){const d=show(`<div class="card" style="font-size:15px;line-height:1.4"><h2>CP</h2><p>Peserta didik mampu membaca, menganalisis, dan menyajikan data dalam bentuk diagram batang untuk memperoleh informasi, membandingkan data, serta menarik kesimpulan berdasarkan data yang disajikan secara tepat.</p><h2>TP</h2><ol style="padding-left:22px">${TP.map(t=>`<li>${t}</li>`).join('')}</ol></div><button id="b">Kembali</button>`);$('#b',d).onclick=home}
+/* data */
+const bars=(t,note,unit,color,data)=>{const m=Math.max(...data.map(x=>x[1]));return `<h2>${t}</h2>${note}${data.map(([k,v])=>`<div class="row"><b>${k}</b><div class="track"><i style="width:${v/m*100}%;background:${color}"></i></div><span>${v} ${unit}</span></div>`).join('')}`};
+const table=(a,b,r)=>`<table><tr><td><b>${a}</b></td>${r.map(x=>`<td>${x[0]}</td>`).join('')}</tr><tr><td><b>${b}</b></td>${r.map(x=>`<td>${x[1]}</td>`).join('')}</tr></table>`;
+const buah=bars('Buah Kesukaan Siswa Kelas V','<p>Setiap satu satuan batang mewakili 2 siswa.</p>','siswa',C[3],[['Apel',8],['Mangga',12],['Jeruk',6],['Pisang',10],['Anggur',4]]);
+const buku=bars('Jumlah Buku yang Dibaca Siswa','','buku',C[2],[['Andi',5],['Budi',8],['Citra',6],['Dina',10],['Eko',4]]);
+const air='<h2>Botol air mineral terjual di kantin</h2>'+table('Hari','Botol',[['Senin',30],['Selasa',40],['Rabu',25],['Kamis',45],['Jumat',50]]);
+const M=(s,q,o,k)=>({s,q,o:o.split('|'),k});
+const Q=[
+M(buah,'Buah yang paling banyak disukai siswa adalah ....','Apel|Mangga|Jeruk|Anggur',1),
+M(buah,'Berapa jumlah siswa yang menyukai buah jeruk?','4 siswa|6 siswa|8 siswa|10 siswa',1),
+M(buah,'Berapa jumlah seluruh siswa yang menyukai kelima jenis buah tersebut?','35 siswa|38 siswa|40 siswa|42 siswa',2),
+M(buah,'Selisih jumlah siswa yang menyukai mangga dan anggur adalah ....','6 siswa|8 siswa|10 siswa|12 siswa',1),
+M(buah,'Jika sekolah hanya menyediakan dua jenis buah berdasarkan peminat terbanyak untuk makan sehat, pilihan paling tepat adalah ....','Apel dan jeruk|Mangga dan pisang|Jeruk dan anggur|Apel dan anggur',1),
+M(buku,'Siswa yang membaca buku paling banyak adalah ....','Andi|Budi|Citra|Dina',3),
+M(buku,'Jumlah buku yang dibaca Eko adalah ....','3 buku|4 buku|5 buku|6 buku',1),
+M(buku,'Berapa selisih jumlah buku yang dibaca Dina dan Andi?','3 buku|4 buku|5 buku|6 buku',2),
+M(buku,'Budi ingin menyamai Dina. Jika Dina tetap membaca 10 buku dan Budi sudah membaca 8 buku, berapa buku lagi yang harus dibaca Budi?','1 buku|2 buku|3 buku|4 buku',1),
+M(buku,'Guru memberi penghargaan kepada siswa yang membaca minimal 6 buku. Siswa yang memenuhi syarat adalah ....','Andi, Budi, dan Citra|Budi, Citra, dan Dina|Andi, Dina, dan Eko|Citra, Dina, dan Eko',1),
+M(air,'Pada hari apakah penjualan air mineral paling banyak?','Senin|Selasa|Kamis|Jumat',3),
+M(air,'Berapa jumlah seluruh air mineral yang terjual selama lima hari?','180 botol|185 botol|190 botol|195 botol',2),
+M(air,'Penjualan hari Jumat lebih banyak dibandingkan hari Rabu sebanyak ....','15 botol|20 botol|25 botol|30 botol',2),
+M(air,'Hari Sabtu diperkirakan penjualan meningkat 10 botol dari hari Jumat. Jumlah penjualan hari Sabtu adalah ....','50 botol|55 botol|60 botol|65 botol',2),
+M(air,'Untuk menyediakan stok hari berikutnya, kesimpulan yang paling tepat adalah ....','Stok sebaiknya dikurangi karena penjualan terus menurun.|Stok perlu disiapkan lebih banyak karena penjualan pada akhir minggu lebih tinggi.|Stok harus selalu sama dengan penjualan hari Senin.|Stok tidak perlu disesuaikan dengan jumlah penjualan.',1),
+M('','Diagram batang paling tepat digunakan untuk ....','Menunjukkan langkah-langkah membuat makanan.|Membandingkan jumlah beberapa kelompok data.|Mengukur panjang suatu benda.|Menggambarkan bentuk permukaan bumi.',1),
+M('','Bagian diagram batang yang menunjukkan kategori data, seperti jenis buah atau nama siswa, biasanya terdapat pada ....','Sumbu mendatar|Sumbu tegak|Judul diagram|Bagian bawah kertas',0),
+M('','Skala 1 garis mewakili 5 siswa. Jika tinggi batang menunjukkan 6 garis, jumlah siswa yang diwakili adalah ....','11 siswa|25 siswa|30 siswa|35 siswa',2),
+M(table('Kegiatan','Siswa',[['Pramuka',20],['Tari',15],['Sepak bola',25],['Melukis',10]]),'Rina membuat diagram batang, tetapi batang sepak bola lebih rendah daripada batang tari. Penilaian yang tepat adalah ....','Benar, karena setiap batang boleh memiliki tinggi berbeda.|Salah, karena batang sepak bola seharusnya lebih tinggi daripada batang tari.|Benar, karena jumlah siswa tidak memengaruhi tinggi batang.|Salah, karena semua batang harus memiliki tinggi yang sama.',1),
+M('<p><b>Diagram A:</b> 1 satuan = 5 siswa<br><b>Diagram B:</b> 1 satuan = 10 siswa</p>','Data berkisar 0–50 siswa dan kedua diagram memakai skala secara konsisten. Penilaian yang paling tepat adalah ....','Diagram A dan B sama-sama dapat digunakan selama skalanya jelas.|Diagram A salah karena skalanya terlalu kecil.|Diagram B salah karena tidak boleh menggunakan skala 10.|Kedua diagram tidak dapat digunakan untuk menyajikan data.',0)];
+/* isian: [pertanyaan, regex, contoh jawaban] */
+const num=(a,w,u)=>RegExp(`^(${a}|${w})( (${u}))?$`);
+const why=/(paling|lebih) (banyak|tinggi|laris|laku|disukai|diminati)|terbanyak|tertinggi|terlaris|terfavorit/;
+const K=[ /renang.*(paling (banyak|diminati|disukai|favorit)|terbanyak|terfavorit)|(paling (banyak diminati|banyak disukai|diminati|disukai)|terfavorit).*renang/,
+/vol[ly]?[iy].*(paling sedikit|paling tidak)|paling sedikit.*vol[ly]?[iy]/,
+/renang.*lebih (banyak|diminati|disukai).*(bulu|sepak|vol)/,/bulu ?tangkis.*lebih (banyak|diminati|disukai).*(sepak|vol)/,/sepak ?bola.*lebih (banyak|diminati|disukai).*vol/,
+/vol.*lebih sedikit.*(renang|bulu|sepak)/,/bulu ?tangkis.*(kedua|urutan 2)/,/(jumlah|total|seluruh).*\b70\b/,/selisih.*renang.*vol.*\b15\b/];
+const kes=v=>{const ids=v.split(/\s*(?:[,;.]| dan | sedangkan | tetapi )\s*/).filter(x=>x).map(c=>K.findIndex(r=>r.test(c)));return ids.length&&!ids.includes(-1)?ids:null};
+const E=(no,s,f)=>({no,s,f});
+const day=d=>RegExp(`^(hari )?${d}$`);
+Q.push(
+E('21',"<h2>Pengunjung perpustakaan</h2>"+table('Hari','Orang',[['Senin',20],['Selasa',30],['Rabu',25],['Kamis',40],['Jumat',35]]),[
+['a. Hari pengunjung paling banyak?',day('kamis'),'Kamis'],['b. Hari pengunjung paling sedikit?',day('senin'),'Senin'],['c. Jumlah seluruh pengunjung?',num(150,'seratus lima puluh','pengunjung|orang'),'150 pengunjung'],['d. Selisih terbanyak dan paling sedikit?',num(20,'dua puluh','pengunjung|orang'),'20 pengunjung']]),
+E('22',"<h2>Penjualan roti Bu Rina</h2>"+table('Roti','Terjual',[['Cokelat',40],['Keju',25],['Stroberi',20],['Kacang',35]]),[
+['a. Roti paling banyak terjual?',/^(roti )?(rasa )?(cokelat|coklat)$/,'Cokelat'],['a. Roti paling sedikit terjual?',/^(roti )?(rasa )?(stroberi|strawberry|strowberi|stawberi)$/,'Stroberi'],['b. Selisih cokelat dan stroberi?',num(20,'dua puluh','roti|buah'),'20 roti'],['c. Dua roti yang diprioritaskan?',/^(?=.*(cokelat|coklat))(?=.*kacang)(?!.*(keju|stro|straw)).*$/,'Cokelat dan kacang'],['d. Jelaskan alasanmu!',why,'Karena keduanya paling banyak terjual']]),
+E('23',"<h2>Olahraga kesukaan siswa kelas V</h2>"+table('Olahraga','Siswa',[['Sepak bola',15],['Bulu tangkis',20],['Bola voli',10],['Renang',25]]),[
+['a. Olahraga paling diminati?',/^(olahraga )?renang$/,'Renang'],['b. Selisih renang dan bola voli?',num(15,'lima belas','siswa|orang|anak'),'15 siswa'],['c. Kegiatan yang perlu perhatian lebih?',/^((olahraga|kegiatan) )?renang$/,'Renang'],['d. Kesimpulan 1',{test:v=>!!kes(v)},'Renang paling diminati'],['d. Kesimpulan 2 (harus berbeda)',{test:v=>!!kes(v)},'Bola voli paling sedikit diminati']]),
+{no:'24',g:{title:'tanaman|bunga',d:[['Mawar',10],['Melati',15],['Anggrek',5],['Matahari',20]]}},
+{no:'25a',g:{title:'warna',d:[['Merah',6],['Biru',8],['Kuning',4],['Hijau',2]]}},
+E('25b–e',"<h2>Warna kesukaan 20 siswa</h2>"+table('Warna','Siswa',[['Merah',6],['Biru',8],['Kuning',4],['Hijau',2]]),[
+['b. Warna paling banyak disukai?',/^(warna )?biru$/,'Biru'],['b. Warna paling sedikit disukai?',/^(warna )?hijau$/,'Hijau'],['c. Selisih biru dan hijau?',num(6,'enam','siswa|orang|anak'),'6 siswa'],['d. Dua warna untuk menghias kelas?',/^(?=.*biru)(?=.*merah)(?!.*(kuning|hijau)).*$/,'Biru dan merah'],['e. Alasannya?',why,'Karena keduanya paling banyak disukai']]));
+let i=0,log=[];
+const norm=v=>v.toLowerCase().replace(/[.!?]+$/,'').replace(/\s+/g,' ').trim();
+function page(){const q=Q[i];if(!q)return end();
+const head=`<div class="top"><h2>Soal ${q.no||i+1}</h2><div class="prog"><i style="width:${i/Q.length*100}%"></i></div></div>`;
+let body;
+if(q.o)body=`${q.s?`<div class="card">${q.s}</div>`:''}<div class="card"><p class="q">${q.q}</p>${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${'ABCD'[j]}. ${o}</button>`).join('')}</div>`;
+else if(q.g)body=`<div class="card"><p class="q">Buat diagram batang: isi judul, nama sumbu, pilih skala, lalu atur tinggi batang dengan + dan −.</p><p>${q.g.d.map(x=>x.join(': ')).join(' | ')}</p><label>Judul diagram<input id="j"></label><label>Nama sumbu mendatar<input id="x"></label><label>Nama sumbu tegak<input id="y"></label><label>Skala (1 kali tekan)<select id="sk"><option>1</option><option>2</option><option>5</option></select></label></div><div class="card"><div class="cols">${q.g.d.map(([k],j)=>`<div class="col"><b>0</b><div class="well"><i style="height:0;background:${C[j]}"></i></div><span>${k}</span><div><button data-j="${j}" data-s="-1">−</button> <button data-j="${j}" data-s="1">+</button></div></div>`).join('')}</div><button id="cek">Cek jawaban</button></div>`;
+else body=`<div class="card">${q.s}</div><div class="card">${q.f.map((f,j)=>`<label>${f[0]}<input data-j="${j}" autocomplete="off"><small></small></label>`).join('')}<button id="cek">Cek jawaban</button></div>`;
+const d=show(`${head}<div class="body">${body}</div><p class="msg" aria-live="polite"></p><button id="nx" style="visibility:hidden;background:var(--sun)">Next ➜</button>`);
+const msg=$('.msg',d),done=(b,t)=>{log.push({no:q.no||i+1,b,t});b==t?sfx.ok():sfx.no();msg.textContent=b==t?'Hebat, benar! 🎉':q.o?'Belum tepat. Jawaban benar berwarna hijau.':`Benar ${b} dari ${t}. Tetap semangat!`;const n=$('#nx',d);n.style.visibility='visible';n.onclick=()=>{n.onclick=null;document.activeElement.blur();i++;page();fit()}};
+if(q.o){const bs=[...d.querySelectorAll('.opt')];bs.forEach((b,j)=>b.onclick=()=>{bs.forEach(x=>x.disabled=true);bs[q.k].classList.add('ok');if(j!=q.k)b.classList.add('no');done(+(j==q.k),1)})}
+else if(q.g){const val=q.g.d.map(()=>0),cols=[...d.querySelectorAll('.col')];
+d.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;val[j]=Math.max(0,Math.min(25,val[j]+b.dataset.s*$('#sk',d).value));$('b',cols[j]).textContent=val[j];$('i',cols[j]).style.height=val[j]*4+'%'});
+$('#cek',d).onclick=e=>{const ins=['#j','#x','#y'].map(s=>$(s,d));if(ins.some(x=>!x.value.trim()))return msg.textContent='Isi judul dan nama kedua sumbu dulu, ya.';
+const res=[RegExp(q.g.title),/jenis|nama|tanaman|bunga|warna|kategori/,/jumlah|banyak/].map((r,j)=>{const ok=r.test(norm(ins[j].value));ins[j].className=ok?'ok':'no';ins[j].disabled=true;if(!ok)ins[j].value+=' (contoh: '+[q.g.title=='warna'?'Warna Kesukaan Siswa':'Tanaman di Sekolah',q.g.title=='warna'?'Warna':'Jenis tanaman',q.g.title=='warna'?'Jumlah siswa':'Jumlah tanaman'][j]+')';return ok});
+q.g.d.forEach(([,v],j)=>{const ok=val[j]==v;res.push(ok);cols[j].classList.add(ok?'ok':'no');if(!ok)$('b',cols[j]).textContent=val[j]+' → '+v});
+d.querySelectorAll('[data-s],select').forEach(x=>x.disabled=true);e.target.style.display='none';done(res.filter(x=>x).length,res.length)}}
+else{const ins=[...d.querySelectorAll('input')];$('#cek',d).onclick=e=>{if(ins.some(x=>!x.value.trim()))return msg.textContent='Isi semua jawaban dulu, ya.';
+const used=new Set;let b=0;ins.forEach((x,j)=>{const[l,r,a]=q.f[j],v=norm(x.value);let ok=r.test(v);if(ok&&l.includes('Kesimpulan')){const id=kes(v);ok=id.some(k=>!used.has(k));id.forEach(k=>used.add(k))}b+=ok;x.className=ok?'ok':'no';x.disabled=true;if(!ok)x.nextElementSibling.textContent='Jawaban benar: '+a});e.target.style.display='none';done(b,ins.length)}}}
+function end(){const b=log.reduce((a,x)=>a+x.b,0),t=log.reduce((a,x)=>a+x.t,0),s=Math.round(b/t*100);sfx.win();
+const d=show(`<h1>Nilai: ${s}</h1><div class="stars">${'★'.repeat(s>=85?3:s>=60?2:1)}</div><div class="card" style="text-align:center"><h2>${s>=85?'Luar biasa!':s>=60?'Bagus, terus berlatih!':'Ayo coba lagi!'}</h2><p>Benar ${b}, salah ${t-b}, dari ${t} isian</p><div class="dots">${log.map(x=>`<b style="background:${x.b==x.t?'#b9f6ca':x.b?'#ffe8a3':'#ffc9c9'}">${x.no}${x.t>1?` (${x.b}/${x.t})`:''}</b>`).join('')}</div></div><button class="big" id="h">Ke Home</button>`);$('#h',d).onclick=home}
+fit();home();
+</script></body></html>
